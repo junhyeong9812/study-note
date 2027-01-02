@@ -165,7 +165,7 @@ searchMembers(MemberSearchCondition condition)
 - 파라미터 이름이 객체의 필드(프로퍼티) 이름과 맞으면 그 필드에 채운다.
 - 원본 코드의 주석대로 setter 로 채우므로, 조건 객체에 getter · setter 가 필요하다(또는 Lombok `@Data`).
 - 요청에 없는 필드는 채워지지 않고 처음 값(참조 타입이면 `null`)으로 남는다.
-- 원본 예제가 `age` 를 `int` 가 아닌 `Integer` 로 둔 것도 「안 왔음 = `null`」을 담기 위해서로 읽힌다(원본에 근거 없음 — 추론).
+- 원본 예제가 `age` 를 `int` 가 아닌 `Integer` 로 둔 것도 「안 왔음 = `null`」을 담으려는 것으로 읽힌다(원본에 근거 없음 — 추론).
 
 ## 문법 — 형태와 규칙
 
@@ -314,7 +314,7 @@ Java 의 `String.replace` 는 앞부분만이 아니라 문자열 안 **모든**
 - 필수 `@RequestParam` 이 빠지면 보통 400 Bad Request 로 응답한다(확인 필요).
 - `@RequestParam Map<String, String>` 은 같은 이름이 여러 번 오면 값 하나만 담는다; 전부 받으려면 `MultiValueMap` 을 쓴다(확인 필요).
 - 기본형 `int` 에 `required = false` 만 주고 기본값이 없으면, 값이 없을 때 `null` 을 넣을 수 없어 오류가 난다(확인 필요).
-- 어노테이션의 이름 생략은 컴파일 때 매개변수 이름을 남기는 설정(`-parameters`)에 기대며, 최근 Spring 버전에서는 이 설정이 없으면 실패한다(버전 범위 확인 필요).
+- 어노테이션의 이름 생략은 컴파일 때 매개변수 이름을 남기는 설정(`-parameters`)에 기댄다. Spring Framework 6.1 부터는 이 설정이 없으면 이름을 알아내지 못해 실패한다 — 바이트코드에서 이름을 읽어 내던 `LocalVariableTableParameterNameDiscoverer` 가 6.1 에서 지워졌다.
 - `@ModelAttribute` 는 setter 말고 생성자로도 채울 수 있다 — 원본 주석의 「setter 필요」는 기본 생성자 + setter 꼴일 때의 이야기다(확인 필요).
 - `@ModelAttribute` 는 단순 타입이 아닌 매개변수에서 생략해도 기본으로 적용된다(확인 필요).
 - 헤더 이름은 HTTP 규칙상 대소문자를 가리지 않는다(확인 필요).

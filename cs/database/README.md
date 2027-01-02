@@ -2,7 +2,7 @@
 
 > **생성 문서** — `docs/plans/2026-09-27/cs-fundamentals-roadmap/curriculum.md` §9에서 `scripts/notes/gen_area_readme.py`로 만든다. 직접 고치지 말고 커리큘럼을 고친 뒤 재실행한다.
 > 번호 = 권장 학습 순서. 상태: `미작성` · `원고 있음` · `초안(Claude)` · `검수 완료`. ⚠ 깨지면·🔧·📚 세부는 커리큘럼 본문에 있다.
-> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 58 · 검수 완료 0
+> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 63 · 검수 완료 0
 
 > 모델·SQL → 스토리지 → 인덱스 → 쿼리 처리 → 트랜잭션·동시성 제어 → 로깅·복구 → 복제·분할 → 애플리케이션과 DB. 기존 보유(LSM·파티셔닝·clickhouse·RLS·시계열)는 대부분 스토리지·분할 쪽이므로 **트랜잭션·격리 수준·MVCC·WAL**이 신규의 중심.
 > 뼈대: CMU 15-445 Fall 2024 강의 번호(이하 L#, 확인), DDIA 1판 2~7장(확인), Berenson 외 1995, PostgreSQL·MySQL 문서.
@@ -17,6 +17,9 @@
 | 04 | `sql-joins-and-aggregation` | 논리 처리 순서·조인·집계·NULL 3치 논리 | 필수 | 초안(Claude) | [04-sql-joins-and-aggregation](04-sql-joins-and-aggregation/) |
 | 05 | `window-functions-and-cte` | 윈도 함수·프레임·CTE·재귀 CTE | 권장 | 초안(Claude) | [05-window-functions-and-cte](05-window-functions-and-cte/) |
 | 36 | `data-models-document-graph` | 관계 vs 문서 vs 그래프, 스키마 온 리드 | 권장 | 초안(Claude) | [36-data-models-document-graph](36-data-models-document-graph/) |
+| 59 | `conceptual-modeling-and-er-to-schema` | 개념 모델링과 ER에서 스키마로: 개체·속성·관계, 카디널리티(최대)와 참여(최소), 1:1·1:n·n:m을 테이블로 옮기는 규칙(관계의 키가 자리를 정한다), 연결 테이블의 복합 키, 약한 개체와 식별 관계, 삼항 관계, 선언으로 지켜지지 않는 최소 1 — 읽는 자리: 02 뒤, 03 앞 | 필수 | 초안(Claude) | [59-conceptual-modeling-and-er-to-schema](59-conceptual-modeling-and-er-to-schema/) |
+| 60 | `stored-procedures-and-triggers` | 저장 프로시저와 트리거: 함수와 프로시저의 차이(`CALL`·중간 `COMMIT`의 조건), 왕복 수와 지연, 트리거의 시점(`BEFORE`·`AFTER`)과 수준(행·문장)·반환값·이름 차례, 문장과 같은 트랜잭션·실행하는 역할, `WHEN`과 전이 테이블, 트리거가 실행되지 않는 길(`TRUNCATE`·복제 적용·`DISABLE`), 몸 안의 의존과 늦게 드러나는 오류, 로직을 둘 자리 고르기(제약 → 문장 하나 → 트리거 → 프로시저 → 앱) — 읽는 자리: 05 뒤 | 권장 | 초안(Claude) | [60-stored-procedures-and-triggers](60-stored-procedures-and-triggers/) |
+| 63 | `embedded-databases` | 임베디드 DB: 프로세스 안에서 도는 엔진(서버가 없어 얻는 것과 잃는 것 · 두 뜻의 서버리스), 롤백 저널 모드의 파일 잠금 다섯 상태(SHARED · RESERVED · PENDING · EXCLUSIVE)와 커밋의 순간, WAL 모드(변경을 덧붙임 · end mark와 스냅샷 · 공유 메모리의 wal-index · 같은 기계), 체크포인트와 오래된 읽기, `synchronous`와 sync 횟수, 쓰는 쪽 하나(`busy_timeout` · `BEGIN IMMEDIATE` · `SQLITE_BUSY_SNAPSHOT`), 언제 충분한가의 세 물음 — 읽는 자리: 36 뒤 | 권장 | 초안(Claude) | [63-embedded-databases](63-embedded-databases/) |
 
 ## 9.2 스토리지
 
@@ -72,6 +75,7 @@
 | 32 | `replication-leader-follower` | 동기/비동기 복제·복제 지연·읽기 보장 | 필수 | 초안(Claude) | [32-replication-leader-follower](32-replication-leader-follower/) · [../systems/server-design/03-data-layer.md](../systems/server-design/03-data-layer.md) |
 | 33 | `partitioning-and-sharding` | 키 범위·해시 분할·보조 인덱스·재조정 | 필수 | 초안(Claude) | [33-partitioning-and-sharding](33-partitioning-and-sharding/) · [../systems/partitioning-vs-sharding](../systems/partitioning-vs-sharding/) · [../systems/server-design/03-data-layer.md](../systems/server-design/03-data-layer.md) |
 | 55 | `distributed-databases` | 분산 OLTP·OLAP 개관, NewSQL | 심화 | 초안(Claude) | [55-distributed-databases](55-distributed-databases/) |
+| 62 | `cloud-native-database-architecture` | 클라우드 네이티브 DB의 구조: 저장과 컴퓨트 나누기(인스턴스의 수명과 데이터의 수명), 네트워크가 병목이라 페이지 대신 로그 레코드만 보내기, 로그가 곧 DB(저장 계층이 로그로 페이지를 만든다·어느 LSN 때의 페이지), 6벌·쓰기 4·읽기 3 쿼럼과 AZ+1, 굳은 지점(VDL)으로 하는 커밋·쿼럼 없는 읽기·redo 재적용 없는 복구, 볼륨을 함께 보는 복제본과 copy-on-write 가지, 서버리스(0까지 줄이기·깨어나는 시간·식은 캐시) — 읽는 자리: 55 뒤 | 심화 | 초안(Claude) | [62-cloud-native-database-architecture](62-cloud-native-database-architecture/) |
 
 ## 9.8 애플리케이션과 DB
 
@@ -90,6 +94,7 @@
 | 51 | `object-relational-structural-mapping` | Identity Field(대리키 vs 자연키)·Embedded Value·Foreign Key / Association Table Mapping·Dependent Mapping·Serialized LOB·상속 매핑 3종(단일·클래스·구체 테이블) | 권장 | 초안(Claude) | [51-object-relational-structural-mapping](51-object-relational-structural-mapping/) |
 | 52 | `offline-concurrency-patterns` | 여러 요청에 걸친 **비즈니스 트랜잭션**의 동시성 — Optimistic / Pessimistic Offline Lock·Coarse-Grained Lock(aggregate 단위 버전)·Implicit Lock, 락 만료·해제 | 권장 | 초안(Claude) | [52-offline-concurrency-patterns](52-offline-concurrency-patterns/) |
 | 58 | `in-memory-key-value-stores` | 인메모리 키-값 저장소(Redis의 실행 모델): 한 스레드 이벤트 루프와 명령의 원자성(`MULTI`·스크립트), 자료형과 인코딩, 영속(RDB 스냅숏·AOF·`appendfsync`), fork와 쓰기 시 복사, 만료와 축출(`maxmemory-policy`), 비동기 복제·Sentinel·클러스터 슬롯 — 읽는 자리: 30 앞 | 필수 | 초안(Claude) | [58-in-memory-key-value-stores](58-in-memory-key-value-stores/) |
+| 61 | `database-roles-privileges-and-encryption` | DB의 역할·권한·암호화: 역할(로그인·그룹·소속의 상속과 `SET ROLE`), 소유자의 힘과 `GRANT`로 주는 권한, 스키마 `USAGE` → 테이블 → 시퀀스의 차례, 기본 권한(`ALTER DEFAULT PRIVILEGES`), 열 권한과 정의자 권한 함수, `pg_hba.conf`와 SCRAM, 접속 암호화(`sslmode`), 저장 암호화의 세 층, DB 감사(문장 로그·pgAudit) — 읽는 자리: 43 앞 | 권장 | 초안(Claude) | [61-database-roles-privileges-and-encryption](61-database-roles-privileges-and-encryption/) |
 
 ## 9.8b 실무 데이터 운영 (2026-09-28 추가)
 

@@ -7,7 +7,7 @@
 
 ### 1. 제목 · 링크는 문자열, 날짜는 빈 문자열, 작성자는 `None`
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (Scrapy 2.20.0 에서 돌렸다)
 
 - `title` → `'첫 글'`
 - `link` → `'/a/1'` (상대 주소 그대로)
@@ -24,10 +24,10 @@
 
 ### 2. Validation 만 불리고, 파일에는 들어가지 않는다
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (Scrapy 2.20.0 에서 원본 스파이더와 Pipeline 을 로컬 서버에 돌렸다)
 
 `ValidationPipeline`(100) 의 `process_item` 만 불리고, 그 안에서 `DropItem` 이 나서 `CleaningPipeline`(200) · `JsonWriterPipeline`(300) 은 이 Item 을 받지 않는다.
-따라서 `output.json` 에 들어가지 않는다.
+따라서 `output.json` 에 들어가지 않는다 — 로그에는 `WARNING: Dropped: 제목 없는 항목 제거: {...}` 한 줄이 남는다.
 
 **왜 그런가**
 
@@ -37,7 +37,7 @@
 
 ### 3. `title` 은 `'첫 글'`, `content` 는 `'가\n나'`
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (Scrapy 2.20.0 · itemloaders 1.5.0 에서 돌렸다)
 
 - `item['title']` → `'첫 글'`
 - `item['content']` → `'가\n나'` (「가」와 「나」 사이에 줄바꿈 하나)
@@ -79,7 +79,7 @@ XPath 의 `//` 는 「문서 어디서든」이라, 카드를 `selector` 로 잡
 ### 8. 고르지 못한다
 
 `@class="article-body"` 는 class 속성 문자열 전체가 `article-body` 와 같아야 맞는다.
-`"article-body wide"` 는 문자열이 다르므로 맞지 않고, `content` 는 빈 리스트가 되어 본문이 빈 문자열이 된다.
+`"article-body wide"` 는 문자열이 다르므로 맞지 않고, `content` 는 빈 리스트가 되어 본문이 빈 문자열이 된다(오류는 나지 않는다 — 빈 본문이 조용히 저장된다).
 CSS 선택자 `.article-body` 는 클래스 하나만 들어 있어도 맞으므로 이 경우에는 CSS 쪽이 고를 수 있다.
 근거: 2-summary 「어디서 틀리나 4」.
 
