@@ -287,3 +287,80 @@
 - 쓴 쪽과 따로 원문 스물넷을 새로 받아(명세 두 판과 ABNF · 변경 기록 · RFC 3339 · 9557 · 네 구현의 문서와 소스 · PEP 680) 정리 글의 사실 문장 약 120개와 정답 글의 인용을 대조했다. 영문 인용은 글자가 모두 같았다. 파서를 새로 받아 여덟 실험과 `q-checks.sh` · `v-more.sh` · `versions.sh` 를 다시 돌렸고, 글에 실은 출력 블록이 모두 글자까지 같았다. 중복과 인라인 표의 반례를 찾는 글 스물두 가지를 더 돌렸다.
 - 고친 곳: 정리 글 19 · 정답 글 4 · 단계 학습의 힌트 1 · 갈래 목록 1 · 이 절 5. 큰 것은 넷이다 — "중복은 네 파서가 모두 거절한다"고 적은 것(`a.b = 1` 뒤의 `a = 2` 를 `BurntSushi/toml` 은 오류 없이 버린다), RFC 3339 의 `-00:00` 이 `Z` 와 다른 뜻이라고 지금의 일로 적은 것(RFC 9557 이 고쳐 `Z` 가 같은 뜻이 됐다), `T` 자리의 빈칸이 "1.0.0 부터"라고 적은 것(0.5.0 에서 들어왔다), 1.1.0 에만 있는 글자의 인용 둘에 판을 밝히지 않은 것. 관찰로만 적혀 있던 점 찍은 키 하나와 둘의 차이, 인라인 표 바깥의 키, `TomlDate` 가 UTC 처럼 세는 것은 소스(`parse.go` · `date.ts`)에서 근거를 찾아 구현의 층으로 옮겼다. 순간과 현지 시각을 다룬 `cs/domain-modeling/13` 을 관련 자료에 더했다.
 - 남은 약한 곳: 네 파서가 윤초를 거절하는 것은 `tomllib` 밖에서는 여전히 실행 결과뿐이다. 네 파서의 결과는 적어 둔 판과 기본 옵션의 것이다.
+
+## 05-regex-dialects-pcre-re2-posix — 정규식의 방언 — PCRE · RE2 · POSIX (2026-12-31)
+
+### 범위
+
+- 방언은 읽는 프로그램이 정한다(도구와 방언의 짝), 백슬래시 뒤의 글자가 없는 방언에서 다른 뜻이 되는 자리(`\d` · `[[:digit:]]` · `\<`), 글자 묶음과 낱말 경계의 폭(ASCII · 유니코드 · PCRE2 의 옵션), 교대에서 고르는 규칙(가장 긴 것 · 먼저 적힌 쪽 · 묶음의 값), `^` · `$` · `.` 과 줄바꿈 · 진짜 끝을 적는 글자 · 프로그램이 패턴을 감싸는 것, RE2 와 POSIX 에 없는 꼴(거절인가 다른 뜻인가), 끝나지 않는 패턴이 방언마다 끝나는 법(한도 · 오류 · 선형), 설정 파일의 따옴표가 백슬래시를 먼저 읽는 자리(YAML · JSON · TOML).
+- 제안에는 주제 이름만 있어 범위를 여기서 정했다. 축은 01 ~ 04번과 같고 독자는 다섯이다 — GNU grep 의 BRE · ERE, PCRE2(라이브러리를 직접 부른 것과 `grep -P`), 파이썬의 `re`, Go 의 `regexp`(RE2 문법).
+- 범위를 좁혔다(아래 "이미 있어 뺀 것"). 엔진이 패턴을 돌리는 방법과 끝나지 않는 까닭, BRE 와 ERE 의 글자 차이, 파이썬 `re` 의 끝과 폭의 세부, 자바스크립트의 정규식은 이미 있는 글을 가리키고 다시 설명하지 않았다.
+- 파일: `1-question.md`(9문항) · `2-summary.md`(445줄) · `3-answer.md` · `4-study.md`(절 8개 + 통합) · `metadata.md`. 갈래 목록(`README.md`)에 05번 줄을 더했다.
+
+### 꼴에서 정한 것
+
+- 절 골격 · 세 층의 이름 · 질문 글의 꼴은 01 ~ 04번을 그대로 따랐다. 「표준 보장」은 POSIX 만이다 — PCRE2 · RE2 · 파이썬 `re` 에는 표준이 없어 그 문서의 문장을 「구현(엔진)」 층에 두었다.
+- 출력의 줄은 같은 패턴과 대상 글을 여러 독자에게 주고 저마다 찾은 글자를 찍은 것이다(모두 "맞는 곳을 찾기"). 거절은 `ERR`, 경고는 괄호 안에 적었다.
+- PCRE2 는 `libpcre2-8` 을 파이썬의 `ctypes` 로 직접 불렀다(`PCRE2_UTF` 만). 같은 라이브러리를 자기 옵션으로 부르는 `grep -P` 와 갈라 보이기 위해서다. RE2 의 C++ 라이브러리는 이 PC 에 없어 그 문법을 따르는 Go 의 `regexp` 로 돌렸고 글에 그렇게 적었다.
+- 정리 글과 정답 글의 출력 블록은 틀에 실행 결과 파일을 끼워 넣어 만들었다(손으로 옮긴 글자가 없다).
+- 끝나지 않는 패턴의 실험은 시간을 찍지 않고 「5초 안에 끝났나」만 적었다.
+- 질문의 입력은 정리 글의 것과 글자가 다르다. 그 입력을 그대로 돌린 출력(`q-checks.py`)을 정답 글에 실었다.
+- 낱말: dialect 는 「방언」, alternation 은 「교대」, anchor 는 「닻」, backreference 는 「역참조」, lookaround 는 「둘러보기」, possessive quantifier 는 「소유 수량자」, bracket expression 의 `[[:digit:]]` 은 「POSIX 의 글자 묶음」, leftmost-longest 는 「가장 왼쪽에서 가장 긴 것」, leftmost-first 는 「먼저 적힌 쪽」으로 적었다.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/` · `history/` · `issue/` 에서 RE2 · PCRE · ReDoS · 역추적 · 백트래킹 · BRE · ERE · leftmost 를 찾았다. 판정은 (나)다 — 정규식을 다룬 글이 여럿 있고, 방언 사이의 뜻의 차이를 축으로 삼은 글은 없다.
+- `cs/language/02-lexing-and-regular-languages` — 되돌아가기와 상태 집합, ReDoS 의 까닭과 실험, 선형 엔진. (7)절은 이것을 다시 설명하지 않고 "방언마다 다르게 끝난다"(한도 · 종료 상태)만 보였다.
+- `cs/security/28-dos-and-abuse` — 비싼 입력의 공격. 가리키기만 했다.
+- `languages/shell/syntax/09-text-tools-grep-sed-awk-xargs` (2)절 — BRE 와 ERE 의 글자 차이, `\+` 가 구현에 달린 것, `\d` 가 두 문법에 없는 것. (1)절은 격자 하나로 줄이고 가리켰다. 그 글은 `grep -E '\d'` 가 숫자를 고르지 못한다는 데까지이고, 여기는 그것이 글자 `d` 로 읽힌다는 것과 패키지가 경고를 꺼 둔 것을 더했다.
+- `languages/python/syntax/46-re` (1) · (5) · (8)절 — `$` 와 `\Z` · `fullmatch`, 문자열 리터럴의 백슬래시, `\d` 의 유니코드. 파이썬 안의 세부는 가리키고 엔진 사이의 견줌만 적었다.
+- `languages/js/syntax/30-regexp-advanced` (9)절 — 같은 패턴 열두 개를 V8 · RE2 · 파이썬이 받는가. (6)절은 다섯 패턴으로 줄이고 PCRE2 와 `grep -E`(거절하지 않고 다른 뜻으로 읽는 쪽)를 더했다.
+- `languages/java/syntax/37-regex` — 관련 자료에 올렸다. 자바의 엔진은 돌리지 않았다.
+- `02-yaml-scalars-and-implicit-typing` — YAML 의 다섯 꼴과 이스케이프. (8)절은 그 위에 "패턴의 백슬래시"만 얹었다.
+
+### 연 출처
+
+원문을 받아 읽었다(받은 날의 시계는 2027-01-02).
+
+- POSIX.1-2024 XBD 9장 Regular Expressions — 9.1(가장 왼쪽 · 가장 긴 것 · 묶음의 규칙) · 9.3.2(BRE 의 백슬래시) · 9.3.6(역참조) · 9.4.2(ERE 의 백슬래시) · 9.4.6(횟수 · 게으른 수량자 · 잇댄 수량자) · 9.4.7(교대). <https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap09.html>
+- PCRE2 10.42 의 `pcre2pattern.3`(Perl 과의 관계 · `\d` `\w` 와 `PCRE2_UCP` · `$` 와 `\Z` `\z` · 교대) · `pcre2api.3`(한도와 기본값) · `pcre2matching.3`(표준 알고리즘) · `pcre2syntax.3` · `pcre2unicode.3`. 공식 저장소의 태그 `pcre2-10.42`.
+- RE2 의 `doc/syntax.txt`(문법 글의 원본 — `NOT SUPPORTED` 줄들 · 횟수 1000 · `$`)와 `re2/re2.h`(머리말 · `longest_match` · `posix_syntax`). 공식 저장소의 `main`.
+- Go 1.27.1 의 `regexp/regexp.go`(패키지 문서 주석 · `Compile` · `CompilePOSIX` · `Longest`) · `regexp/syntax/doc.go` · `regexp/syntax/parse.go`(오류 문구 · 이름 붙인 묶음). 이 PC 에 깔린 Go 의 소스다.
+- Russ Cox 의 글 셋 — "Regular Expression Matching Can Be Simple And Fast" · "…: the Virtual Machine Approach"(POSIX 의 묶음 규칙) · "… in the Wild"(RE2 가 뺀 것). <https://swtch.com/~rsc/regexp/>
+- 파이썬 3.12.3 의 `Doc/library/re.rst` — `|` · `$` · `\Z` · `\d` · `\w` · `\b` · 묶음의 `FutureWarning`.
+- GNU grep 3.11 의 배포 묶음에서 `doc/grep.texi`(`-G` · `-P` 의 주의 · 특수 백슬래시 · 역참조의 비용) · `NEWS`(3.8 의 경고 · 3.10 의 `\d`) · `src/pcresearch.c`(PCRE2 에 주는 옵션 · 한도 오류) · `src/dfasearch.c`. 웹의 설명서도 받았다. 우분투 패키지의 `NEWS.Debian`(경고를 꺼 둔 것과 켜는 환경 변수)은 이 PC 에 깔린 패키지에 딸린 문서에서 읽었다.
+- Prometheus v3.17.0(받은 날의 최신 릴리스)의 `docs/querying/basics.md` · `docs/configuration/configuration.md` · `model/labels/regexp.go`.
+- nginx 의 Server names 문서(PCRE · 중괄호가 든 패턴의 따옴표)와 `ngx_http_core_module` 문서(`location`).
+- YAML 1.2.2(5.7절) · RFC 8259(7절) · TOML 1.0.0(String 절) — 앞 주제들이 받아 둔 원문을 다시 읽었다.
+
+### 돌린 실험과 돌리지 못한 것
+
+- 환경: GNU grep 3.11 · GNU sed 4.9 · `libpcre2-8` 10.42 · Python 3.12.3(`re` · `json` · `tomllib`) · PyYAML 6.0.1 · Go 1.27.1 · Ubuntu 24.04.5 LTS. `env -i` 에 `PATH` · `HOME` · `LC_ALL=C.UTF-8` · `TZ=UTC`.
+- 돌린 것: 다섯 독자의 격자(`e1`) · 백슬래시 뒤의 글자와 패키지의 경고 스위치(`e2`) · 폭과 옵션(`e3`) · 교대와 묶음(`e4`) · 닻과 줄바꿈(`e5`) · 없는 꼴(`e6`) · 끝나지 않는 패턴(`e7`) · 설정 파일의 따옴표(`e8`) · 질문의 입력(`q-checks`) · 작은 확인 스물네 가지(`v-more` — 정리 글이 출력 없이 적은 사실과 단계 학습의 바꾼 질문에 적은 답).
+- 출력은 고친 글자가 없다.
+- 돌리지 않은 것: Perl, RE2 의 C++ 라이브러리, nginx, Prometheus, Rust 의 `regex`, 자바 · 자바스크립트의 엔진, BSD · BusyBox 의 `grep`, PCRE2 10.43 이후와 묶인 `grep -P`, 파이썬 3.13 이후의 `re`, go-yaml 같은 다른 YAML 파서. Docker 는 쓰지 않았다.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래는 그 영역의 검증 브랜치가 병합된 뒤 넣으면 좋은 한 줄이다.
+
+- `languages/config-formats/04-toml-tables-and-datetimes/2-summary.md` 의 들머리("뒤로는 같은 갈래의 05번(정규식의 방언)으로 넘어간다") — 05번으로 가는 링크.
+- `cs/language/02-lexing-and-regular-languages/2-summary.md` 의 관련 주제 — "같은 패턴 글자가 방언(POSIX · PCRE · RE2 · 파이썬)마다 다른 뜻이 되는 자리는 `languages/config-formats/05-regex-dialects-pcre-re2-posix`".
+- `languages/shell/syntax/09-text-tools-grep-sed-awk-xargs/2-summary.md` 의 (2)절 끝이나 관련 자료 — "`grep -E` 가 `\d` 를 글자 `d` 로 읽는 것과 `-P` · 다른 엔진과의 차이는 config-formats/05".
+- `languages/python/syntax/46-re/2-summary.md` 의 관련 자료 — "`$` · `\Z` · `\d` 가 PCRE2 · RE2 에서 다른 자리는 config-formats/05".
+- `languages/js/syntax/30-regexp-advanced/2-summary.md` 의 (9)절이나 관련 자료 — 같은 줄.
+- `languages/config-formats/02-yaml-scalars-and-implicit-typing/2-summary.md` 의 큰따옴표 절 — "큰따옴표 안에 정규식을 적으면 `\d` 는 오류가 되고 `\b` 는 백스페이스가 된다 — config-formats/05 (8)절".
+- `cs/security/28-dos-and-abuse/2-summary.md` 의 ReDoS 줄 — "PCRE2 의 한도 오류가 '맞지 않음'이 아닌 것은 config-formats/05 (7)절".
+
+### 확인하지 못한 것
+
+- nginx 와 Prometheus 는 돌리지 않았다. nginx 가 PCRE 에 어떤 옵션을 주는지(폭 · `$`)는 소스에서 확인하지 않았고 글에도 적지 않았다 — 문서의 문장(PCRE 와 호환 · 중괄호는 따옴표로)만 옮겼다. Prometheus 가 패턴을 `^(?s:…)$` 로 감싸는 것은 v3.17.0 의 `model/labels/regexp.go` 한 줄과 문서의 문장으로 적었고, Go 의 `regexp` 에 그 꼴을 직접 주어 본 것이 실험의 전부다(같은 파일에는 글자만으로 된 교대를 정규식 없이 맞추는 지름길도 있다 — 결과가 같은지는 확인하지 않았다).
+- RE2 는 Go 의 `regexp` 로 돌렸다. Go 의 문서는 RE2 의 문법을 따른다고 적지만(`\C` 는 뺀다) 두 구현의 결과가 모든 자리에서 같은지는 확인하지 않았다. `longest_match` 옵션은 `re2.h` 의 주석으로만 적었다.
+- GNU sed 4.9 가 `(a|ab)(c|bcd)(d*)` 의 묶음을 표준의 문장과 다르게 준 것은 실행 결과다(이 PC의 관찰로 적었다). glibc 의 문서나 알려진 결함 목록에서 근거를 찾지 않았다. "표준의 문장대로면 `ab` · `c` · `d`"는 9.1절의 문장을 내가 이 패턴에 대어 읽은 것이다.
+- GNU `grep -E` 가 `a++b` 로 `aab` 를 찾은 것, `(?=b)` 에 경고를 내고 못 찾은 것, `a.*?c` 로 가장 긴 것을 찾은 것은 실행 결과다. 소스에서 까닭을 찾지 않았다.
+- `grep -P` 가 이 판에서 `\w` 를 ASCII 로 읽는 것은 실행 결과와 `pcresearch.c` 의 주석("with PCRE2 10.42 and earlier")으로 적었다. 더 새 PCRE2 와 묶인 grep 은 돌리지 않았다.
+- 파이썬의 `re` 가 (7)절의 글에서 "끝나지 않는다"는 것은 5초 안에 끝나지 않았다는 실측이다. 파이썬 문서에서 한도가 없다는 문장을 찾은 것은 아니다(한도를 두는 인자가 문서에 없다는 것을 보았다).
+- 데비안 패키지가 경고를 꺼 둔 것은 패키지의 `NEWS.Debian` 과 실행 결과로 적었다. 그 안내문은 "temporarily"라 적는다 — 뒤의 판에서 되돌렸는지는 확인하지 않았다(이 PC 의 3.11-4build1 에서는 꺼져 있다).
+- 인용 가운데 줄이 나뉜 것은 이어 붙여 적었다(표준의 문단 · man 원본의 줄 · Go 소스의 `//` 주석). man 원본의 글꼴 표시(`\fB…\fP`)와 `\e` 는 풀어 적었고, RE2 문법 글의 `«x»` 는 `x` 로 적었다. Prometheus 의 "All regular expressions in Prometheus use RE2 syntax." 는 원문에서 `RE2 syntax` 가 링크다.
+- `languages/` 는 검사기의 `check_notes.py --all` 이 보지 않는다(PASS 수가 늘지 않는다). 번호 일치(질문 9 = 정답 9) · 단계 학습의 꼴(검사기의 `study_errors` 를 직접 불러 오류 0) · 언어 태그 없는 울타리 0 · 상대 링크의 실재 · 바깥 링크 스물한 개의 응답(200) · 영문 인용 마흔세 개와 받은 원문의 글자 대조는 따로 했다. 질문 글의 꼴 검사(`check_question_form.py`)는 이 폴더를 본다. GNU 의 cgit 이 받은 날 502 를 내어 grep 의 `NEWS` 와 `pcresearch.c` 는 배포 묶음의 주소로 가리켰다.
+- 초안 날짜는 작업의 기준일(2026-12-31)로 적었고, 실험을 돌리고 출처를 받은 날의 시계는 2027-01-02 였다. 글의 「실행 환경」에는 시계의 날짜를 적었다.
