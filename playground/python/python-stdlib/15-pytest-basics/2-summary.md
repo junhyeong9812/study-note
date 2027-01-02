@@ -265,7 +265,7 @@ def test_sorted(numbers):
 - 테스트는 평범한 함수이고, 확인은 `assert` 로 한다.
 - fixture 는 `@pytest.fixture` 를 단 함수이고, 테스트는 **인자 이름**으로 받는다.
 - `yield` 앞이 setup, 뒤가 teardown 이다. 정리할 일이 없으면 `return` 으로 돌려줘도 된다.
-- `scope` 는 `'function'`(기본) · `'class'` · `'module'` · `'session'` 중 하나다.
+- `scope` 는 `'function'`(기본) · `'class'` · `'module'` · `'session'` 중 하나다(원본이 보인 넷이다 — pytest 문서에는 패키지 하나에 한 번인 `'package'` 도 있다).
 - `parametrize` 의 이름 문자열은 `"a,b,expected"` 처럼 콤마로 나누고, 값은 튜플 목록 또는 `pytest.param(..., id=...)` 목록이다.
 - `pytest.raises(예외, match=정규식)` 은 `with` 와 함께 쓴다.
 - pytest 는 별도 설치가 필요하다: `pip install pytest`.
@@ -297,15 +297,19 @@ def test_sorted(numbers):
 pytest 가 없으면 그 `import` 에서 멈추므로 `__main__` 블록까지 가지 못한다.
 또 `test_divide_normal` 은 몸통에서 `pytest.approx` 를 쓴다.
 「pytest 로 실행하지 않아도」는 맞을 수 있지만, 「설치하지 않아도」는 맞지 않는다.
+pytest 가 없는 파이썬(3.12.3)으로 돌려 보면 `=== pytest 기본 ===` 한 줄만 찍고 `ModuleNotFoundError: No module named 'pytest'` 로 끝난다 — 원본에서 `import pytest` 는 첫 `print` 와 `test_addition` 정의 다음 줄에 있다.
 
 ### 3. 직접 실행은 fixture · parametrize 테스트를 돌리지 않는다
 `python 파일.py` 로 돌리면 `__main__` 블록이 부르는 `test_addition` 과 `test_divide_normal` 만 돈다.
 `db` 를 인자로 받는 테스트는 누가 `db` 를 넣어 주지 않으므로, fixture · parametrize · mark 는 pytest 로 실행해야 뜻이 있다.
+pytest 9.2.0 으로 돌리면 23개가 모이고 `20 passed, 2 skipped, 1 xfailed` 로 끝난다(parametrize 의 4 + 4 + 3 케이스가 따로 세어진다).
+원본 끝의 `# 출력:` 주석에 있는 `(assert 테스트 통과)` 같은 괄호 줄은 설명이지 실제로 찍히는 줄이 아니다 — 직접 실행하면 구획 제목 · conftest 예시 · 명령 목록 · 「모든 기본 테스트 통과!」 가 찍힌다.
 
 ### 4. 상세한 diff 는 pytest 가 돌릴 때의 기능이다
 파이썬의 `assert` 자체는 실패하면 `AssertionError` 만 던진다.
 양쪽 값을 풀어 보여 주는 것은 pytest 가 테스트 모듈의 `assert` 를 가공해 두기 때문이다.
-원본 주석은 이를 「어셈블리 분석」이라고 적었는데, 어셈블리를 분석하는 것이 아니라 assert 문을 다시 쓰는 방식으로 알려져 있다(확인 필요).
+원본 주석은 이를 「어셈블리 분석」이라고 적었는데, 어셈블리를 분석하는 것이 아니다 — pytest 문서는 「assert 문을 실행 전에 다시 써서」 실패 메시지에 값의 정보를 넣는다고 적는다.
+다시 쓰는 대상은 pytest 가 직접 모은 테스트 모듈이라, 테스트가 불러다 쓰는 보통 모듈 안의 `assert` 는 다시 쓰이지 않는다(같은 문서).
 
 ### 5. 부동소수를 `==` 로 비교한다
 `divide(10, 3) == 3.333` 은 거짓이다.
@@ -327,7 +331,8 @@ pytest 가 없으면 그 `import` 에서 멈추므로 `__main__` 블록까지 �
 ### 9. `xfail` 을 「통과」로 오해한다
 원본의 주장 → 「실패해도 통과로 처리」.
 왜 의심스러운가 → 전체 실행을 실패로 만들지 않는다는 점은 맞지만, pytest 는 이를 통과(passed)와 따로 「예상된 실패」로 센다.
-반대로 `xfail` 테스트가 성공하는 경우의 표시는 별도이며 설정에 따라 다르다(확인 필요).
+반대로 `xfail` 테스트가 성공하면 「예상 밖의 통과」(`XPASS`)로 따로 세고, 기본으로는 이것도 전체 실행을 실패로 만들지 않는다(pytest 문서 · 돌려 보면 요약에 `1 xpassed` 로 나온다).
+`@pytest.mark.xfail(strict=True)` 로 달면 예상 밖의 통과가 실패로 바뀐다 — 요약 줄이 `FAILED … [XPASS(strict)]` 다(pytest 9.2.0).
 
 ### 10. 플러그인 옵션을 기본 기능으로 안다
 `-n 4` 는 `pytest-xdist`, `--cov` 는 `pytest-cov` 를 설치해야 쓸 수 있다.
@@ -344,9 +349,9 @@ pytest 가 없으면 그 `import` 에서 멈추므로 `__main__` 블록까지 �
 | 이 문서의 서술 | 누가 보장하나 |
 |---|---|
 | `assert` 가 거짓이면 `AssertionError` | 파이썬 언어 |
-| 실패한 `assert` 의 상세 비교 표시 | pytest (assert 문 가공 — 원본의 「어셈블리 분석」 표현은 의심, 확인 필요) |
+| 실패한 `assert` 의 상세 비교 표시 | pytest (테스트 모듈의 assert 문을 실행 전에 다시 쓴다 — 원본의 「어셈블리 분석」은 틀린 표현이다) |
 | `10 / 2` 가 `5.0` (float) | 파이썬 언어 (`/` 는 참나눗셈) |
-| `10 / 3` 이 `3.333` 과 정확히 같지 않음 | 파이썬 float 표현 — 보통 IEEE 754 배정밀도 (구현이 따르는 표준, 확인 필요) |
+| `10 / 3` 이 `3.333` 과 정확히 같지 않음 | 파이썬 float 표현 — 파이썬 튜토리얼은 거의 모든 플랫폼이 `float` 를 IEEE 754 binary64(배정밀도)로 담는다고 적는다 |
 | `len("안녕하세요") == 5` | 파이썬 언어 (`str` 은 유니코드 코드 포인트 단위) |
 | `match` 가 `re.search` 로 찾음 | pytest (원본 주석) |
 | fixture 기본 scope 가 `function` | pytest |
@@ -412,10 +417,10 @@ pytest 가 없으면 그 `import` 에서 멈추므로 `__main__` 블록까지 �
 
 ## 더 들어가면
 
-- pytest 는 기본 설정에서 `test_*.py` 또는 `*_test.py` 파일과 `test` 로 시작하는 함수를 테스트로 모은다(확인 필요).
-- `@pytest.mark.slow` 같은 사용자 mark 는 `pytest.ini` 등의 `markers` 설정에 등록하지 않으면 경고가 날 수 있다(확인 필요).
-- `pytest.approx` 는 상대 오차 말고 절대 오차(`abs`)도 받으며, 둘 중 큰 쪽을 허용 범위로 쓴다고 알려져 있다(확인 필요).
-- `xfail(strict=True)` 로 두면 예상 밖으로 성공한 것을 실패로 셀 수 있다(확인 필요).
-- 모듈 맨 위의 `print` 는 pytest 가 파일을 모으는(import 하는) 시점에 실행되며, 보통 출력 가로채기 때문에 화면에 바로 보이지 않을 수 있다(확인 필요).
-- fixture 의 teardown 은 테스트가 실패해도 실행된다(확인 필요).
-- `capsys` 말고 파일 기술자 수준에서 가로채는 `capfd` 도 있다(확인 필요).
+- pytest 는 기본 설정에서 `test_*.py` 또는 `*_test.py` 파일을 찾고, 그 안에서 `test` 로 시작하는 함수와 `Test` 로 시작하는 클래스(`__init__` 이 없는 것) 안의 `test` 로 시작하는 메서드를 테스트로 모은다(pytest 문서 「Conventions for Python test discovery」).
+- `@pytest.mark.slow` 같은 사용자 mark 는 설정의 `markers` 에 등록하지 않으면 경고가 난다 — 원본을 그대로 돌리면 `PytestUnknownMarkWarning: Unknown pytest.mark.slow - is this a typo?` 가 한 건 나온다(pytest 9.2.0). 경고가 나도 `-m 'not slow'` 는 그 테스트를 뺀다(`1 deselected`).
+- `pytest.approx` 의 기본 허용 오차는 상대 `1e-6` 과 절대 `1e-12` 이고, 둘 중 하나만 맞아도 같다고 본다(pytest 의 `approx` 설명). `abs` 만 주면 상대 오차는 아예 보지 않고, `rel` 과 `abs` 를 함께 주면 둘 중 하나만 맞아도 같다 — `100.5 == pytest.approx(100, abs=0.1)` 은 거짓, `abs=0.1, rel=0.01` 을 함께 주면 참이다(돌려 확인했다).
+- `xfail(strict=True)` 로 두면 예상 밖으로 성공한 것을 실패로 센다 — 「어디서 틀리나 9」에 돌린 결과를 적었다. 설정 파일의 `strict_xfail`(옛 이름 `xfail_strict`)로 기본값을 바꿀 수도 있다(pytest 문서).
+- 모듈 맨 위의 `print` 는 pytest 가 파일을 모으는(import 하는) 시점에 실행되며, 출력 가로채기 때문에 화면에 보이지 않는다 — `-s` 를 붙여 가로채기를 끄면 테스트 결과보다 먼저 찍힌다(pytest 9.2.0 으로 돌려 확인했다).
+- fixture 의 teardown 은 테스트가 실패해도 실행된다 — `assert 0` 으로 실패하는 테스트가 받은 `db` 도 `close()` 까지 돈다(돌려 확인했다).
+- `capsys` 말고 파일 기술자 수준에서 가로채는 `capfd` 도 있다(pytest 문서) — `os.system("echo sub")` 처럼 자식 프로세스가 찍은 글은 `capfd.readouterr().out` 에는 잡히고 `capsys` 에는 잡히지 않는다(돌려 확인했다).

@@ -7,12 +7,12 @@
 
 ### 1. `/user/42` 는 정수 42 로 들어오고, `/user/abc` 는 규칙과 맞지 않는다
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (Flask 3.1.3 · Werkzeug 3.1.9 에서 돌렸다)
 
 `/user/42` → 본문은 `User ID: 42` 이고, `user_id` 는 `int` 다.
 `/user/abc` → `user_profile` 은 불리지 않는다.
 `abc` 는 정수로 바뀌지 않아 이 규칙과 맞지 않고, 맞는 다른 규칙도 없으므로 404 가 된다.
-원본 코드라면 그 404 는 `not_found` 핸들러가 받는다.
+원본 코드라면 그 404 는 `not_found` 핸들러가 받는다. 다만 `errors/404.html` 을 만들어 두지 않았으면 핸들러 안에서 `TemplateNotFound` 가 나, 마지막 응답은 500 이 된다.
 
 **왜 그런가**
 
@@ -21,7 +21,7 @@
 
 ### 2. `/blog/7` — 등록하지 않으면 그 주소는 없다
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (Flask 3.1.3 · Werkzeug 3.1.9 에서 돌렸다)
 
 `/blog/7` 로 요청하면 `blog_detail(post_id=7)` 이 불린다.
 `register_blueprint` 줄을 지우면 Blueprint 의 라우트가 앱에 활성화되지 않으므로 `/blog/7` 과 맞는 규칙이 없어 404 가 된다.
@@ -34,7 +34,7 @@
 
 ### 3. `'dev-secret'` — 운영 설정은 들어가지 않는다
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (Flask 3.1.3 · Werkzeug 3.1.9 에서 돌렸다)
 
 쓰이는 비밀 키는 `'dev-secret'` 이다.
 `ProductionConfig` 의 `SECRET_KEY` 와 `DEBUG` 는 앱 설정에 들어가지 않는다.
@@ -44,11 +44,11 @@
 `app.secret_key` 는 `app.config['SECRET_KEY']` 와 같은 자리를 가리킨다.
 뒤에 실행된 `from_object(Config)` 가 `Config` 의 대문자 속성 `SECRET_KEY = 'dev-secret'` 을 같은 자리에 넣어 앞의 값을 덮는다.
 `ProductionConfig` 는 정의만 되었고 `from_object` 에 넘겨지지 않았다.
-근거: 2-summary 「동작 방식 (8)」 · 「어디서 틀리나 6」 (원본에 근거 없음 — 추론).
+근거: 2-summary 「동작 방식 (8)」 · 「어디서 틀리나 6」.
 
 ### 4. 서버가 도는 동안에는 안 찍히고, import 하면 바로 찍힌다
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (Flask 3.1.3 · Werkzeug 3.1.9 에서 돌렸다)
 
 직접 실행해 서버가 요청을 받는 동안에는 맨 끝 `print` 줄들이 아직 실행되지 않았다.
 `app.run(...)` 이 서버가 멈출 때까지 돌아오지 않아서, 그 아래 줄에 닿지 못한다.
@@ -64,13 +64,14 @@
 `@login_required` 가 위에 있으면 먼저 `@app.route` 가 **감싸기 전의** `dashboard` 를 경로에 등록한다.
 그 뒤 `login_required` 가 감싼 함수를 만들어도, 안내판에는 이미 검사 없는 원본이 적혀 있다.
 `@app.route` 를 맨 바깥에 두어야 `login_required` 가 감싼 함수가 등록된다.
-근거: 2-summary 「동작 방식 (6)」 (원본에 근거 없음 — 추론; 원본 주석은 「route가 가장 바깥」이라는 순서만 밝힌다).
+돌려 보면 순서를 뒤집은 뷰는 로그인 없이 200 을 준다.
+근거: 2-summary 「동작 방식 (6)」 (원본 주석은 「route가 가장 바깥」이라는 순서만 밝힌다).
 
 ### 6. 엔드포인트 이름이 함수 이름에서 오기 때문이다
 
 엔드포인트 이름은 기본으로 뷰 함수의 `__name__` 이다.
 `@wraps` 가 없으면 `login_required` 로 감싼 함수가 모두 `decorated_function` 이라는 같은 이름을 갖게 된다.
-그러면 여러 라우트가 같은 엔드포인트 이름을 두고 겹쳐 라우팅에 문제가 생긴다.
+그러면 여러 라우트가 같은 엔드포인트 이름을 두고 겹쳐 라우팅에 문제가 생긴다 — 둘째 뷰를 등록하는 순간 `AssertionError: View function mapping is overwriting an existing endpoint function: decorated_function` 으로 멈춘다.
 `@wraps(f)` 는 원본의 `__name__` 을 감싼 함수에 복사해 이 충돌을 막는다.
 근거: 2-summary 「동작 방식 (6)」 · 「어디서 틀리나 5」.
 
@@ -79,7 +80,7 @@
 서명은 키를 모르는 사람이 내용을 고치면 들통나게 하는 장치다.
 키가 새면 누구나 `user_id` 를 넣은 세션 쿠키를 만들고 올바른 서명까지 붙일 수 있다.
 그러면 `'user_id' not in session` 검사를 그대로 통과한다.
-근거: 2-summary 「동작 방식 (6)」 (원본에 근거 없음 — 추론).
+근거: 2-summary 「동작 방식 (6)」.
 
 ### 8. 같은 요청 안에서만 읽을 수 있다
 
@@ -91,7 +92,7 @@
 ### 9. `url_for('login', ...)` 과 `find_item(item_id)` 이다
 
 `/dashboard` → `login_required` 안의 `redirect(url_for('login', next=request.url))` 에서 실패한다.
-원본에 `login` 엔드포인트가 없어 `url_for` 가 주소를 만들지 못한다.
+원본에 `login` 엔드포인트가 없어 `url_for` 가 주소를 만들지 못한다(`BuildError`).
 `/item/1` → `get_item` 첫 줄의 `find_item(item_id)` 에서 실패한다.
 `find_item` 이 정의되지 않아 `NameError` 가 나고, 잡히지 않은 예외라 500 으로 이어진다.
 둘 다 파일을 불러올 때는 드러나지 않고 그 경로에 요청이 와야 드러난다.

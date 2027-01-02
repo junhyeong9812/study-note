@@ -7,7 +7,7 @@
 
 ### 1. 제목 `'GraphQL 입문'` 과 상태 `'PUBLISHED'` 가 담긴 dict
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (Strawberry 0.350.5 에서 돌렸다)
 
 ```text
 {'post': {'title': 'GraphQL 입문', 'status': 'PUBLISHED'}}
@@ -21,7 +21,7 @@
 
 ### 2. `totalCount` 2 · `hasNextPage` 참 · `items` 는 id 1 하나
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (Strawberry 0.350.5 에서 돌렸다)
 
 ```text
 {'posts': {'totalCount': 2, 'hasNextPage': True, 'items': [{'id': 1}]}}
@@ -31,11 +31,11 @@
 - `status.value` 는 `'published'` 라 id 1 · 2 만 남는다 → `total = 2`.
 - `filtered[0:1]` 이라 `items` 는 id 1 하나다.
 - `(0 + 1) < 2` 가 참이라 `hasNextPage` 는 참이다(2-summary 「동작 방식 (3)」).
-- 응답 dict 의 키 차례는 쿼리에 적은 차례를 따른다고 보았다(원본에 근거 없음 — 추론).
+- 응답 dict 의 키 차례는 쿼리에 적은 차례를 따른다 — GraphQL 명세가 결과를 요청한 필드의 차례대로 내라고 적는다.
 
 ### 3. `'작성 중....'` — 다섯 글자 뒤에 `'...'`
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (Strawberry 0.350.5 에서 돌렸다)
 
 ```text
 {'post': {'summary': '작성 중....'}}
@@ -71,7 +71,8 @@ Strawberry 가 스키마를 만들 때 `post_count` → `postCount`, `author_id`
 
 `Post.author` 는 저자를 못 찾으면 `return None` 이다.
 반환 타입이 `Optional[Author]` 가 아닌 `Author` 라 null 을 허용하지 않는 필드다.
-그래서 `author` 칸은 정상 값으로 채워지지 않고 오류가 생기며, null 이 위쪽 nullable 필드까지 번질 수 있다(전파 세부는 확인 필요).
+그래서 `author` 칸은 정상 값으로 채워지지 않고 `Cannot return null for non-nullable field Post.author.` 오류가 생기며, null 이 위쪽으로 번져 null 이 될 수 있는 가장 가까운 필드에서 멈춘다.
+`post(id: …) { title author { name } }` 로 물으면 `post` 가 통째로 null 이 되고(`{'post': None}`), `posts { items { author { name } } }` 처럼 목록으로 물으면 멈출 자리가 없어 `data` 전체가 null 이 된다.
 고치려면 반환 타입을 `Optional[Author]` 로 둔다.
 근거: 2-summary 「어디서 틀리나 1」.
 
@@ -724,7 +725,7 @@ print("Strawberry는 타입 힌트 기반으로 스키마 자동 생성")
 - 저장소는 소문자 문자열, 스키마는 enum — `post_from_dict` 와 `status.value` 가 두 세계를 잇는다.
 - 쓰기는 실패해도 오류 대신 `success=False` 결과 객체로 알린다.
 - `delete_post` 만 이름을 다시 묶으므로 `global` 이 필요하다.
-- `uvicorn main:fastapi_app` 으로 띄우려면 파일 이름을 `main.py` 로 둔다.
+- `uvicorn main:fastapi_app` 으로 띄우려면 파일 이름을 `main.py` 로 둔다(다른 이름이면 `uvicorn 파일이름:fastapi_app`).
 
 ## 실행 검증
 

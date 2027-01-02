@@ -105,7 +105,7 @@ assert_called_with({"name": "Alice", "timestamp": ANY})  ─▶ timestamp 는 �
 - `assert_called_with(...)` 는 마지막 호출의 인자가 이것인지 본다 — 횟수는 따지지 않는다.
 - `assert_not_called()` 는 한 번도 불리지 않았는지 본다 — 「일어나면 안 되는 부작용」을 막는 검증이다.
 - `call_count` 는 불린 횟수 숫자다.
-- `assert_has_calls([...])` 는 `call(...)` 목록의 차례대로 불렸는지 본다.
+- `assert_has_calls([...])` 는 `call(...)` 목록의 차례대로 불렸는지 본다 — 목록의 호출들이 기록 안에 붙어서 이 차례로 있어야 하고, 그 앞뒤에 다른 호출이 더 있는 것은 괜찮다.
 - `ANY` 는 어떤 값과 비교해도 같다고 판정되는 특수 값이라, 인자 중 일부(타임스탬프처럼 매번 바뀌는 값)만 무시할 수 있다.
 - 검증이 어긋나면 `AssertionError` 가 나서 테스트가 실패한다.
 
@@ -212,7 +212,7 @@ config.debug_mode   ─▶ True      (괄호 없이 속성처럼 읽어도 mock 
 
 - 프로퍼티는 인스턴스가 아니라 클래스에 정의되어 있다 — 그래서 `type(config)` 로 클래스를 집어 거기에 `patch.object` 한다.
 - 프로퍼티는 「호출」이 아니라 「속성 읽기」로 쓰인다 — 보통 mock 을 그 자리에 넣으면 읽었을 때 mock 객체 자체가 나올 뿐 `return_value` 가 쓰이지 않는다.
-- `PropertyMock` 은 속성을 읽는 순간을 호출처럼 다뤄 `return_value` 를 돌려준다 (원본에 근거 없음 — 추론).
+- `PropertyMock` 은 속성을 읽는 순간을 호출처럼 다뤄 `return_value` 를 돌려준다 — `unittest.mock` 문서는 이것을 「클래스에 프로퍼티(나 다른 디스크립터)로 쓰려고 만든 mock」이라 적고, 돌려 보면 `config.debug_mode` 를 읽은 뒤 `mock_prop.assert_called_once_with()` 가 통과한다(인자 없는 호출 한 번으로 기록된다).
 - `new_callable=PropertyMock` 은 「기본 `MagicMock` 대신 이 클래스로 대역을 만들라」는 뜻이다.
 
 > **PropertyMock** — 속성 읽기에 `return_value` 로 답하는, `@property` 전용 mock.\
@@ -283,7 +283,8 @@ def test_mini():
 
 ### 5. 프로퍼티를 인스턴스에 걸거나 보통 mock 으로 바꾼다
 프로퍼티는 클래스에 붙어 있으므로 `type(config)` 에 걸어야 한다.
-그리고 속성 읽기는 호출이 아니므로 `new_callable=PropertyMock` 을 줘야 `return_value` 가 쓰인다.
+인스턴스에 `patch.object(config, 'debug_mode', new_callable=PropertyMock)` 로 걸면 `AttributeError: property 'debug_mode' of '…Config' object has no deleter` 로 멈춘다(Python 3.12.3 으로 돌려 확인했다 — 세터도 딜리터도 없는 프로퍼티라 인스턴스 쪽에서는 바꿔 끼울 수 없다).
+그리고 속성 읽기는 호출이 아니므로 `new_callable=PropertyMock` 을 줘야 `return_value` 가 쓰인다 — 빼고 클래스에 걸면 `config.debug_mode` 가 `True` 가 아니라 `MagicMock` 객체 자체다(돌려 확인했다).
 
 ### 6. `assert_called_with` 를 「한 번 불렸다」로 읽는다
 `assert_called_with` 는 마지막 호출의 인자만 본다.
@@ -354,12 +355,12 @@ def test_mini():
 
 ## 더 들어가면
 
-- `side_effect` 리스트를 다 쓴 뒤 한 번 더 부르면 `StopIteration` 이 난다고 알려져 있다 (확인 필요).
-- `side_effect` 와 `return_value` 를 둘 다 설정하면 `side_effect` 가 우선한다; 다만 `side_effect` 함수가 `mock.DEFAULT` 를 돌려주면 `return_value` 가 쓰인다 (확인 필요).
-- `return_value` 를 정하지 않은 `MagicMock` 호출은 새 `MagicMock` 을 돌려주고, 이것은 `if` 에서 참으로 판정된다 — 그래서 `find_by_email.return_value = None` 을 빠뜨리면 `register` 가 「중복」으로 빠진다 (확인 필요).
-- `assert_has_calls` 는 앞뒤에 다른 호출이 더 있어도 지정한 호출들이 그 차례로 이어져 있으면 통과하며, `any_order=True` 로 차례를 무시할 수 있다 (확인 필요).
-- `@patch` 를 여러 개 겹치면 아래(함수에 가까운) 데코레이터의 mock 이 첫 인자로 들어온다 (확인 필요).
-- `MagicMock` 은 없는 메서드 이름도 받아 주므로 오타가 테스트를 통과시킬 수 있다; `create_autospec` 이나 `patch(..., autospec=True)` 로 진짜 시그니처에 맞추게 할 수 있다 (확인 필요).
-- 최근 버전은 `assert` 로 시작하는 오타 이름(예: `assret_called`)에 `AttributeError` 를 낸다고 한다 — 어느 버전부터인지는 (확인 필요).
-- spy 는 `MagicMock(wraps=진짜객체)` 처럼 진짜를 감싸 만들 수 있다; pytest-mock 플러그인의 `mocker.spy` 도 같은 목적이다 (확인 필요).
+- `side_effect` 리스트를 다 쓴 뒤 한 번 더 부르면 `StopIteration` 이 난다(`unittest.mock` 문서 · 돌려 확인했다).
+- `side_effect` 와 `return_value` 를 둘 다 설정하면 `side_effect` 가 우선한다; 다만 `side_effect` 함수가 `mock.DEFAULT` 를 돌려주면 `return_value` 가 쓰인다(`unittest.mock` 문서 · 돌려 확인했다). `side_effect = None` 으로 지우면 다시 `return_value` 가 돌아온다.
+- `return_value` 를 정하지 않은 `MagicMock` 호출은 새 `MagicMock` 을 돌려주고, 이것은 `if` 에서 참으로 판정된다 — 그래서 `find_by_email.return_value = None` 을 빠뜨리면 `register` 가 「중복」으로 빠져 `ValueError` 를 던진다(돌려 확인했다).
+- `assert_has_calls` 는 앞뒤에 다른 호출이 더 있어도 지정한 호출들이 그 차례로 붙어 있으면 통과한다 — `0`, `1`, `2`, `3` 으로 네 번 부른 뒤 `[call(1), call(2)]` 는 통과하고, 사이가 뜬 `[call(1), call(3)]` 과 차례가 뒤집힌 `[call(2), call(1)]` 은 실패한다. `any_order=True` 를 주면 차례와 붙어 있음을 보지 않고 모두 들어 있는지만 본다(`unittest.mock` 문서 · 돌려 확인했다).
+- `@patch` 를 여러 개 겹치면 아래(함수에 가까운) 데코레이터의 mock 이 첫 인자로 들어온다(`unittest.mock` 문서: 데코레이터는 아래에서 위로 적용된다 · 돌려 확인했다).
+- `MagicMock` 은 없는 메서드 이름도 받아 주므로 오타가 테스트를 통과시킬 수 있다; `create_autospec` 이나 `patch(..., autospec=True)` 로 진짜 시그니처에 맞추게 할 수 있다 — `create_autospec(클래스)` 로 만든 대역은 없는 이름에 `AttributeError`, 인자가 모자란 호출에 `TypeError` 를 낸다(돌려 확인했다).
+- `assert` · `assret` · `asert` · `aseert` · `assrt` 로 시작하는 이름(예: `assret_called`)에 접근하면 `AttributeError` 가 난다 — `assert` · `assret` 는 Python 3.5 부터, 나머지 셋은 3.10 부터다(CPython 소스의 판마다 견주었다 · `unittest.mock` 문서: 3.5 앞에는 이런 오타가 든 테스트가 조용히 통과했다). `unsafe=True` 로 만든 mock 은 이 검사를 하지 않는다.
+- spy 는 `MagicMock(wraps=진짜객체)` 처럼 진짜를 감싸 만들 수 있다 — 호출은 진짜로 넘어가 진짜의 반환값이 돌아오고, 호출 기록도 남는다. pytest-mock 플러그인의 `mocker.spy(객체, '메서드')` 도 같은 목적이고 반환값을 `spy_return` 에 남긴다(pytest-mock 3.17.0 으로 돌려 확인했다).
 - 이 항목의 id 는 `pytest-mock` 이지만 예제는 pytest-mock 플러그인(`mocker` 픽스처)이 아니라 표준 `unittest.mock` 을 pytest 에서 쓰는 꼴이다.
