@@ -193,7 +193,7 @@ SQLAlchemy 의 관계도 똑같은 구조다.
 - `joinedload` 는 1:1, N:1 처럼 상대가 하나뿐인 관계에 알맞다.
 - 1:N 에 쓰면 부모 행이 자식 수만큼 곱해져 돌아와 비효율일 수 있다.
 - `selectinload` 는 부모 PK 를 모은 뒤 `IN (...)` 한 번으로 자식을 가져온다 — 행이 중복되지 않아 1:N 에 가장 알맞다.
-- `subqueryload` 는 서브쿼리로 자식을 로드하며, 원본은 「복잡한 관계에」 쓴다고 적는다.
+- `subqueryload` 는 서브쿼리로 자식을 로드하며, 원본은 「복잡한 관계에」 쓴다고 적는다. SQLAlchemy 2.0 문서는 이 전략을 「대체로 레거시」로 보고 `selectinload` 가 그 자리를 넘겨받았다고 적는다.
 - `lazy="dynamic"` 은 컬렉션 대신 쿼리 객체를 돌려줘서, 자식에 추가 필터링을 걸 수 있다(무한 스크롤처럼 일부만 읽을 때).
 - eager 전략은 `query(...).options(...)` 로 그 쿼리에만 붙이고, `relationship(..., lazy=...)` 은 관계의 기본값을 정한다.
 
@@ -254,6 +254,7 @@ N+1 문제를 막으려면 eager loading 을 쓴다.
 `back_populates` 는 반대편에도 짝이 되는 설정을 똑같이 적어야 양방향이 된다.
 `backref` 는 한쪽에만 적으면 반대편을 자동으로 만든다.
 둘을 섞어 같은 관계를 두 번 정의하지 않도록 한 방식만 고른다.
+새 코드라면 `back_populates` 쪽이다 — SQLAlchemy 2.0 문서는 `backref` 를 레거시로 보고, 양쪽에 `relationship` 을 적는 `back_populates` 를 권한다.
 
 ### 4. N:M 에 외래키 컬럼 하나로 버티려 하지 않는다
 다대다는 연결 테이블과 `secondary` 가 필요하다.
@@ -265,7 +266,7 @@ N+1 문제를 막으려면 eager loading 을 쓴다.
 
 ### 6. 원본 주석의 cascade 기본값 표기
 원본 주석은 cascade 기본값을 `save-update` 로 적는다.
-SQLAlchemy 문서의 기본값은 `save-update` 하나가 아니라 `merge` 도 포함한 묶음으로 알려져 있어, 이 표기는 일부만 적은 것일 수 있다 (확인 필요).
+SQLAlchemy 문서의 기본값은 `save-update` 하나가 아니라 `save-update, merge` 다 — 원본 주석은 그 가운데 하나만 적었다(2.1.10 에서 `Department.employees.property.cascade` 를 찍어도 두 값이 나온다).
 「부모만 add 해도 자식이 저장된다」는 결론은 `save-update` 에서 나오므로 예제의 동작 설명에는 영향이 없다.
 
 ## 구현 세부사항 대 언어 보장
@@ -275,9 +276,9 @@ SQLAlchemy 문서의 기본값은 `save-update` 하나가 아니라 `merge` 도 
 | `lazy="select"` 가 `relationship` 의 기본값이다 | SQLAlchemy 라이브러리의 설계 (파이썬 언어와 무관) |
 | `joinedload` 는 JOIN, `selectinload` 는 `IN (...)` 쿼리를 쓴다 | SQLAlchemy 라이브러리의 구현 · 문서 |
 | 부모만 `add` 해도 자식이 저장된다 | SQLAlchemy 의 cascade 기본 설정 |
-| 새 행의 id 가 1, 2, 3 … 으로 붙는다 | 데이터베이스(여기서는 SQLite)의 자동 증가 동작 — SQLAlchemy 가 정하지 않는다 (확인 필요) |
-| `dept.employees` 리스트 안의 순서 | `order_by` 를 주지 않았으므로 데이터베이스가 돌려주는 순서 — 보장되지 않는다 (확인 필요) |
-| 인메모리 SQLite 의 데이터가 다음 `with Session()` 블록에서도 보인다 | SQLAlchemy 가 `:memory:` 엔진에서 같은 연결을 재사용하는 풀 동작 (확인 필요) |
+| 새 행의 id 가 1, 2, 3 … 으로 붙는다 | 데이터베이스(여기서는 SQLite)의 자동 증가 동작 — SQLite 문서: 값을 주지 않은 `INTEGER PRIMARY KEY` 는 「대개 지금 쓰는 가장 큰 ROWID 보다 1 큰」 수로 채워진다. 어느 행이 먼저 들어가는지는 SQLAlchemy 가 정한다 — 2.1.10 으로 예제를 돌리면 과목 「데이터분석」의 id 는 2 가 아니라 3 이다 |
+| `dept.employees` 리스트 안의 순서 | `order_by` 를 주지 않았으므로 데이터베이스가 돌려주는 순서 — 보장되지 않는다(SQLite 문서: `ORDER BY` 가 없는 SELECT 가 돌려주는 행의 순서는 정해져 있지 않다) |
+| 인메모리 SQLite 의 데이터가 다음 `with Session()` 블록에서도 보인다 | SQLAlchemy 가 `:memory:` 엔진에서 같은 연결을 재사용하는 풀 동작 — 스레드마다 연결 하나를 쥐는 `SingletonThreadPool` 을 고른다(SQLite 방언의 문서). 다른 스레드에서는 빈 DB 가 보인다 |
 
 ## 언제 쓰고 언제 안 쓰나
 
@@ -329,10 +330,10 @@ SQLAlchemy 문서의 기본값은 `save-update` 하나가 아니라 `merge` 도 
 
 ## 더 들어가면
 
-- SQLAlchemy 2.0 에서는 `session.query(...)` 가 「레거시」 API 로 분류되고 `select(...)` + `session.execute(...)` / `session.scalars(...)` 꼴이 권장된다 (확인 필요).
-- `declarative_base` 를 `sqlalchemy.orm` 에서 가져오는 꼴은 1.4 이후의 경로이고, 2.0 에서는 `DeclarativeBase` 를 상속하는 꼴도 쓴다 (확인 필요).
-- 2.0 에서 `lazy="dynamic"` 은 레거시로 취급되고 `lazy="write_only"` 가 대안으로 소개된다 (확인 필요).
-- 부모를 지울 때 자식도 지우려면 `cascade="all, delete-orphan"` 같은 값을 쓴다 (확인 필요).
-- 컬렉션에 `joinedload` 를 쓰고 `first()` 처럼 LIMIT 을 걸면, SQLAlchemy 가 부모 쿼리를 서브쿼리로 감싸 LIMIT 이 부모 행 기준으로 걸리게 한다고 알려져 있다 (확인 필요).
-- `relationship(..., order_by=...)` 로 컬렉션의 순서를 정할 수 있다 (확인 필요).
-- `create_engine(..., echo=True)` 로 바꾸면 실제로 나가는 SQL 을 로그로 볼 수 있어, N+1 여부를 눈으로 확인하는 데 쓴다 (확인 필요).
+- SQLAlchemy 2.0 에서는 `session.query(...)` 가 「레거시」 API 로 분류되고 `select(...)` + `session.execute(...)` / `session.scalars(...)` 꼴이 표준이다(문서의 「Legacy Query API」 쪽 — `Query` 는 없어지지 않고, 실행될 때 안에서 2.0 꼴의 `select` 로 바뀐다). `select()` 꼴에서 컬렉션에 `joinedload` 를 쓰면 결과에 `.unique()` 를 불러야 한다 — 빼면 2.1.10 에서 `InvalidRequestError: The unique() method must be invoked on this Result` 가 난다(`session.query` 는 이 일을 알아서 해 준다).
+- `declarative_base` 를 `sqlalchemy.orm` 에서 가져오는 꼴은 1.4 부터의 경로이고(그 전에는 `sqlalchemy.ext.declarative` 에 있었다), 2.0 에서는 `DeclarativeBase` 를 상속하는 꼴이 그 자리를 넘겨받았다(함수의 설명글: 「`declarative_base` 는 새 `DeclarativeBase` 클래스로 대체된다」). 2.1.10 에서도 `declarative_base` 는 경고 없이 돈다.
+- 2.0 에서 `lazy="dynamic"` 은 레거시로 취급되고 `lazy="write_only"` 가 그 뒤를 잇는다(문서: 「dynamic 전략은 지금의 write_only 전략의 레거시 꼴이다」).
+- 부모를 지울 때 자식도 지우려면 `cascade="all, delete-orphan"` 같은 값을 쓴다(문서의 cascade 쪽 — `all` 은 `save-update, merge, refresh-expire, expunge, delete` 를 묶은 이름이다). 이 값을 주고 부서를 지우면 그 부서의 직원 행도 함께 지워진다(돌려 확인).
+- 컬렉션에 `joinedload` 를 쓰고 `first()` 처럼 LIMIT 을 걸면, SQLAlchemy 가 부모 쿼리를 서브쿼리로 감싸 LIMIT 이 부모 행 기준으로 걸리게 한다(문서: DISTINCT · LIMIT · OFFSET 이 있으면 문장을 먼저 서브쿼리로 감싸고 거기에 JOIN 을 붙인다). 예제의 `joinedload(...).first()` 가 내는 SQL 도 `FROM (SELECT … LIMIT ? OFFSET ?) AS anon_1 LEFT OUTER JOIN employees …` 꼴이다.
+- `relationship(..., order_by=...)` 로 컬렉션의 순서를 정할 수 있다 — `order_by="Employee.name.desc()"` 를 주면 `dept.employees` 가 이름 내림차순으로 온다(돌려 확인).
+- `create_engine(..., echo=True)` 로 바꾸면 실제로 나가는 SQL 을 로그로 볼 수 있어, N+1 여부를 눈으로 확인하는 데 쓴다(`create_engine` 의 설명글: 「`True` 면 엔진이 모든 문장을 기록한다」).

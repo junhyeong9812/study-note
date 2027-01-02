@@ -265,7 +265,7 @@ img.convert('RGB').save('out.jpg', quality=85)
 - 새 이미지를 **돌려주는** 것: `resize` · `crop` · `rotate` · `transpose` · `convert` · `filter` · `enhance` · `Image.blend` · `copy`.
 - 객체를 **제자리에서 바꾸는** 것: `thumbnail` · `paste` · `ImageDraw` 의 그리기 메서드.
 - `Image.Resampling.*` · `Image.Transpose.*` 는 상수 묶음으로 쓴다.
-- JPEG 로 저장할 이미지는 `RGB`(또는 `L`) 모드여야 한다.
+- JPEG 로 저장할 이미지는 `RGB` 나 `L` 처럼 JPEG 가 담을 수 있는 모드여야 한다 — `RGBA` · `LA` · `P` 는 `OSError` 가 나고, `RGB` · `L` · `CMYK` · `1` 은 저장된다(Pillow 13.0.0 에서 실행).
 
 | 모듈 / 클래스 | 예제에 나온 것 |
 |---|---|
@@ -292,6 +292,7 @@ PNG 에서 읽은 RGBA 이미지를 `.jpg` 로 저장하려면 먼저 `convert('
 
 ### 4. 리샘플링은 품질과 속도의 맞바꿈이다
 원본의 팁은 `LANCZOS` 가 품질이 가장 좋다고 한다.
+이 말은 Pillow 12 까지만 맞다 — 13.0.0 에서 `MKS2013` · `MKS2021` 이 더해졌고, Pillow 문서의 비교 표는 `MKS2021` 의 품질을 `LANCZOS` 보다 한 칸 높게 매긴다.
 `NEAREST` 는 가장 빠르지만 거칠다.
 많은 사진을 빨리 처리해야 하면 `BILINEAR` · `NEAREST` 를 고려한다.
 
@@ -304,7 +305,7 @@ RGBA 로고를 마스크 없이 붙이면 네모 전체가 배경을 덮어쓴�
 세 번째 인자로 로고 자신을 넘겨야 투명한 곳에 배경이 남는다.
 
 ### 7. `Image.blend()` 는 크기와 모드가 같아야 한다
-크기가 다른 두 이미지는 섞을 수 없어 에러가 난다.
+크기가 다른 두 이미지는 섞을 수 없어 에러가 난다(`ValueError: images do not match` — 모드가 달라도 같은 에러다).
 예제가 두 이미지를 모두 `resize((400, 300))` 하는 까닭이다.
 
 ### 8. 글꼴 경로는 운영체제마다 다르다
@@ -314,23 +315,23 @@ RGBA 로고를 마스크 없이 붙이면 네모 전체가 배경을 덮어쓴�
 
 ### 9. 원본의 팁 「with문은 지원하지 않는다」
 원본의 주장 → `Image` 는 `with` 문을 지원하지 않으므로 직접 `close()` 하거나 그냥 두면 된다.
-왜 의심스러운가 → Pillow 의 `Image` 객체는 `with Image.open(...) as im:` 꼴로 쓰는 예가 널리 쓰인다 (확인 필요).
+왜 틀렸나 → Pillow 의 `Image` 객체는 `with` 문을 지원한다. Pillow 문서의 예제가 `with Image.open(...) as im:` 꼴로 적혀 있고, 13.0.0 에서 돌려 보아도 그대로 동작한다.
 열어 둔 파일을 확실히 닫고 싶으면 `close()` 나 `with` 를 쓰는 편이 낫다.
 
 ### 10. 원본 주석 「텍스트 크기 측정 (Pillow 10+)」
 원본의 주장 → `textbbox()` 는 Pillow 10 이상의 기능이다.
-왜 의심스러운가 → `textbbox()` 는 그보다 이른 버전부터 있었고, 10 에서 일어난 일은 옛 `textsize()` 가 없어진 것으로 알려져 있다 (확인 필요).
+왜 틀렸나 → Pillow 문서로는 `textbbox()` 가 8.0.0 에서 들어왔다. 10.0.0 에서 일어난 일은 옛 `textsize()` 가 없어진 것이다(9.2.0 에서 물러나는 기능이 되었다). 그래서 10 부터는 `textsize()` 대신 `textbbox()`(너비만 필요하면 `textlength()`)를 **써야 한다**는 뜻으로 읽으면 맞다.
 
 ## 구현 세부사항 대 언어 보장
 
 | 이 문서의 서술 | 누가 보장하나 |
 |---|---|
 | `thumbnail()` 이 객체를 제자리에서 바꾼다 | Pillow 라이브러리의 API 동작 |
-| `LANCZOS` 가 품질이 가장 좋다 | Pillow 문서와 일반적 평가 — 이미지와 용도에 따라 다를 수 있다 (확인 필요) |
-| RGBA 를 JPEG 로 저장하면 에러 | JPEG 형식의 한계 + Pillow 의 JPEG 저장기 |
-| `Image` 는 `with` 를 지원하지 않는다 | 원본의 주장 — 현재 Pillow 와 맞지 않을 수 있다 (확인 필요) |
-| `Image.Resampling` · `Image.Transpose` 상수 묶음 | Pillow 특정 버전 이후의 API (확인 필요) |
-| `textbbox()` 는 Pillow 10+ | 원본 주석 — 버전 범위가 의심스럽다 (확인 필요) |
+| `LANCZOS` 가 품질이 가장 좋다 | 원본의 팁 — Pillow 문서의 비교 표로는 12 까지 맞고, 13.0.0 부터는 `MKS2021` 이 더 높다(대신 `LANCZOS` 와 같이 가장 느린 쪽이다) |
+| RGBA 를 JPEG 로 저장하면 에러 | JPEG 형식의 한계 + Pillow 의 JPEG 저장기 — `OSError: cannot write mode RGBA as JPEG`(13.0.0) |
+| `Image` 는 `with` 를 지원하지 않는다 | 원본의 주장 — 틀렸다. Pillow 문서의 예제가 `with Image.open(...)` 을 쓴다 |
+| `Image.Resampling` · `Image.Transpose` 상수 묶음 | Pillow 9.1.0 부터의 API(문서의 9.1.0 변경 기록) — 그 앞 버전에서는 `Image.LANCZOS` 처럼 `Image` 에 바로 붙은 이름을 썼다 |
+| `textbbox()` 는 Pillow 10+ | 원본 주석 — 틀렸다. 문서로는 8.0.0 부터다 |
 | DejaVu 글꼴 경로 | 운영체제와 설치된 글꼴 |
 | `//` 가 정수 몫을 낸다 · `try/except` 흐름 | 파이썬 언어 |
 
@@ -383,10 +384,10 @@ RGBA 로고를 마스크 없이 붙이면 네모 전체가 배경을 덮어쓴�
 
 ## 더 들어가면
 
-- `thumbnail()` 은 새 이미지가 아니라 `None` 을 돌려준다 — `small = img.thumbnail(...)` 처럼 받으면 `small` 이 `None` 이 된다 (확인 필요).
-- `thumbnail()` 은 줄이기만 하고, 원본이 상자보다 작으면 키우지 않는다 (확인 필요).
-- `Image.new()` 로 만들었거나 변환으로 얻은 이미지는 `format` 이 `None` 이다 (확인 필요).
-- `Image.open()` 은 파일 머리만 먼저 읽고 픽셀은 실제로 필요할 때 읽는 지연 로딩을 한다 (확인 필요).
-- 휴대폰 사진은 EXIF 의 방향 정보 때문에 열면 누워 보일 수 있으며 `ImageOps.exif_transpose()` 로 바로잡는다 (확인 필요).
-- 중앙 크롭과 리사이즈를 한 번에 하는 `ImageOps.fit()` 이 있다 (확인 필요).
-- `numpy.array(img)` 로 픽셀을 배열로 바꿔 수치 계산과 이어 붙일 수 있다 (확인 필요).
+- `thumbnail()` 은 새 이미지가 아니라 `None` 을 돌려준다 — `small = img.thumbnail(...)` 처럼 받으면 `small` 이 `None` 이 된다(13.0.0 에서 실행).
+- `thumbnail()` 은 줄이기만 하고, 원본이 상자보다 작으면 키우지 않는다 — 문서는 「주어진 크기보다 크지 않은」 썸네일로 만든다고 적는다. 100×50 이미지에 `thumbnail((800, 800))` 을 부르니 100×50 그대로였다.
+- `Image.new()` 로 만들었거나 변환으로 얻은 이미지는 `format` 이 `None` 이다 — 파일에서 연 이미지의 `format` 은 `'JPEG'` 였고, 그것을 `crop` · `copy` 한 결과는 `None` 이었다(13.0.0 에서 실행).
+- `Image.open()` 은 파일이 무엇인지만 먼저 알아내고 픽셀은 실제로 필요할 때 읽는 지연 로딩을 한다 — 문서가 `open` 을 「게으른 연산」이라 부르고, 그동안 파일은 열린 채로 남는다고 적는다.
+- 휴대폰 사진은 EXIF 의 방향 정보 때문에 열면 누워 보일 수 있으며 `ImageOps.exif_transpose()` 로 바로잡는다(이 함수의 설명글 — EXIF 방향 태그가 있으면 그에 맞게 돌리고 태그를 지운다).
+- 중앙 크롭과 리사이즈를 한 번에 하는 `ImageOps.fit()` 이 있다 — 1000×600 이미지에 `ImageOps.fit(img, (300, 300))` 을 부르니 300×300 이 나왔다(13.0.0).
+- `numpy.array(img)` 로 픽셀을 배열로 바꿔 수치 계산과 이어 붙일 수 있다 — 가로 4 · 세로 3 인 RGB 이미지의 배열 모양은 `(3, 4, 3)` 이다(세로 · 가로 · 채널 차례 — `size` 의 차례와 반대다).

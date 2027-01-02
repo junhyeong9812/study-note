@@ -293,8 +293,8 @@ markers = [
 등록하지 않은 마커를 쓰면 pytest 가 경고를 낸다.
 마커 이름에 오타가 나도 그 경고 말고는 알아챌 길이 없다 — `-m slow` 로 골랐는데 `@pytest.mark.slwo` 가 붙은 테스트는 조용히 빠진다.
 원본 팁은 이를 「-W 경고를 방지」라고 적었다.
-`-W` 는 경고를 다루는 명령줄 옵션의 이름이라 표현이 정확하지 않다 — 등록하면 미등록 마커 경고가 나지 않는다는 뜻으로 읽어야 한다 (원본에 근거 없음 — 추론).
-원본 정답 코드도 등록을 주석으로만 보여 주므로, 그대로 돌리면 `slow` · `integration` 에 대한 경고가 날 것이다 (원본에 근거 없음 — 추론).
+`-W` 는 경고를 다루는 명령줄 옵션의 이름이라 표현이 정확하지 않다 — 등록하면 미등록 마커 경고가 나지 않는다는 뜻으로 읽어야 한다(pytest 문서도 등록하면 이 경고가 꺼진다고 적는다).
+원본 정답 코드도 등록을 주석으로만 보여 주므로, 그대로 돌리면 `slow` · `integration` 이 붙은 데코레이터 줄마다 경고가 난다 — pytest 9.2.0 으로 돌리면 `PytestUnknownMarkWarning: Unknown pytest.mark.slow - is this a typo?` 꼴로 네 줄(`slow` 둘 · `integration` 둘)이고, 테스트의 판정과 종료 코드는 바뀌지 않는다.
 
 ### 2. xfail 을 붙여 놓고 잊는다
 
@@ -306,7 +306,7 @@ strict 가 아닌 xfail 은 테스트가 통과해도(XPASS) 실행을 깨지 �
 
 원본의 `pytest.param(-1, 1, marks=pytest.mark.xfail(reason="음수 미지원"))` 을 보자.
 `(-1) ** 2` 는 `1` 이므로 `assert val ** 2 == expected` 는 참이다.
-따라서 이 케이스는 XFAIL 이 아니라 XPASS 가 된다 (원본에 근거 없음 — 추론).
+따라서 이 케이스는 XFAIL 이 아니라 XPASS 가 된다 — pytest 9.2.0 으로 돌리면 `test_with_param_markers[-1-1] XPASS (음수 미지원)` 이 찍힌다.
 원본의 주장(「음수 미지원」이라 실패할 것) → 의심스러운 까닭: 단언 자체가 음수에서 성립한다.
 strict 가 아니므로 실행이 깨지지는 않지만, 표시와 실제가 어긋난다.
 
@@ -349,10 +349,10 @@ strict 가 아니므로 실행이 깨지지는 않지만, 표시와 실제가 �
 |---|---|
 | 데코레이터 식(`skipif` 조건)은 함수 정의 때 계산된다 | 파이썬 언어 |
 | `sys.version_info < (3, 11)` 은 튜플을 앞에서부터 비교한다 | 파이썬 언어 |
-| Windows 에서 `sys.platform` 이 `"win32"`, macOS 에서 `"darwin"` 이다 | 파이썬 표준 라이브러리 문서 (확인 필요) |
+| Windows 에서 `sys.platform` 이 `"win32"`, macOS 에서 `"darwin"` 이다 | 파이썬 표준 라이브러리 문서(`sys.platform` 의 표) |
 | `asyncio.TaskGroup` 은 3.11 부터 있다 | 파이썬 표준 라이브러리 (버전별) |
 | skip · xfail 판정, XFAIL · XPASS, `strict` 의 의미 | pytest (라이브러리) — 언어와 무관 |
-| 미등록 마커에 경고를 낸다 | pytest — 경고의 정확한 이름 · 동작은 버전에 따라 다를 수 있다 (확인 필요) |
+| 미등록 마커에 경고를 낸다 | pytest — 경고의 이름은 `PytestUnknownMarkWarning` 이다(pytest 9.2.0 으로 돌려 확인했다) |
 | `-m` 식의 문법 (`and` · `or` · `not` · 괄호) | pytest |
 | `importorskip` 의 `minversion` 비교 | pytest |
 
@@ -409,12 +409,12 @@ strict 가 아니므로 실행이 깨지지는 않지만, 표시와 실제가 �
 
 ## 더 들어가면
 
-- `-m` 은 마커로 고르고, `-k` 는 테스트 이름(함수 · 클래스 이름 등)의 부분 문자열 식으로 고른다 (확인 필요).
-- `--strict-markers` 옵션을 주면 미등록 마커가 경고가 아니라 오류가 된다 (확인 필요).
-- 설정 파일의 `xfail_strict = true` 로 모든 xfail 의 기본을 strict 로 바꿀 수 있다 (확인 필요).
-- `--runxfail` 을 주면 xfail 표시를 무시하고 보통 테스트처럼 판정한다 (확인 필요).
-- `xfail(raises=SomeError)` 로 특정 예외로 실패할 때만 XFAIL 로 인정하게 할 수 있다 (확인 필요).
-- `xfail(run=False)` 는 몸통을 실행하지 않고 xfail 로 표시한다 (확인 필요).
-- `pytest --markers` 는 등록된 마커 목록을 보여 준다 (확인 필요).
+- `-m` 은 마커로 고르고, `-k` 는 테스트의 키워드에 부분 문자열로 맞는 식으로 고른다 — 키워드는 테스트 자신의 이름 · 그것이 든 파일과 클래스의 이름 · 붙은 마커의 이름 들이고 대소문자를 가리지 않는다(pytest 문서). 그래서 `-k slow` 는 이름에 `slow` 가 든 테스트뿐 아니라 `slow` 마커가 붙은 테스트도 고른다.
+- `--strict-markers` 옵션을 주면 미등록 마커가 경고가 아니라 오류가 된다 — 테스트를 모으는 단계에서 ``'slwo' not found in `markers` configuration option`` 으로 멈추고 한 건도 돌지 않는다(pytest 9.2.0). 설정 파일에 `strict_markers = true` 로 둘 수도 있다.
+- 설정 파일의 `xfail_strict = true` 로 모든 xfail 의 기본을 strict 로 바꿀 수 있다 — pytest 9 의 문서는 이 설정을 `strict_xfail` 이라는 이름으로 싣고, 9.2.0 은 두 이름을 모두 받는다(둘 다 돌려 확인했다).
+- `--runxfail` 을 주면 xfail 표시를 무시하고 보통 테스트처럼 판정한다 — 실패하던 xfail 테스트는 `FAILED` 로, 통과하던 것은 통과로 찍힌다(돌려 확인했다).
+- `xfail(raises=SomeError)` 로 특정 예외로 실패할 때만 XFAIL 로 인정하게 할 수 있다 — `raises=ValueError` 인 테스트가 `TypeError` 로 끝나면 보통의 실패(`FAILED`)로 보고된다(돌려 확인했다).
+- `xfail(run=False)` 는 몸통을 실행하지 않고 xfail 로 표시한다 — 보고에는 `XFAIL … [NOTRUN]` 으로 찍힌다(pytest 9.2.0). 문서는 인터프리터를 죽이는 테스트를 남겨 둘 때 쓰라고 적는다.
+- `pytest --markers` 는 쓸 수 있는 마커 목록을 보여 준다 — 설정에 등록한 마커에 더해 내장 마커와 플러그인이 등록한 마커까지 나온다.
 - `pytest -rsxX` 처럼 `-r` 뒤 글자를 주면 건너뜀 · XFAIL · XPASS 의 이유를 요약에 보여 준다.
-- 파일 이름이 기본 수집 규칙(`test_*.py` · `*_test.py`)에 맞지 않아도, 명령줄에 파일 경로를 직접 주면 수집된다 (확인 필요).
+- 파일 이름이 기본 수집 규칙(`test_*.py` · `*_test.py`)에 맞지 않아도, 명령줄에 파일 경로를 직접 주면 수집된다 — `checks.py` 로 저장해 `pytest checks.py` 로 돌리면 테스트가 돌고, 그 파일이 든 폴더만 주면 한 건도 모이지 않는다(돌려 확인했다).

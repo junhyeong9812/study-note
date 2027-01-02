@@ -220,7 +220,10 @@ FastAPI 는 타입 힌트로 검증 · 직렬화 · 문서화를 한꺼번에 �
 
 ### 7. `class Config` 는 v2 방식이 맞나
 원본은 `class Config: from_attributes = True` 에 「Pydantic v2」 주석을 달았다.
-의심스러운 까닭: v2 에서 설정 이름 `from_attributes` 는 맞지만, 설정을 담는 방식으로 `model_config = ConfigDict(...)` 를 권하고 `class Config` 는 낡은 꼴로 남겨 둔 것으로 알려져 있다(확인 필요).
+설정 이름 `from_attributes` 는 v2 의 것이 맞지만, 설정을 담는 꼴은 v2 의 것이 아니다.
+Pydantic 의 v2 이행 안내는 「모델의 설정은 `model_config` 라는 클래스 속성에 적는다」고 하고, `class Config` 는 물러난 꼴로 남겨 두었다.
+Pydantic 2.14.4 에서 이 모델을 만들어 보면 동작은 하지만 `PydanticDeprecatedSince20: Support for class-based config is deprecated, use ConfigDict instead` 경고가 나온다(v3 에서 없앤다고 적혀 있다).
+v2 의 꼴은 `model_config = ConfigDict(from_attributes=True)` 다.
 
 ### 8. `--reload` 는 개발용이다
 파일 변화를 지켜보다 다시 띄우는 옵션이라 운영 서버에서 켜 두지 않는다.
@@ -290,11 +293,11 @@ FastAPI 는 타입 힌트로 검증 · 직렬화 · 문서화를 한꺼번에 �
 
 ## 더 들어가면
 
-- 검증에 실패하면 FastAPI 는 기본으로 상태 코드 422 와 어느 필드가 왜 틀렸는지 담은 JSON 을 돌려준다(확인 필요).
-- `@app.post` 등에 `status_code` 를 안 주면 기본은 200 이다(확인 필요).
-- 응답 코드가 204 일 때 핸들러가 `None` 을 돌려주면 본문을 비워 보내는지는 FastAPI 버전에 따라 다를 수 있다(확인 필요).
-- `response_model` 의 필수 필드가 돌려준 값에 빠지면 서버 쪽 검증 오류가 난다(확인 필요).
-- 클래스 본문의 `list[str]` 꼴 힌트는 파이썬 3.9 이상에서 쓸 수 있다(확인 필요).
-- 요즘 FastAPI 는 `Annotated[int, Query(ge=0)] = 0` 꼴을 권한다(확인 필요).
-- `def` 핸들러는 스레드 풀에서, `async def` 핸들러는 이벤트 루프에서 돈다 — `async def` 안에서 막히는 호출을 하면 다른 요청이 멈춘다(확인 필요).
-- 표준 `json.dumps` 는 `datetime` 을 바로 직렬화하지 못하지만, FastAPI 는 자체 변환으로 처리한다(확인 필요).
+- 검증에 실패하면 FastAPI 는 기본으로 상태 코드 422 와 어느 필드가 왜 틀렸는지 담은 JSON 을 돌려준다. FastAPI 0.168.4 로 이 예제를 띄워 `/users/abc` 를 부르면 422 와 `{"detail":[{"type":"int_parsing","loc":["path","user_id"],"msg":"Input should be a valid integer, unable to parse string as an integer","input":"abc"}]}` 이 온다.
+- `@app.post` 등에 `status_code` 를 안 주면 기본은 200 이다(FastAPI 문서: 「`200` 은 기본 상태 코드다」 · `@app.post` 로도 200 이 오는 것을 돌려 확인했다).
+- 응답 코드가 204 일 때는 핸들러가 `None` 이나 dict 같은 값을 돌려주면 본문 없이 나간다 — FastAPI 0.79.0 부터 `status_code` 가 `204` · `304` · 200 미만이면 응답에서 본문을 뺀다(변경 기록). 0.168.4 에서 `delete_item` 의 응답 본문은 0바이트였다. 다만 `JSONResponse` 같은 응답 객체를 직접 돌려주면 FastAPI 가 손대지 않고 그대로 내보내, 본문이 남는다(돌려 확인).
+- `response_model` 의 필수 필드가 돌려준 값에 빠지면 서버 쪽 검증 오류가 난다 — `ResponseValidationError` 가 나고 클라이언트는 500 을 받는다(돌려 확인). FastAPI 문서도 「데이터가 맞지 않으면 틀린 데이터를 보내는 대신 서버 오류를 돌려준다」고 적는다. `ItemResponse` 의 `description: Optional[str]` 도 기본값이 없어서 필수다.
+- 클래스 본문의 `list[str]` 꼴 힌트는 파이썬 3.9 이상에서 쓸 수 있다(PEP 585 — 파이썬 3.9 의 새 기능).
+- FastAPI 는 0.95.0 부터 `Annotated[int, Query(ge=0)] = 0` 꼴을 받고 이 꼴을 권한다(문서: 「함수 매개변수의 기본값 자리에 두는 것보다 `Annotated` 를 쓰기를 권한다」).
+- `def` 핸들러는 스레드 풀에서, `async def` 핸들러는 이벤트 루프에서 돈다 — `async def` 안에서 막히는 호출을 하면 다른 요청이 멈춘다(FastAPI 문서: 「보통의 `def` 로 선언한 경로 함수는 바로 불리지 않고 바깥 스레드 풀에서 돈다 — 바로 부르면 서버를 막기 때문이다」).
+- 표준 `json.dumps` 는 `datetime` 을 바로 직렬화하지 못하지만(`TypeError: Object of type datetime is not JSON serializable`), FastAPI 는 자체 변환으로 ISO 형식 문자열로 바꿔 보낸다 — `datetime(2026, 1, 2, 3, 4, 5)` 를 돌려주면 `"2026-01-02T03:04:05"` 가 나간다.

@@ -7,7 +7,7 @@
 
 ### 1. `age` 는 정수 25 로 바뀐다
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (pydantic 2.14.4 · Python 3.13 으로 돌려 확인했다)
 
 ```text
 타입 변환: age = 25 (int)
@@ -21,7 +21,7 @@
 
 ### 2. `ValidationError` 하나에 오류 두 건
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (pydantic 2.14.4 로 돌려 확인했다 — `e.error_count()` 가 2 다)
 
 ```text
 Field 검증: ValidationError
@@ -31,13 +31,13 @@ Field 검증: ValidationError
 
 **왜 그런가**
 Pydantic 은 첫 오류에서 멈추지 않고 필드를 끝까지 돌며 오류를 모은다.
-`quantity` 는 기본값 0 이 `ge=0` 을 만족하고, `tags` 는 `default_factory` 로 빈 리스트를 받으므로 오류가 아니다.
+`quantity` 는 넣지 않아 기본값 0 을 받고(Pydantic 은 기본값을 따로 검증하지 않는다), `tags` 는 `default_factory` 로 빈 리스트를 받으므로 오류가 아니다.
 `print` 는 예외의 타입 이름만 찍으므로 두 건이라는 사실은 출력에 드러나지 않는다.
 근거: 2-summary 「동작 방식 (2)」 · 「동작 방식 (3)」.
 
 ### 3. 둘 다 소문자로 정규화된다
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (pydantic 2.14.4 로 돌려 확인했다)
 
 - `account.username` → `"alice123"`
 - `account.email` → `"alice@test.com"`
@@ -51,7 +51,7 @@ Pydantic 은 첫 오류에서 멈추지 않고 필드를 끝까지 돌며 오류
 
 ### 4. `age` 하나만 걸린다 — `email` 은 타입만 본다
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (pydantic 2.14.4 로 돌려 확인했다 — 예외의 첫 줄이 `1 validation error for User` 이고 오류 종류는 `int_parsing` 이다)
 실패하는 필드는 `age` 하나다.
 
 **왜 그런가**
@@ -78,7 +78,7 @@ Pydantic 이 그것을 받아 어느 필드의 오류인지 붙여 기록하고,
 
 `FrozenConfig(host="localhost", port=8080)` 은 보통 모델처럼 만들어진다.
 `cfg.host = "remote"` 처럼 만든 뒤 속성에 대입하면 예외가 난다.
-원본은 그 예외의 타입 이름을 출력한다.
+원본은 그 예외의 타입 이름을 출력한다 — pydantic 2.14.4 에서는 `frozen 에러: ValidationError` 가 찍힌다.
 값을 바꾸고 싶으면 새 객체를 만들어야 한다.
 근거: 2-summary 「동작 방식 (8)」 · 「어디서 틀리나 7」.
 
@@ -93,7 +93,7 @@ Pydantic 이 그것을 받아 어느 필드의 오류인지 붙여 기록하고,
 파이썬 함수의 `def f(x=[])` 는 그 리스트 하나를 모든 호출이 나눠 써서, 한 호출에서 고친 내용이 다음 호출에 남는다.
 `Field(default_factory=list)` 는 기본값 자체가 아니라 기본값을 만들 함수를 적어 두고, 객체를 만들 때마다 `list()` 를 불러 새 리스트를 준다.
 그래서 한 `Product` 의 `tags` 를 고쳐도 다른 `Product` 에 번지지 않는다.
-원본의 `Employee.skills = []` 는 Pydantic 이 복사해 준다는 설명이 있어 문제가 없을 수도 있다(확인 필요).
+원본의 `Employee.skills = []` 도 Pydantic 에서는 문제가 없다 — Pydantic 이 인스턴스마다 기본값을 깊은 복사해 주어, 한 객체의 `skills` 에 `append` 해도 다른 객체의 `skills` 는 빈 리스트 그대로다(Pydantic 문서 · pydantic 2.14.4).
 근거: 2-summary 「동작 방식 (3)」 · 「어디서 틀리나 6」.
 
 ### 10. 안쪽도 같은 검증을 거치고, 들어오는 길과 나가는 길이 짝을 이룬다
