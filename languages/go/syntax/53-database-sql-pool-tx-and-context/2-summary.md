@@ -1,6 +1,6 @@
 # go/syntax/53 — `database/sql`: 연결 풀 · 트랜잭션 · `context` — 정리 (힌트)
 
-이 주제는 [34번 `context`](../34-context-cancellation-deadlines-and-values/)와 [47번 `net/http` 클라이언트](../47-net-http-client-reuse-timeouts-and-closing-body/)에서 이어진다. 47번은 「응답 본문을 끝까지 읽거나 닫아야 연결이 풀로 돌아온다」를 HTTP 에서 보였다. 같은 구조가 DB 접근에도 있다. `database/sql` 의 `sql.DB` 는 연결 하나가 아니라 연결 풀(connection pool — 열어 둔 연결을 모아 두고 빌려주는 곳)이고, 결과 집합 `Rows` 와 트랜잭션 `Tx` 가 연결을 빌린 채로 남는다. 여기서는 그 풀이 연결을 언제 열고 언제 돌려받는지, 트랜잭션이 연결을 어떻게 쓰는지, 34번의 취소가 DB 호출의 어느 자리에 미치는지를 본다. 풀의 크기를 어떻게 정하는가는 [`cs/database/21`](../../../../cs/database/21-connection-pooling/), 트랜잭션의 경계를 어디에 두는가는 [`cs/database/24`](../../../../cs/database/24-transaction-boundaries-in-app-code/)가 정본이고, 이 편은 Go 의 API 가 그것을 어떤 꼴로 드러내는가로 좁힌다.
+이 주제는 [34번 `context`](../34-context-cancellation-deadlines-and-values/)와 [47번 `net/http` 클라이언트](../47-net-http-client-reuse-timeouts-and-closing-body/)에서 이어진다. 47번은 「응답 본문을 끝까지 읽어야 연결이 풀로 돌아온다」(닫기만 해서는 판과 본문 크기에 달렸다)를 HTTP 에서 보였다. 같은 구조가 DB 접근에도 있다. `database/sql` 의 `sql.DB` 는 연결 하나가 아니라 연결 풀(connection pool — 열어 둔 연결을 모아 두고 빌려주는 곳)이고, 결과 집합 `Rows` 와 트랜잭션 `Tx` 가 연결을 빌린 채로 남는다. 여기서는 그 풀이 연결을 언제 열고 언제 돌려받는지, 트랜잭션이 연결을 어떻게 쓰는지, 34번의 취소가 DB 호출의 어느 자리에 미치는지를 본다. 풀의 크기를 어떻게 정하는가는 [`cs/database/21`](../../../../cs/database/21-connection-pooling/), 트랜잭션의 경계를 어디에 두는가는 [`cs/database/24`](../../../../cs/database/24-transaction-boundaries-in-app-code/)가 정본이고, 이 편은 Go 의 API 가 그것을 어떤 꼴로 드러내는가로 좁힌다.
 
 핵심 확인 방법은 **가짜 드라이버가 센 연결 수**다. 진짜 DB 없이 `database/sql/driver` 의 인터페이스를 구현한 드라이버를 끼워, 연결을 연 수 · 닫은 수 · 커밋 수 · 롤백 수를 셌다. 그래서 이 글의 수치는 전부 「`database/sql` 패키지가 드라이버를 어떻게 부르는가」의 관찰이고, 특정 DB 의 동작이 아니다.
 
@@ -13,7 +13,7 @@
 | **구현** | 이 판의 소스와 출력 | 유휴 연결의 기본값 2(`defaultMaxIdleConns`) · `ErrBadConn` 재시도 2번(`maxBadConnRetries`) · 취소된 트랜잭션의 연결을 버리는 조건 · 에러 문구 |
 | **드라이버** | DB 마다 다른 것 | context 취소를 서버에 전하는가 · 기본 격리 수준 · 자리 표시자의 꼴(`?` · `$1`) — 이 글의 가짜 드라이버는 이 층을 대신하지 못한다 |
 
-유휴 연결의 기본값 2 는 문서에도 적혀 있지만 「currently 2. This may change in a future release」라고 적혀 있어 구현 층에 두었다.
+드라이버는 이 주제에만 더한 넷째 줄이다. 유휴 연결의 기본값 2 는 문서에도 적혀 있지만 「currently 2. This may change in a future release」라고 적혀 있어 구현 층에 두었다.
 
 ## 이 판
 
@@ -40,7 +40,7 @@ query is completed.
 1577:const maxBadConnRetries = 2
 ```
 
-2026-12-31 에 `go.dev` 가 알리는 최신 판은 `go1.27.5` 다. 이 PC 의 툴체인은 `go1.27.1` 이고, 릴리스 기록은 1.27.2 \~ 1.27.5 의 고친 패키지 목록에 `database/sql` 을 적지 않았다(1.27.1 의 목록에는 있다). 이 글의 인용과 줄 번호는 1.27.1 의 것이다.
+2026-12-31 에 `go.dev` 가 알리는 최신 판은 `go1.27.5` 다. 이 PC 의 툴체인은 `go1.27.1` 이고, 릴리스 기록은 1.27.2 \~ 1.27.5 의 고친 패키지 목록에 `database/sql` 을 적지 않았다(1.27.1 의 목록에는 있다). 두 판의 `sql.go` · `ctxutil.go` · `convert.go` 와 `driver/` 의 `driver.go` · `types.go` 를 받아 견주니 글자까지 같았다. 이 글의 인용과 줄 번호는 1.27.1 의 것이다.
 
 ## 실행마다 달라지는 항목 / 달라지지 않는 항목
 
@@ -105,7 +105,7 @@ Exec                                      연 연결=1  InUse=0  Idle=1
 쓰는 중인 연결이 남은 줄 2 / 7
 ```
 
-- ★ **연결은 `Rows` 가 닫힐 때 풀로 돌아온다.** `Rows` 는 아직 읽지 않은 행을 그 연결에서 받아 와야 하므로 연결을 빌린 채로 있다. 넷째 줄은 다섯 쿼리가 연결 다섯을 열었고 다섯 모두 쓰는 중(`InUse`)으로 남았다.
+- ★ **연결은 `Rows` 가 닫힐 때 풀로 돌아온다.** `Rows` 는 아직 읽지 않은 행을 그 연결에서 받아 와야 하므로 연결을 빌린 채로 있다. 행이 하나도 없는 결과는 첫 `Next` 가 `false` 를 돌려주며 닫힌다. 넷째 줄은 다섯 쿼리가 연결 다섯을 열었고 다섯 모두 쓰는 중(`InUse`)으로 남았다.
 - **끝까지 읽으면 닫지 않아도 돌아온다.** `Rows.Close` 의 문서는 `Next` 가 `false` 를 돌려주고 남은 결과 집합이 없으면 「the Rows are closed automatically」라고 적는다. 그래도 `defer rows.Close()` 를 쓰는 까닭은 읽는 도중의 `return` 과 패닉 때문이다 — 공식 문서도 「it is better to use defer to make sure rows is closed no matter what」이라고 적는다. `Close` 는 여러 번 불러도 된다.
 - ★ **`QueryRow` 는 `Scan` 을 불러야 연결을 돌려준다.** `Row.Scan` 이 안에서 `Rows` 를 닫는다(소스의 `defer r.rows.Close()`). 「있는지만 보려고」 `QueryRow` 만 부르고 `Scan` 을 빼면 여섯째 줄이 된다. 컴파일러도 `go vet` 도 이 줄을 알리지 않았다.
 - **`Exec` 는 돌려받을 행이 없어 끝나자마자 연결을 돌려준다.**
@@ -191,7 +191,7 @@ Commit: <nil>
 
 - ★ **끝난 트랜잭션에 부른 `Rollback` 은 드라이버까지 가지 않고 `ErrTxDone` 만 돌려준다.** 드라이버가 센 롤백은 0 이다. 그래서 `BeginTx` 바로 아래에 `defer tx.Rollback()` 을 한 줄 두고 마지막에 `Commit` 을 부르는 꼴이 성립한다 — 커밋까지 갔으면 미뤄 둔 롤백은 아무 일도 하지 않고, 도중에 `return` 했으면 롤백한다. 공식 문서의 예가 이 꼴이고 「making the deferred rollback call a no-op」이라고 적는다. `defer` 가 함수가 끝날 때 도는 것은 [26번](../26-defer-evaluation-lifo-named-results-and-loops/)이다.
 - **`Commit` 의 에러는 꼭 본다.** 공식 문서는 `Commit` 이 실패하면 그 `Tx` 의 `Query` · `Exec` 결과를 모두 「should be discarded as invalid」라고 적는다. `Commit` 이 `nil` 을 돌려주기 전에는 쓴 것이 확정되지 않았다.
-- ★ **끝내지 않은 트랜잭션은 연결을 돌려주지 않는다.** `Commit` 도 `Rollback` 도 부르지 않고 떠난 트랜잭션 셋이 연결 셋을 쓰는 중으로 남겼고, 쓴 값은 밖에서 보이지 않았다. `Tx` 값이 쓰레기가 되어도 패키지는 롤백해 주지 않는다. (2)의 닫지 않은 `Rows` 와 같은 누수이고, 진짜 DB 에서는 그 트랜잭션이 잡은 잠금도 함께 남는다.
+- ★ **끝내지 않은 트랜잭션은 연결을 돌려주지 않는다.** `Commit` 도 `Rollback` 도 부르지 않고 떠난 트랜잭션 셋이 연결 셋을 쓰는 중으로 남겼고, 쓴 값은 밖에서 보이지 않았다. 함수가 `tx` 변수를 버리고 떠난 것만으로는 패키지가 롤백해 주지 않는다. 이 실험의 트랜잭션은 취소되지 않는 context(`db.Begin`)로 열었다 — 취소되는 context 로 `BeginTx` 했다면 그 context 가 끝날 때 패키지가 롤백한다((6)절). (2)의 닫지 않은 `Rows` 와 같은 누수이고, 진짜 DB 에서는 그 트랜잭션이 잡은 잠금도 함께 남는다.
 - 격리 수준과 읽기 전용은 `BeginTx` 의 둘째 인자 `*sql.TxOptions` 로 준다. `nil` 이면 드라이버의 기본값이다. 드라이버가 그 수준을 받지 못하면 `BeginTx` 가 에러를 돌려준다. 수준마다의 뜻은 [`cs/database/14`](../../../../cs/database/14-isolation-levels-and-anomalies/)다.
 
 ### (6) context 가 미치는 세 자리 — 풀 대기 · 실행 중인 문장 · 트랜잭션
@@ -210,9 +210,9 @@ context 를 보지 않는 드라이버   600ms 안에 돌아왔나=false  QueryC
 ```
 
 - ★ **context 를 받는 인터페이스를 구현하지 않은 드라이버에서는 타임아웃이 지나도 호출이 돌아오지 않았다.** 패키지 문서의 「Drivers that do not support context cancellation will not return until after the query is completed」 그대로다. 1초를 다 기다린 뒤 돌아왔고, 그때 `QueryContext` 가 돌려준 에러는 `nil` 이었다.
-- **늦게 돌아온 그 `Rows` 를 읽으면 실행마다 달랐다.** 스무 번씩 세 차례(60번) 돌려, 59번은 행 하나를 읽고 `rows.Err()` 도 `nil` 이었고 1번은 행을 읽지 못한 채 `rows.Err()` 가 `context deadline exceeded` 였다. 패키지가 끝난 context 를 보고 `Rows` 를 닫는 일을 다른 고루틴에서 하므로 읽는 쪽과 앞뒤가 정해져 있지 않다. 타임아웃을 다섯 배 넘긴 쿼리가 에러 없이 성공한 것처럼 보일 수 있다는 뜻이다.
+- **늦게 돌아온 그 `Rows` 를 읽으면 실행마다 달랐다.** 스무 번씩 세 차례(60번) 돌려, 59번은 행 하나를 읽고 `rows.Err()` 도 `nil` 이었고 1번은 행을 읽지 못한 채 `rows.Err()` 가 `context deadline exceeded` 였다. 60번을 다시 돌리니 58번 · 1번에 더해, 행 하나를 읽고도 `rows.Err()` 가 `context deadline exceeded` 인 것이 1번 있었다. 패키지가 끝난 context 를 보고 `Rows` 를 닫는 일을 다른 고루틴에서 하므로 읽는 쪽과 앞뒤가 정해져 있지 않다. 타임아웃을 다섯 배 넘긴 쿼리가 에러 없이 성공한 것처럼 보일 수 있다는 뜻이다.
 - **돌아왔다는 것과 DB 가 그 문장을 멈췄다는 것은 다른 일이다.** 드라이버가 취소를 서버에 어떻게 전하는지, 전해도 서버가 멈추는지는 [`cs/ops-patterns/deadline-propagation`](../../../../cs/ops-patterns/deadline-propagation/) 3절이 정본이다. 서버 쪽 제한을 함께 거는 까닭도 거기에 있다.
-- **`Rows` 를 읽는 동안에도 그 context 가 살아 있어야 한다.** 패키지는 쿼리의 context 가 끝나면 `Rows` 를 닫는다. `QueryContext` 를 부른 함수가 `defer cancel()` 을 하고 `Rows` 를 밖으로 돌려주면 받는 쪽은 행을 읽지 못한다.
+- **`Rows` 를 읽는 동안에도 그 context 가 살아 있어야 한다.** 패키지는 쿼리의 context 가 끝나면 `Rows` 를 닫는다. `QueryContext` 를 부른 함수가 `defer cancel()` 을 하고 `Rows` 를 밖으로 돌려주면, 받는 쪽이 행을 읽을 수 있는지는 닫는 고루틴과의 앞뒤에 달린다. 가짜 드라이버로 돌리니 받고 50 ms 뒤에 읽으면 스무 번 모두 0 행에 `context canceled` 였고, 받자마자 읽으면 2000번 가운데 1999번은 세 행이 다 읽혔다. 시험에서는 되다가 운영에서 가끔 비는 꼴이다.
 
 **셋째, 트랜잭션 전체 — `BeginTx` 에 넘긴 context.** 트랜잭션에서 문장 하나를 실행한 뒤 그 context 를 취소했다.
 
@@ -247,7 +247,7 @@ db 로 읽은 x: "" sql: no rows in result set · 연 연결=3 닫은 연결=2 �
 ```
 
 - **`SetConnMaxLifetime(50ms)` 에서 150 ms 뒤의 쿼리는 나이 든 연결 1 을 닫고 새 연결 2 를 썼다.** 호출한 쪽에는 에러가 보이지 않는다. 문서는 「Expired connections may be closed lazily before reuse」라고 적는다 — 정한 시각에 딱 닫는다는 약속이 아니다. 이 값은 DB 나 중간 장비가 연결을 끊는 시간보다 짧게 둔다([`cs/database/21`](../../../../cs/database/21-connection-pooling/) 4절).
-- ★ **풀에서 꺼낸 연결이 이미 끊겨 있으면 `db` 의 메서드는 스스로 다시 한다.** 드라이버가 `driver.ErrBadConn` 을 돌려주면 패키지는 풀의 연결로 두 번까지 해 보고(`maxBadConnRetries = 2`), 둘 다 `ErrBadConn` 이면 새 연결을 열어 한 번 더 한다. 위에서 호출한 쪽은 에러 없이 연결 2 의 답을 받았다.
+- ★ **풀에서 꺼낸 연결이 이미 끊겨 있으면 `db` 의 메서드는 스스로 다시 한다.** 드라이버가 `driver.ErrBadConn` 을 돌려주면 패키지는 풀의 연결로(쉬는 연결이 없으면 새로 열어) 두 번까지 해 보고(`maxBadConnRetries = 2`), 둘 다 `ErrBadConn` 이면 새 연결을 열어 한 번 더 한다. 위에서는 쉬는 연결이 끊긴 1 하나뿐이라 둘째 시도가 새 연결 2 를 열었고, 호출한 쪽은 에러 없이 그 답을 받았다.
 - **그래서 드라이버는 「서버가 이 문장을 실행했을 수도 있다」면 `ErrBadConn` 을 돌려주면 안 된다.** `ErrBadConn` 의 문서가 「To prevent duplicate operations」라며 이것을 요구한다. 패키지의 재시도가 쓰기를 두 번 실행하지 않는 것은 드라이버가 이 약속을 지킬 때다.
 - ★ **트랜잭션 안에서는 다시 하지 않는다.** 트랜잭션이 쓰던 연결이 끊기자 `tx.Exec` 와 `tx.Commit` 이 `driver: bad connection` 을 그대로 돌려줬고 쓴 값은 남지 않았다. 앞의 문장들이 그 연결에 딸려 있었으므로 다른 연결로 이어 갈 수 없다. 트랜잭션을 처음부터 다시 할지는 호출한 코드가 정한다 — 다시 해도 되는 조건은 [`cs/ops-patterns/01`](../../../../cs/ops-patterns/01-retry-backoff/)이다.
 
@@ -351,7 +351,7 @@ return tx.Commit()
 ## 핵심 문장
 
 1. ★ **`sql.DB` 는 연결이 아니라 풀이다. `Open` 은 연결을 열지 않고, 핸들은 한 번 만들어 끝까지 쓴다.**
-2. ★ **연결은 `Rows` 가 닫히거나 끝까지 읽히거나 `Row.Scan` 이 불릴 때, 그리고 `Tx` 가 `Commit` · `Rollback` 될 때 풀로 돌아온다. 그 전에는 쓰는 중이다.**
+2. ★ **연결은 `Rows` 가 닫히거나 끝까지 읽히거나 `Row.Scan` 이 불릴 때, 그리고 `Tx` 가 `Commit` · `Rollback` 될 때 풀로 돌아온다. 그 전에는, 넘긴 context 가 끝나 패키지가 닫거나 롤백하지 않는 한 쓰는 중이다.**
 3. **기본값은 열린 연결이 무제한이고 유휴 연결이 2 다. 상한을 두면 넘는 호출은 기다리고, 기다림은 context 로만 끊긴다.**
 4. ★ **트랜잭션 안인 것은 `tx` 의 메서드로 부른 문장뿐이다. 같은 함수의 `db` 호출은 다른 연결로, 트랜잭션 밖에서 나간다.**
 5. **`defer tx.Rollback()` 은 커밋 뒤에는 `ErrTxDone` 만 돌려주는 빈 호출이다. `Commit` 의 에러가 `nil` 이어야 확정이다.**

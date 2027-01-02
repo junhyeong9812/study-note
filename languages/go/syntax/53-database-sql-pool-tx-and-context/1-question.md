@@ -116,7 +116,7 @@ fmt.Println(tx.Commit())
 fmt.Println(get(db, "stock"))
 ```
 
-6. (왜) 트랜잭션을 쓰는 Go 함수는 흔히 아래 꼴로 쓴다. `Commit` 이 성공한 뒤에도 함수가 끝날 때 미뤄 둔 `tx.Rollback()` 이 불린다 — 커밋한 것이 되돌려지지 않는 까닭을, 그 `Rollback` 호출이 무엇을 돌려주고 드라이버까지 가는지로 설명하라. 이 꼴에서 `defer tx.Rollback()` 줄을 빼고, 가운데 `ExecContext` 가 에러를 내 `return err` 로 떠나는 일이 세 번 일어났다면 `db.Stats().InUse` 는 어떻게 되겠는가? 그 세 트랜잭션이 쓴 값은 다른 연결에서 보이겠는가? `return tx.Commit()` 대신 `tx.Commit(); return nil` 로 써도 되겠는가?
+6. (왜) 트랜잭션을 쓰는 Go 함수는 흔히 아래 꼴로 쓴다. `Commit` 이 성공한 뒤에도 함수가 끝날 때 미뤄 둔 `tx.Rollback()` 이 불린다 — 커밋한 것이 되돌려지지 않는 까닭을, 그 `Rollback` 호출이 무엇을 돌려주고 드라이버까지 가는지로 설명하라. 이 꼴에서 `defer tx.Rollback()` 줄을 빼고, 가운데 `ExecContext` 가 에러를 내 `return err` 로 떠나는 일이 세 번 일어났다면(넘긴 `ctx` 는 셋 다 `context.Background()` 다) `db.Stats().InUse` 는 어떻게 되겠는가? 그 세 트랜잭션이 쓴 값은 다른 연결에서 보이겠는가? `return tx.Commit()` 대신 `tx.Commit(); return nil` 로 써도 되겠는가?
 
 ```go
 func transfer(ctx context.Context, db *sql.DB) error {
