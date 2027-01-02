@@ -7,10 +7,10 @@
 
 ### 1. 세 줄 — `name` · `email` · `age` 가 각각 하나씩
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (pydantic 2.14.4 · Python 3.12.3 으로 돌려 확인했다)
 반복문은 세 줄을 찍는다.
-`loc` 은 차례로 `name` · `email` · `age` 필드를 가리킨다(파이썬 튜플 꼴 `('name',)` 처럼 찍힐 것으로 본다).
-`msg` 의 정확한 문구는 Pydantic 버전에 따라 다를 수 있다 (확인 필요).
+`loc` 은 차례로 `name` · `email` · `age` 필드를 가리킨다 — 파이썬 튜플 꼴 `('name',)` · `('email',)` · `('age',)` 로 찍힌다.
+`msg` 는 차례로 `String should have at least 2 characters` · `String should match pattern '^[\w.-]+@[\w.-]+\.\w+$'` · `Input should be greater than or equal to 0` 이다 — 문구는 Pydantic 버전에 따라 다를 수 있다.
 
 **왜 그런가**
 - `name="A"` 는 길이 1 이라 `min_length=2` 를 어긴다.
@@ -20,10 +20,10 @@
 
 ### 2. 만들지 못한다 — 검사가 대문자화보다 먼저라서
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (pydantic 2.14.4 · Python 3.12.3 으로 정답 코드를 돌려 확인했다 — 종료 코드 1)
 `Product(...)` 는 인스턴스를 만들지 못하고 `ValidationError` 가 난다.
 이 줄은 `try` 안에 있지 않으므로 예외가 잡히지 않고, 스크립트는 여기서 트레이스백을 내며 멈춘다.
-그 뒤의 `Product:` 출력, 가격 검증 실패, 직렬화 · JSON Schema · 고급 패턴 부분은 실행되지 않는다고 본다.
+그 뒤의 `Product:` 출력, 가격 검증 실패, 직렬화 · JSON Schema · 고급 패턴 부분은 실행되지 않는다 — 출력은 `=== Validator ===` 줄에서 끝난다.
 
 **왜 그런가**
 - `validate_sku` 는 `v.startswith('PRD-')` 를 먼저 보고, 그다음 줄에서야 `v.upper()` 를 한다.
@@ -33,10 +33,10 @@
 
 ### 3. `id` 하나가 빠진다
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (입력을 `sku="PRD-001"` 로 바꿔 끝까지 돌려 확인했다 — pydantic 2.14.4)
 `model_dump()` 의 키는 `id` · `name` · `email` · `age` · `role` · `tags` · `address` · `created_at` 여덟 개다.
 `exclude_none=True` 에서는 `id` 만 빠진 일곱 개가 남는다.
-(다만 2번 문항대로 스크립트가 `Product` 줄에서 멈춘다면 이 줄은 실제로는 실행되지 않는다.)
+(다만 2번 문항대로 정답 코드는 `Product` 줄에서 멈추므로, 입력을 바꾸지 않으면 이 줄은 실행되지 않는다.)
 
 **왜 그런가**
 - `user` 를 만들 때 `id` 는 넘기지 않아 기본값 `None` 이다.
@@ -47,8 +47,9 @@
 ### 4. 인스턴스마다 새 리스트를 주려고
 
 `default_factory=list` 는 인스턴스를 만들 때마다 `list()` 를 불러 새 빈 리스트를 준다.
-리스트는 가변 객체라, 기본값 하나를 여러 인스턴스가 함께 쓰면 한 인스턴스의 변경이 다른 인스턴스에 번질 수 있다.
+리스트는 가변 객체라, 기본값 하나를 여러 인스턴스가 함께 쓰면 한 인스턴스의 변경이 다른 인스턴스에 번질 수 있다 — 함수 인자의 기본값이 그렇고, `dataclass` 는 그래서 리스트 기본값을 아예 오류로 막는다.
 그래서 원본 주석도 「가변 기본값은 default_factory 사용」이라고 적는다.
+Pydantic 모델은 `tags: list[str] = []` 로 적어도 인스턴스마다 깊은 복사를 해 주므로 번지지 않는다 — 여기서 `default_factory=list` 는 그 뜻을 코드에 드러내는 관례다.
 근거: 2-summary 「동작 방식 (2)」 · 「어디서 틀리나 2」.
 
 ### 5. 두 필드를 함께 봐야 하는 검사라서
@@ -486,7 +487,7 @@ print("ConfigDict:  모델 설정 (frozen, strip 등)")
 
 **풀이 요점**
 - 규칙은 먼저 `Field` · `ConfigDict` · `Annotated` 로 선언하고, 선언으로 못 적는 것만 validator 에 둔다.
-- `validate_sku` 는 검사가 대문자화보다 먼저라, 정답 코드 그대로면 `sku="prd-001"` 줄에서 잡히지 않은 `ValidationError` 로 멈출 것으로 읽힌다 — 2단계 이후를 끝까지 보려면 `v = v.upper()` 를 검사 앞으로 옮기거나 입력을 `"PRD-001"` 로 바꿔 본다 (원본에 근거 없음 — 추론).
+- `validate_sku` 는 검사가 대문자화보다 먼저라, 정답 코드 그대로면 `sku="prd-001"` 줄에서 잡히지 않은 `ValidationError` 로 멈춘다(종료 코드 1) — 2단계 이후를 끝까지 보려면 `v = v.upper()` 를 검사 앞으로 옮기거나 입력을 `"PRD-001"` 로 바꿔 본다. 입력을 바꿔 돌리면 `Product: Python Book, 30000.0, SKU: PRD-001` · `가격 검증 실패: Value error, 할인가는 정가보다 낮아야 합니다` · `Frozen: Instance is frozen` 이 찍히고 종료 코드 0 으로 끝난다(pydantic 2.14.4).
 - 실패 칸을 다 보려면 `e.errors()` 를 돌고, 한 칸만 볼 때만 `[0]` 을 쓴다.
 - 직렬화 네 메서드는 짝으로 외운다 — `model_dump` ↔ `model_validate`, `model_dump_json` ↔ `model_validate_json`.
 - `frozen=True` 의 대입 실패는 `ValidationError` 로 잡는다 — 정답 코드의 `except` 도 그 예외를 기다린다.

@@ -121,7 +121,7 @@ app (session)                ← create_app('testing') 한 번
 - `scope='function'` 은 테스트 함수마다 새로 만든다 — `db` 가 그렇다.
 - 재사용(session)은 빠르고, 격리(function)는 안전하다 — 이 둘을 저울질하는 것이 scope 다.
 - `yield` 앞은 준비, `yield` 뒤는 정리다 — `_database` 는 `yield` 뒤에서 `drop_all()` 한다.
-- `auth_client` 를 요청하면 `client` 와 `user` 가 먼저 만들어지고, `user` 는 `db` 를, `db` 는 `_database` 를, 그 둘은 `app` 을 먼저 요구한다.
+- `auth_client` 를 요청하면 `client` 와 `user` 가 먼저 만들어지고, `user` 는 `db` 를, `db` 는 `_database` 를, 그 둘은 `app` 을 먼저 요구한다. pytest 는 범위가 넓은 것부터 만든다 — 돌려 보면 `app` → `_database` → `client` → `db` → `user` → `auth_client` 차례다.
 - `auth_client` 는 로그인 응답의 `access_token` 을 꺼내 이후 모든 요청 헤더에 `Bearer` 토큰이 붙게 한다.
 - 이 fixture 들은 보통 `conftest.py` 에 모아 둔다.
 
@@ -146,6 +146,7 @@ db (function)       :   begin_nested ─ 테스트 A ─ rollback
 - 테스트가 끝나면 `session.rollback()` 으로 그 안에서 한 변경을 되돌린다.
 - 그래서 테이블은 한 번만 만들고(session), 데이터는 매 테스트 깨끗하게(function) 쓴다.
 - 원본 팁의 「각 테스트는 DB 를 롤백하여 독립성을 보장한다」가 이 자리다.
+- 다만 이 격리는 테스트와 fixture 가 `commit()` 을 부르지 않을 때만 선다 — 원본의 `user` fixture 는 `commit()` 을 불러 이 격리를 깬다(「어디서 틀리나 4」).
 
 > **SAVEPOINT** — 트랜잭션 안에 찍는 중간 저장 지점. 그 지점까지만 되돌릴 수 있다.\
 > 예: `begin_nested()` 가 찍고 `rollback()` 이 그 지점으로 되돌린다.
@@ -264,15 +265,17 @@ pytest 실행 명령(원본의 모음):
 ### 3. parametrize 의 기대값과 생성 테스트의 기대값이 어긋난다
 
 원본의 주장: `test_price_validation` 은 `(1000, 200)` 으로 정상 가격의 POST 에 200 을 기대한다.
-왜 의심스러운가: 같은 클래스의 `test_create_product` 는 같은 POST `/api/products` 의 성공에 201 을 기대한다.
-같은 엔드포인트의 성공 코드가 둘 중 하나는 틀렸다 — API 가 201 을 돌려주면 `(1000, 200)` 묶음이 실패한다.
+왜 틀렸나: 같은 클래스의 `test_create_product` 는 같은 POST `/api/products` 의 성공에 201 을 기대한다.
+같은 엔드포인트의 성공 코드가 둘 중 하나는 틀렸다 — API 가 201 을 돌려주면 `(1000, 200)` 묶음이 `assert 201 == 200` 으로 실패한다.
 
 ### 4. 롤백 격리와 `commit()` 의 만남
 
 원본의 주장: `begin_nested()` 로 SAVEPOINT 를 열고 끝에 `rollback()` 하면 테스트가 격리된다.
-왜 의심스러운가: `user` fixture 는 그 안에서 `db.session.commit()` 을 부른다.
-`commit()` 이 SAVEPOINT 만 닫는지, 바깥 트랜잭션까지 확정해 롤백으로 되돌릴 수 없게 하는지는 SQLAlchemy 버전 · 설정에 달려 있다(확인 필요).
-격리가 깨지면 `user` 가 다음 테스트에 남는다.
+왜 틀렸나: `user` fixture 는 그 안에서 `db.session.commit()` 을 부른다.
+SQLAlchemy 2.x 의 `Session.commit()` 은 SAVEPOINT 만 닫지 않는다 — 문서의 말로 「가장 바깥 트랜잭션을 조건 없이 확정하고, 걸려 있던 SAVEPOINT 를 모두 푼다」. 확정된 뒤의 `rollback()` 은 되돌릴 것이 없다.
+그래서 `user` 가 다음 테스트에 남는다 — 원본의 `conftest.py` 와 `test_products.py` 를 실제 Flask 앱(SQLite)에 옮겨 돌리면, `username` 이 UNIQUE 일 때 `user` 를 쓰는 둘째 테스트부터 `IntegrityError: UNIQUE constraint failed` 로 준비 단계에서 멈춘다(일곱 가운데 둘 통과 · 다섯 오류).
+UNIQUE 를 떼어도 앞 테스트가 만든 상품 셋이 남아 `test_create_product` 의 `Product.query.count() == 1` 이 `assert 4 == 1` 로 실패한다. 이 테스트들은 하나씩 따로 돌리면 통과하므로 순서에 묶인 실패다(위 3번의 `(1000, 200)` 묶음만은 따로 돌려도 실패한다).
+`commit()` 을 부르는 코드까지 되돌리려면 세션을 「바깥에서 미리 연 트랜잭션」에 묶는 방법을 쓴다 — SQLAlchemy 문서의 「Joining a Session into an External Transaction (such as for test suites)」 절이 그 방법이다. SQLite 에서는 파이썬 드라이버(`sqlite3`)가 SAVEPOINT 앞에 `BEGIN` 을 보내지 않아 그대로는 같은 `IntegrityError` 가 나고, 연결할 때 `isolation_level = None` 으로 두고 트랜잭션을 열 때 `BEGIN` 을 직접 보내면 `commit()` 한 행까지 되돌려진다(돌려 확인).
 
 ### 5. 패치하지 않으면 진짜를 부른다
 
@@ -289,20 +292,20 @@ pytest 실행 명령(원본의 모음):
 ### 7. 인증 상태를 바꾸는 fixture 는 scope 를 조심한다
 
 `auth_client` 는 `client.environ_base` 에 토큰 헤더를 심는다.
-`client` 가 매 테스트 새로 만들어지니 괜찮지만, 그 클라이언트를 여러 테스트가 함께 쓰게 되면 토큰이 다른 테스트로 새어 「토큰 없이」 테스트(401 기대)가 깨질 수 있다(원본에 근거 없음 — 추론).
+`client` 가 매 테스트 새로 만들어지니 괜찮지만, 그 클라이언트를 여러 테스트가 함께 쓰게 되면 토큰이 다른 테스트로 샌다 — `scope='session'` 인 클라이언트 하나에 한 테스트가 토큰을 심으면, 다음 테스트가 토큰 없이 보낸 요청에도 그 토큰이 실려 401 대신 200 이 온다(`assert 200 == 401`).
 
 ## 구현 세부사항 대 언어 보장
 
 | 이 문서의 서술 | 누가 보장하나 |
 |---|---|
 | 응답이 `{'status_code': ..., 'json': ...}` 딕셔너리다 | 이 예제의 흉내 구현일 뿐 — 실제 Flask 는 응답 객체(`.status_code` · `.json`) |
-| 표에 없는 `(메서드, 경로)` 는 404 다 | 흉내 구현의 `_request` — 실제 Flask 의 404 처리와 같다고 보장하지 않음 |
+| 표에 없는 `(메서드, 경로)` 는 404 다 | 흉내 구현의 `_request` — 실제 Flask 는 다르다. 경로는 있는데 메서드가 등록되지 않았으면 404 가 아니라 405 다 |
 | `{'id': ..., **json}` 의 키가 `id` 부터 차례로 놓인다 | 언어 보장(딕셔너리는 넣은 순서를 지킨다) |
 | fixture 를 매개변수 이름으로 받고 scope 대로 만든다 | pytest 가 보장 |
-| `begin_nested()` 가 SAVEPOINT 를 연다 | SQLAlchemy 와 DB 엔진 — DB 가 SAVEPOINT 를 지원해야 한다(확인 필요) |
+| `begin_nested()` 가 SAVEPOINT 를 연다 | SQLAlchemy 와 DB 엔진 — DB 와 드라이버가 SAVEPOINT 를 지원해야 한다고 `begin_nested` 의 설명글이 적는다 |
 | `with patch.object(...)` 가 끝나면 원래 메서드로 돌아온다 | `unittest.mock`(표준 라이브러리)이 보장 |
 | `call_args` 가 `call(50000, 'tok_test')` 꼴로 찍힌다 | `unittest.mock` 의 표시 형식 — 검증은 문자열 대신 `assert_called_once_with` 로 한다 |
-| `environ_base` 에 넣은 값이 이후 요청에 붙는다 | Flask/Werkzeug 의 test client 동작(확인 필요) |
+| `environ_base` 에 넣은 값이 이후 요청에 붙는다 | Flask/Werkzeug 의 test client 동작 — 클라이언트가 요청마다 `environ_base` 를 환경에 합친다(Flask 3.1.3 에서 돌려 확인) |
 
 ## 언제 쓰고 언제 안 쓰나
 
@@ -354,10 +357,11 @@ pytest 실행 명령(원본의 모음):
 
 ## 더 들어가면
 
-- `@pytest.fixture` 에 `scope` 를 주지 않으면 기본은 `'function'` 이다(확인 필요).
-- scope 에는 `session` · `function` 말고도 `module` · `class` · `package` 가 있다(확인 필요).
-- pytest 는 이름이 `Test` 로 시작하는 클래스를 테스트로 모으려 하는데, `__init__` 이 있는 클래스는 모으지 못하고 경고를 낸다 — 흉내 클래스 이름이 `TestClient` 이므로 테스트 파일 안에 두면 이 경고를 볼 수 있다(확인 필요).
-- `patch` 는 「정의된 곳」이 아니라 「쓰이는 곳」의 이름을 바꿔야 한다는 규칙이 있다 — `from x import f` 로 가져다 쓴 모듈에서는 그 모듈의 `f` 를 패치한다(확인 필요).
-- 원본은 `MagicMock` 을 가져오지만 쓰지 않는다 — `patch.object` 가 기본으로 만들어 주는 Mock 이 `MagicMock` 이다(확인 필요).
-- `--cov` 옵션은 pytest 본체가 아니라 `pytest-cov` 플러그인이 준다(확인 필요).
-- Flask 테스트 설정(`create_app('testing')`)에서는 보통 `TESTING = True` 와 별도 테스트 DB 주소를 쓴다(확인 필요).
+- `@pytest.fixture` 에 `scope` 를 주지 않으면 기본은 `'function'` 이다.
+- scope 에는 `session` · `function` 말고도 `module` · `class` · `package` 가 있다 — 모두 다섯이다.
+- pytest 는 이름이 `Test` 로 시작하는 클래스를 테스트로 모으려 하는데, `__init__` 이 있는 클래스는 모으지 못하고 경고를 낸다 — 흉내 클래스 이름이 `TestClient` 이므로 테스트 파일 안에 두면 `PytestCollectionWarning: cannot collect test class 'TestClient' because it has a __init__ constructor` 가 나온다.
+- `patch` 는 「정의된 곳」이 아니라 「쓰이는 곳」의 이름을 바꿔야 한다는 규칙이 있다 — `from x import f` 로 가져다 쓴 모듈에서는 그 모듈의 `f` 를 패치한다. `unittest.mock` 문서의 「Where to patch」 절이 이 규칙을 「이름을 찾는 곳을 패치한다」고 적는다.
+- 원본은 `MagicMock` 을 가져오지만 쓰지 않는다 — `patch.object` 가 기본으로 만들어 주는 Mock 이 `MagicMock` 이다(패치 대상이 `async` 함수면 `AsyncMock`).
+- `--cov` 옵션은 pytest 본체가 아니라 `pytest-cov` 플러그인이 준다 — 플러그인 없이 `pytest --cov=app` 을 부르면 `unrecognized arguments: --cov=app` 으로 멈춘다.
+- Flask 테스트 설정(`create_app('testing')`)에서는 `TESTING = True` 와 별도 테스트 DB 주소를 쓴다 — Flask 문서는 `TESTING` 을 테스트에서 켜라고 적는다. 켜면 핸들러 안의 예외가 500 응답으로 바뀌지 않고 테스트까지 그대로 올라온다.
+- 원본 `test_products.py` 의 `Product.create(...)` 는 Flask-SQLAlchemy 가 주는 메서드가 아니다 — 모델에 직접 만들어 둔 클래스 메서드라고 보아야 한다.

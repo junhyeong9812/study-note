@@ -189,7 +189,7 @@ max-inline-size ≈ max-width     max-inline-size ≈ max-height
 | 인라인 방향은 쓰기 모드를 따른다 | CSS 쓰기 모드 명세 |
 | 기본값 `none` · 상속 안 됨 · 애니메이션 가능 | CSS 명세(원본 재료 기준) |
 | 예제의 화면 모습(상자 폭 · 줄바꿈 위치) | 각 브라우저의 렌더링 — 글꼴에 따라 줄바꿈 위치가 달라진다 |
-| 어느 브라우저 몇 버전부터 지원하나 | 원본에 없음 (확인 필요) |
+| 어느 브라우저 몇 버전부터 지원하나 | 원본에는 없다 — MDN 호환 자료로는 Chrome 57 · Firefox 41 · Safari 12.1 · Edge 79 부터다(값 `min-content` · `max-content` 는 Firefox 66, `fit-content` 는 Firefox 94 부터) |
 
 ## 언제 쓰고 언제 안 쓰나
 
@@ -229,8 +229,8 @@ max-inline-size ≈ max-width     max-inline-size ≈ max-height
 
 ## 더 들어가면
 
-- 같은 박스에 `min-inline-size` 와 `max-inline-size` 가 충돌하면 최소값이 이긴다 (확인 필요).
-- 같은 규칙에 `max-width` 와 `max-inline-size` 를 함께 쓰면, 가로 쓰기에서는 같은 자리를 다투므로 나중에 선언된 쪽이 적용된다고 알려져 있다 (확인 필요).
-- 애니메이션은 길이 · 백분율 사이에서 부드럽게 보간되지만 `none` 이나 키워드와 길이 사이는 부드럽게 이어지지 않을 수 있다 (확인 필요).
-- `box-sizing: border-box` 를 쓰면 패딩 · 테두리까지 상한 안에 들어간다 (확인 필요).
+- 같은 박스에서 `min-inline-size` 가 `max-inline-size` 보다 크면 최소값이 이긴다 — 브라우저가 먼저 상한으로 크기를 누르고, 그 결과가 하한보다 작으면 하한으로 다시 올리기 때문이다.
+- 같은 규칙에 `max-width` 와 `max-inline-size` 를 함께 쓰면, 가로 쓰기에서는 같은 자리를 다투므로 나중에 선언된 쪽이 적용된다. 서로 다른 규칙에 적었으면 캐스케이드에서 우선순위가 높은 선언이 이긴다.
+- 애니메이션은 길이 · 백분율 사이에서 부드럽게 보간되지만, `none` 이나 `min-content` 같은 키워드와 길이 사이는 기본으로는 부드럽게 이어지지 않고 한 번에 바뀐다. `interpolate-size: allow-keywords` 를 켜면 `min-content` 같은 크기 키워드와 길이 사이는 이어진다(MDN 호환 자료로는 Chrome 129 부터) — `none` 은 켜도 그대로다.
+- `box-sizing: border-box` 를 쓰면 패딩 · 테두리까지 상한 안에 들어간다.
 - 블록 방향의 짝은 `max-block-size` 다(가로 쓰기에서 `max-height`).

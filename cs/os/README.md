@@ -2,7 +2,7 @@
 
 > **생성 문서** — `docs/plans/2026-09-27/cs-fundamentals-roadmap/curriculum.md` §5에서 `scripts/notes/gen_area_readme.py`로 만든다. 직접 고치지 말고 커리큘럼을 고친 뒤 재실행한다.
 > 번호 = 권장 학습 순서. 상태: `미작성` · `원고 있음` · `초안(Claude)` · `검수 완료`. ⚠ 깨지면·🔧·📚 세부는 커리큘럼 본문에 있다.
-> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 42 · 검수 완료 0
+> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 45 · 검수 완료 0
 
 > 가상화(CPU·메모리) → 동시성 → 영속성 → I/O·격리. 기존 부트캠프 노트는 프로세스·메모리 기초만 덮는다 — **동기화 심화·시그널·파일시스템·fsync·I/O 모델·컨테이너**가 신규의 중심.
 > 뼈대: OSTEP(장 번호 확인), CS:APP 3판 7~12장, Linux man-pages(`signal(7)`·`epoll(7)`·`fsync(2)`).
@@ -59,6 +59,7 @@
 | 33 | `data-integrity-checksums` | 조용한 손상·체크섬·스크러빙 | 권장 | 초안(Claude) | [33-data-integrity-checksums](33-data-integrity-checksums/) |
 | 34 | `zero-copy-and-io-uring` | sendfile·splice·mmap·io_uring | 심화 | 초안(Claude) | [34-zero-copy-and-io-uring](34-zero-copy-and-io-uring/) |
 | 36 | `server-concurrency-architectures` | 연결당 스레드 vs Reactor(단일·멀티 리액터) vs Proactor(IOCP·io_uring) vs Half-Sync/Half-Async(NIO 수신 + 워커 풀) vs Leader/Followers, Acceptor-Connector | 권장 | 초안(Claude) | [36-server-concurrency-architectures](36-server-concurrency-architectures/) |
+| 44 | `block-devices-partitions-lvm-mount` | 블록 장치 · 파티션 · LVM · mount: major · minor와 섹터·GPT(헤더 두 벌 · CRC · 보호용 MBR)·LVM(PV · VG · LV · PE와 device mapper의 구간 표)·스냅샷과 thin·장치와 파일 시스템의 크기는 따로(`resize2fs`)·mount(가려지는 내용 · 플래그의 두 층 · mountinfo)·fstab과 `nofail`·I/O 스케줄러 고르기·SMART(읽는 자리: 21 · 40 뒤 · 22 앞) | 권장 | 초안(Claude) | [44-block-devices-partitions-lvm-mount](44-block-devices-partitions-lvm-mount/) |
 
 ## 5.5 IPC·링킹·격리·관측
 
@@ -71,6 +72,8 @@
 | 35 | `virtualization-hypervisor` | 하이퍼바이저·VM·steal time | 권장 | 초안(Claude) | [35-virtualization-hypervisor](35-virtualization-hypervisor/) |
 | 40 | `users-permissions-and-capabilities` | UID/GID·권한 비트·umask·setuid·sudo·capability·no_new_privs·seccomp·LSM — 장치의 정의(읽는 자리: 21 뒤 · 22 앞) | 필수 | 초안(Claude) | [40-users-permissions-and-capabilities](40-users-permissions-and-capabilities/) |
 | 41 | `shell-pipes-and-process-environment` | 셸이 커널에 시키는 일: fork-exec 사이의 리다이렉션(`dup2`)·파이프라인·환경 변수·세션·프로세스 그룹·제어 터미널·SIGHUP — 셸 문법은 `languages/shell`(읽는 자리: 30 뒤 · 31 앞) | 권장 | 초안(Claude) | [41-shell-pipes-and-process-environment](41-shell-pipes-and-process-environment/) |
+| 42 | `ebpf-and-dynamic-tracing` | eBPF와 동적 추적: 적재·검증기·JIT·훅(kprobe·tracepoint)·맵과 링 버퍼·BTF·`bpftrace` 한 줄·관측 밖의 쓰임(XDP·LSM·sched_ext) — 장치까지(읽는 자리: 31 뒤 · 32 앞) | 권장 | 초안(Claude) | [42-ebpf-and-dynamic-tracing](42-ebpf-and-dynamic-tracing/) |
+| 43 | `debuggers-core-dumps-and-symbols` | 디버거 · 코어 덤프 · 심볼: ptrace(멈추고 읽고 고치기)·브레이크포인트(`int3`과 디버그 레지스터)·`.symtab`과 DWARF(DIE·줄 번호 표·CFI)·build ID와 떼어 둔 디버그 파일·코어 덤프(ELF note·`coredump_filter`·`core_pattern`)·런타임의 스레드 덤프·ptrace 접근 검사와 `ptrace_scope` — 장치까지, 방법은 `engineering-practice/21`(읽는 자리: 29 뒤 · 30 앞) | 권장 | 초안(Claude) | [43-debuggers-core-dumps-and-symbols](43-debuggers-core-dumps-and-symbols/) |
 
 ## 5.6 영역 마감
 

@@ -123,7 +123,7 @@ Base.metadata.create_all(engine)
 **언제 쓰나** — 객체를 넣고 · 읽고 · 고치고 · 지우는 모든 일은 Session 을 거친다.
 
 ```text
-SessionLocal = sessionmaker(bind=engine)   ← Session 을 찍어 내는 「틀(클래스)」
+SessionLocal = sessionmaker(bind=engine)   ← Session 을 찍어 내는 「틀(팩토리)」
         │
 with SessionLocal() as session:            ← 호출해서 인스턴스 하나를 만든다
         │  add / query / delete ...
@@ -132,7 +132,7 @@ with SessionLocal() as session:            ← 호출해서 인스턴스 하나�
 with 블록을 벗어나면 session.close()
 ```
 
-- `sessionmaker(bind=engine)` 은 엔진에 묶인 Session **클래스(팩토리)** 를 돌려준다.
+- `sessionmaker(bind=engine)` 은 엔진에 묶인 Session **팩토리** 를 돌려준다 — 부르면 세션을 하나 만들어 주는 `sessionmaker` 객체다(클래스처럼 괄호를 붙여 부르지만 `Session` 클래스 자체는 아니다).
 - 그래서 `SessionLocal` 자체는 세션이 아니다 — `SessionLocal()` 처럼 **호출해야** 인스턴스가 생긴다.
 - 인스턴스 하나가 하나의 작업 단위(트랜잭션 단위)다.
 - `with` 문으로 열면 블록이 끝날 때 자동으로 `close` 된다.
@@ -267,7 +267,7 @@ with SessionLocal() as s:
 | `create_engine(url, echo=)` | 연결 풀 + dialect 를 가진 엔진 |
 | `declarative_base()` | 모델 베이스 클래스 팩토리 (2.0 에서는 `DeclarativeBase` 권장) |
 | `Base.metadata.create_all(engine)` | 등록된 테이블 생성, 있으면 건너뜀 |
-| `sessionmaker(bind=engine)` | Session 클래스(팩토리) |
+| `sessionmaker(bind=engine)` | Session 팩토리(부르면 세션 인스턴스) |
 | `session.add` / `add_all` | 객체를 pending 으로 등록 |
 | `session.commit()` | flush + 트랜잭션 확정 |
 | `query(M).filter(...)` / `filter_by(...)` | WHERE 조건 |
@@ -280,8 +280,8 @@ with SessionLocal() as s:
 ## 어디서 틀리나
 
 ### 1. `SessionLocal` 을 세션으로 착각한다
-`sessionmaker` 가 돌려주는 것은 클래스다.
-`SessionLocal.add(...)` 처럼 쓰면 안 되고, `SessionLocal()` 로 인스턴스를 만든 뒤 써야 한다.
+`sessionmaker` 가 돌려주는 것은 세션이 아니라 세션을 만드는 팩토리다.
+`SessionLocal.add(...)` 처럼 쓰면 `AttributeError: 'sessionmaker' object has no attribute 'add'` 가 나고, `SessionLocal()` 로 인스턴스를 만든 뒤 써야 한다.
 
 ### 2. `commit` 을 빼먹는다
 `add` · 속성 변경 · `delete` · 벌크 `update` 모두 `commit` 전에는 확정되지 않는다.
@@ -289,7 +289,7 @@ commit 전에는 새 객체의 `id` 도 비어 있다.
 
 ### 3. 세션을 닫지 않는다 — `with` 로 열어라
 팁: Session 은 `with` 문으로 쓰면 자동으로 `close` 된다.
-원본 주석은 「자동 close(rollback 은 별도)」라고 적는다.
+원본 주석은 「자동 close(rollback 은 별도)」라고 적는다 — `close` 가 `commit` 을 대신해 주지 않는다는 뜻으로 읽어야 맞다. 커밋하지 않고 블록을 나오면 그 변경은 되돌려진다(「더 들어가면」의 셋째 줄).
 
 ### 4. `filter_by` 로 크기 비교를 하려 한다
 `filter_by` 는 키워드 인자라 `==` 만 된다.
@@ -307,7 +307,7 @@ commit 전에는 새 객체의 `id` 도 비어 있다.
 ### 7. `default` 를 DB 기본값으로 착각한다
 `default=` 는 파이썬 쪽에서 INSERT 할 때 채우는 값이다.
 DB 테이블 정의에 기본값을 두려면 `server_default` 를 쓴다.
-`default=datetime.now` 처럼 함수 자체를 주어야 매번 호출된다 — `datetime.now()` 처럼 괄호를 붙이면 모델을 정의하는 순간의 시각 하나로 굳는다(원본에 근거 없음 — 추론).
+`default=datetime.now` 처럼 함수 자체를 주어야 매번 호출된다 — `datetime.now()` 처럼 괄호를 붙이면 모델을 정의하는 순간의 시각 하나로 굳는다(원본에는 없는 말이다 — `default=datetime.now()` 인 컬럼을 하나 더 두고 세 행을 넣어 보니 세 행의 값이 모두 같았다).
 
 ### 8. 「2.0 스타일」이라는 제목과 레거시 query
 팁: SQLAlchemy 2.0 에서는 `select()` 스타일 쿼리가 권장된다.
@@ -344,7 +344,7 @@ DB 테이블 정의에 기본값을 두려면 `server_default` 를 쓴다.
 | `default=` 는 파이썬 쪽 기본값, `server_default` 는 DB 쪽 | SQLAlchemy 의 설계 |
 | `filter(A, B)` 는 AND, `first()` 는 없으면 `None` | SQLAlchemy API |
 | 2.0 에서 `select()` · `DeclarativeBase` 권장 | SQLAlchemy 라이브러리 버전 정책(파이썬 언어와 무관) |
-| `Base.metadata.tables.keys()` 가 정의한 차례로 나온다 | SQLAlchemy 의 등록 방식 + 파이썬 dict 의 삽입 순서 (확인 필요) |
+| `Base.metadata.tables.keys()` 가 정의한 차례로 나온다 | SQLAlchemy 의 등록 방식 + 파이썬 dict 의 삽입 순서 — SQLAlchemy 2.1.10 으로 예제를 돌리면 `['users', 'products']` 다. 외래키의 의존 차례가 필요하면 `metadata.sorted_tables` 를 쓴다 |
 | `with` 문이 블록 끝에 `close` 를 부른다 | 파이썬 언어(컨텍스트 관리자 규약) + Session 의 `__exit__` 구현 |
 
 ## 언제 쓰고 언제 안 쓰나
@@ -387,7 +387,7 @@ DB 테이블 정의에 기본값을 두려면 `server_default` 를 쓴다.
 - **PK** — 행을 유일하게 가리키는 기본 키.
 - **NOT NULL / UNIQUE** — 빈 값 금지 / 중복 금지 제약.
 - **Session** — 변경을 모아 DB 와 주고받는 작업 단위.
-- **sessionmaker** — Session 클래스를 찍어 내는 팩토리.
+- **sessionmaker** — Session 인스턴스를 찍어 내는 팩토리.
 - **트랜잭션** — 전부 반영 또는 전부 취소되는 작업 묶음.
 - **commit** — 트랜잭션 확정.
 - **flush** — 쌓인 변경을 SQL 로 보내는 일.
@@ -399,9 +399,9 @@ DB 테이블 정의에 기본값을 두려면 `server_default` 를 쓴다.
 
 ## 더 들어가면
 
-- 인메모리 SQLite 는 연결마다 별개의 DB 가 된다. 예제처럼 여러 세션에 걸쳐 데이터가 남으려면 같은 연결을 다시 써야 하는데, SQLAlchemy 가 `:memory:` 에 대해 연결을 재사용하는 풀을 고른다고 알려져 있다. 스레드가 여럿이면 `StaticPool` 을 직접 지정하기도 한다(확인 필요).
-- `Session` 의 `expire_on_commit` 기본값이 켜져 있어, commit 뒤 객체 속성을 읽으면 DB 에서 다시 불러온다고 알려져 있다. 세션을 닫은 뒤 만료된 속성을 읽으면 `DetachedInstanceError` 가 날 수 있다(확인 필요).
-- `Session.close()` 는 남은 트랜잭션을 정리(롤백)하고 연결을 풀에 돌려준다고 알려져 있다. 원본 주석의 「rollback 은 별도」 → close 가 진행 중 트랜잭션을 롤백하지 않는다는 뜻이라면 의심스럽다(확인 필요).
-- 2.0 의 타입 힌트 꼴 모델은 `class Base(DeclarativeBase): pass` 와 `Mapped[int] = mapped_column(primary_key=True)` 로 쓴다(확인 필요).
-- 2.0 에서 벌크 갱신은 `session.execute(update(User).where(User.age < 30).values(age=30))` 꼴로 쓴다(확인 필요).
-- 테이블 구조 변경(마이그레이션)은 `create_all` 이 아니라 Alembic 같은 도구가 맡는다(확인 필요).
+- 인메모리 SQLite 는 연결마다 별개의 DB 가 된다. 예제처럼 여러 세션에 걸쳐 데이터가 남으려면 같은 연결을 다시 써야 하는데, SQLAlchemy 는 `:memory:` 에 대해 스레드마다 연결 하나를 쥐고 다시 쓰는 풀(`SingletonThreadPool`)을 고른다(SQLite 방언의 문서 · 2.1.10 에서 `type(engine.pool)` 로 확인). 그래서 다른 스레드에서 같은 엔진으로 붙으면 빈 DB 가 보인다 — 돌려 보면 `no such table: users` 다. 스레드가 여럿이면 문서는 공유 캐시 URI(`sqlite:///file::memory:?cache=shared&uri=true`)를 권하고, 모든 접근이 한 줄로 이어지는 테스트라면 `StaticPool` 을 직접 지정하는 옛 방법도 쓴다.
+- `Session` 의 `expire_on_commit` 기본값은 `True` 라서, commit 뒤 객체 속성을 읽으면 DB 에서 다시 불러온다(예제에서 commit 뒤의 `print(user1)` 이 SELECT 를 다시 내는 까닭이다). 세션을 닫은 뒤 만료된 속성을 읽으면 `DetachedInstanceError` 가 난다(돌려 확인).
+- `Session.close()` 는 남은 트랜잭션을 끝내고 연결을 풀에 돌려준다 — 문서: 「연결이 풀로 돌아갈 때 트랜잭션 상태도 롤백된다」. `with` 블록 안에서 `add` 와 `flush` 만 하고 `commit` 없이 나오면 다음 세션에서 그 행이 보이지 않는다(돌려 확인). 원본 주석의 「rollback 은 별도」를 「close 는 롤백하지 않는다」로 읽으면 틀린다.
+- 2.0 의 타입 힌트 꼴 모델은 `class Base(DeclarativeBase): pass` 와 `id: Mapped[int] = mapped_column(primary_key=True)` 로 쓴다(2.1.10 에서 이 꼴로 모델이 만들어지는 것을 확인했다).
+- 2.0 에서 벌크 갱신은 `session.execute(update(User).where(User.age < 30).values(age=30))` 꼴로 쓴다(돌려 확인). 이 꼴도 객체 단위 이벤트(`before_update` 따위)를 부르지 않는다 — 문서는 이런 UPDATE · DELETE 를 가로채려면 세션의 `do_orm_execute` 이벤트를 쓰라고 적는다.
+- 테이블 구조 변경(마이그레이션)은 `create_all` 이 아니라 Alembic 같은 도구가 맡는다(SQLAlchemy 문서: 스키마를 고치는 일은 SQLAlchemy 의 범위 밖이고, 그 일을 위해 Alembic 을 내놓는다).

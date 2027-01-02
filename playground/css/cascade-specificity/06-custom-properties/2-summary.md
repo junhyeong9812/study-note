@@ -207,7 +207,7 @@ var(--primary) 를 쓰는 모든 속성이 새 값으로 다시 계산된다
 |---|---|
 | `--` 이름 · `var()` · 대체값 · 기본 상속 | CSS 명세(Custom Properties) |
 | 값이 맞지 않으면 계산된 값 시점에 무효 → 상속값 또는 초기값 | CSS 명세 |
-| `@property` 의 `syntax` · `inherits` · `initial-value` | CSS 명세(Properties and Values API) — 브라우저마다 지원 시점이 다르다 (확인 필요) |
+| `@property` 의 `syntax` · `inherits` · `initial-value` | CSS 명세(Properties and Values API) — 브라우저마다 지원 시점이 다르다: Chrome 85 · Firefox 128 · Safari 16.4 부터 |
 | 두 카드가 어떤 색으로 보이나 | 브라우저 렌더링 — 이 문서는 코드에서 읽었을 뿐이다 |
 
 ## 언제 쓰고 언제 안 쓰나
@@ -251,8 +251,8 @@ var(--primary) 를 쓰는 모든 속성이 새 값으로 다시 계산된다
 
 ## 더 들어가면
 
-- `var()` 는 미디어 쿼리 조건이나 선택자 안에서는 쓸 수 없다 (확인 필요).
-- `@property` 로 `syntax` 를 준 변수는 `transition` · `@keyframes` 로 부드럽게 바뀌게 할 수 있다; 등록하지 않은 변수는 값이 한 번에 바뀐다 (확인 필요).
-- 대체값 안에 다시 `var()` 를 넣어 `var(--a, var(--b, red))` 처럼 겹칠 수 있다 (확인 필요).
-- 서로를 참조하는 변수(`--a: var(--b); --b: var(--a);`)는 순환으로 보아 둘 다 무효가 된다 (확인 필요).
-- JS 에서 계산된 변수 값은 `getComputedStyle(el).getPropertyValue('--bg')` 로 읽을 수 있다 (확인 필요).
+- `var()` 는 미디어 쿼리 조건이나 선택자 안에서는 쓸 수 없다 — 명세가 따로 정한 곳이 아니면 속성의 값 자리에서만 유효하다. 따로 정한 곳의 예는 컨테이너 쿼리의 조건이다(`@container style(--a: var(--b))`).
+- `@property` 로 `syntax` 에 `<length>` · `<color>` 같은 타입을 준 변수는 `transition` · `@keyframes` 로 부드럽게 바뀌게 할 수 있다 — 그 타입의 값으로 사이 값을 계산한다. 등록하지 않은 변수는 값이 한 번에 바뀐다.
+- 대체값 안에 다시 `var()` 를 넣어 `var(--a, var(--b, red))` 처럼 겹칠 수 있다.
+- 서로를 참조하는 변수(`--a: var(--b); --b: var(--a);`)는 순환으로 보아 둘 다 무효가 된다 — 정의되지 않은 변수와 같은 상태다.
+- JS 에서 계산된 변수 값은 `getComputedStyle(el).getPropertyValue('--bg')` 로 읽을 수 있다.

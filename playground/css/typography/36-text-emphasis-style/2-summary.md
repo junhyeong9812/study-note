@@ -18,10 +18,10 @@
 | 속을 칠한 도장 / 테두리 도장 | `filled` / `open` |
 | 도장 무늬 | `dot` · `circle` · `double-circle` · `triangle` · `sesame` |
 | 직접 판 도장(한 자만 새김) | `<string>` — 첫 글자만 쓰인다 |
-| 위 문단에서 찍은 도장이 아래 줄에도 이어짐 | 상속(`True`) |
+| 문단에 찍기로 한 도장이 그 안의 낱말에도 이어짐 | 상속(`True`) |
 
 ```text
- ●  ●  ●  ●          ← 강조 마크 (filled dot)
+ •  •  •  •          ← 강조 마크 (filled dot)
  강 조 문 장
 ```
 
@@ -71,11 +71,11 @@ text-emphasis-style: open circle;
 ```text
 text-emphasis-style: dot;
    채움 축 비어 있음 → filled 로 채움
-   결과: filled dot 과 같다 → 글자마다 ●
+   결과: filled dot 과 같다 → 글자마다 •
 ```
 
 채움 축이 없으면 브라우저가 `filled` 를 넣는다.
-그래서 `dot` 과 `filled dot` 은 같은 결과를 낸다.
+그래서 `dot` 과 `filled dot` 은 같은 결과를 낸다 (Chrome 159 · Firefox 162 에서 확인 — 두 선언의 계산값이 모두 `dot` 이고 찍은 화면의 마크가 픽셀까지 같다).
 `open` 을 원하면 반드시 적어야 한다.
 
 ### (3) 문자열 — 첫 글자만 마크가 된다
@@ -89,7 +89,8 @@ text-emphasis-style: '★☆';
 ```
 
 문자열을 주면 그 문자가 그대로 마크가 된다.
-문자열이 여러 글자여도 첫 번째 문자만 쓰인다.
+문자열이 여러 글자여도 첫 번째 문자만 쓰인다 — Chrome 159 · Firefox 162 에서 `'★☆'` 를 준 줄과 `'★'` 를 준 줄의 마크가 픽셀까지 같다.
+명세는 한 글자만 적으라고 권하고, 두 글자 이상이면 브라우저가 잘라 쓰거나 아예 무시해도 된다고 적는다 — 첫 글자만 쓰는 것은 두 브라우저가 고른 동작이다.
 문자열은 채움·모양 조합과 **다른 갈래**다 — 문법에서 `|` 로 나뉘어 있어 `open '★'` 처럼 섞을 수 없다.
 
 > **무효 선언** — 문법에 맞지 않아 브라우저가 통째로 버리는 선언.\
@@ -126,9 +127,9 @@ text-emphasis-style: '★☆';
    결과: 1초에 걸쳐 바뀌지 않고 즉시 바뀐다
 ```
 
-애니메이션 가능 여부가 `False` 다.
+원본 데이터에는 애니메이션 가능 여부가 `False` 로 적혀 있다 — 명세의 표기로는 애니메이션 유형이 `discrete`(중간값 없이 한 번에 바뀌는 유형)다.
 「점」과 「원」 사이에 중간 단계가 정의되지 않으므로 `transition` 을 걸어도 보간되지 않는다.
-모양이 바뀌는 순간 곧장 새 마크로 갈아 끼워진다.
+모양이 바뀌는 순간 곧장 새 마크로 갈아 끼워진다 (Chrome 159 · Firefox 162 에서 확인 — 위 규칙에서는 전환이 시작되지 않고 계산값이 곧바로 `circle` 이 된다).
 
 ## 문법 — 형태와 규칙
 
@@ -139,7 +140,7 @@ text-emphasis-style: '★☆';
 <p style="font-size:20px; text-emphasis-style: '★';">별 문자</p>
 ```
 
-> **보이는 것** — 네 문단의 글자마다 각각 ●, ○, 깨 모양, ★ 마크가 붙는다 (코드에서 읽은 것 — 렌더 실측 아님)
+> **보이는 것** — 네 문단의 글자마다 각각 •(작은 점), ○, 깨 모양, ★ 마크가 붙는다. 낱말 사이의 공백에는 붙지 않는다 (Chrome 159 · Firefox 162 에서 확인 — 같은 값을 준 줄을 찍은 화면에서 글자마다 마크가 하나씩 있다)
 
 ```text
 text-emphasis-style: none | [filled | open] || [dot | circle | double-circle | triangle | sesame] | <string>
@@ -160,6 +161,7 @@ text-emphasis-style: none | [filled | open] || [dot | circle | double-circle | t
 - 모양 축에서도 하나만 고른다.
 - 두 축은 `||` 로 묶여 순서가 자유롭다.
 - 채움 축을 생략하면 `filled` 다.
+- `dot` 은 작은 점(채우면 • · 비우면 ◦), `circle` 은 그보다 큰 원(● · ○)이다 — 명세가 모양마다 유니코드 문자를 정해 둔다.
 - `<string>` 은 `none` · 키워드 조합과 따로 쓰는 갈래다.
 - 상속된다 · 애니메이션되지 않는다.
 
@@ -195,16 +197,16 @@ text-emphasis-style: none | [filled | open] || [dot | circle | double-circle | t
 ### 6. `transition` 으로 부드럽게 바꾸려 한다
 
 애니메이션 불가 속성이라 모양은 즉시 바뀐다.
-점점 나타나는 효과가 필요하면 이 속성이 아닌 다른 속성(예: 색이나 투명도 쪽)으로 꾸며야 한다 (원본에 근거 없음 — 추론).
+점점 나타나는 효과가 필요하면 마크의 색을 쓴다 — `text-emphasis-color` 는 중간 색을 거치며 바뀌는 속성이라, 마크는 처음부터 붙여 두고 색을 `transparent` 에서 원하는 색으로 바꾸면 서서히 나타난다 (Chrome 159 · Firefox 162 에서 확인 — 전환 도중의 계산값이 `rgba(255, 0, 0, 0.25)` · `rgba(255, 0, 0, 0.5)` 처럼 이어진다).
 
 ## 구현 세부사항 대 언어 보장
 
 | 이 문서의 서술 | 누가 보장하나 |
 |---|---|
-| 채움 축을 생략하면 `filled` 다 | 원본 팁 — CSS 명세의 규칙으로 보인다 (확인 필요) |
-| 문자열은 첫 문자만 쓰인다 | 원본 팁 — 명세가 「잘라야 한다」인지 「잘라도 된다」인지 확인 필요 |
-| 기본값 `none` · 상속 · 애니메이션 불가 | 원본 데이터 — 명세의 속성 정의 표 항목 |
-| 마크의 실제 크기 · 위치 · 글꼴 모양 | 브라우저와 글꼴이 정한다 — 렌더 실측 아님 |
+| 채움 축을 생략하면 `filled` 다 | CSS 명세 — 모양 키워드만 적고 `filled` · `open` 을 적지 않으면 `filled` 로 본다고 적는다(CSS Text Decoration Level 3 · 4 초안) |
+| 문자열은 첫 문자만 쓰인다 | 브라우저 구현 — 명세는 「잘라 쓰거나 무시해도 된다(may)」고만 적는다. Chrome 159 · Firefox 162 는 첫 글자만 쓴다 |
+| 기본값 `none` · 상속 · 애니메이션 불가 | CSS 명세의 속성 정의 표 — 기본값 `none` · 상속 `yes` · 애니메이션 유형 `discrete` |
+| 마크의 실제 크기 · 위치 · 글꼴 모양 | 브라우저와 글꼴이 정한다 — 명세는 요소의 글꼴로 크기를 절반으로 줄여 그리라고 권하면서(should), 브라우저가 다른 글꼴을 쓰거나 직접 그려도 된다고 적는다. 20px 한글 글자에서 Chrome 159 · Firefox 162 가 그린 `filled circle` 은 폭 9px 안팎, `dot` 은 3px 안팎이다 |
 
 ## 언제 쓰고 언제 안 쓰나
 
@@ -213,7 +215,7 @@ text-emphasis-style: none | [filled | open] || [dot | circle | double-circle | t
 | 낱말의 글자 하나하나를 강조(방점 느낌) | `text-emphasis-style` | 글자 사이에 기호 문자를 직접 끼워 넣기 |
 | 줄 하나로 문장을 강조 | `text-decoration` 의 밑줄 | `text-emphasis-style` |
 | 다섯 모양에 없는 기호로 강조 | `<string>` (한 글자) | 여러 글자 문자열 |
-| 마우스 올림 때 서서히 나타나는 강조 | 애니메이션 가능한 다른 속성 | `text-emphasis-style` 의 `transition` |
+| 마우스 올림 때 서서히 나타나는 강조 | `text-emphasis-color` 의 `transition`(투명 → 색) | `text-emphasis-style` 의 `transition` |
 | 강조된 문단 안 일부만 강조 해제 | 자식에 `none` | 부모 값 지우기(문단 전체가 사라진다) |
 
 ## 핵심 문장
@@ -244,8 +246,9 @@ text-emphasis-style: none | [filled | open] || [dot | circle | double-circle | t
 
 ## 더 들어가면
 
-- 모양 축만 빼고 `filled` 나 `open` 만 쓰면, 가로쓰기에서는 `circle`, 세로쓰기에서는 `sesame` 가 쓰인다고 알려져 있다 (확인 필요).
-- 마크의 색은 `text-emphasis-color`, 위치(글자 위·아래·옆)는 `text-emphasis-position` 이 정하고, `text-emphasis` 는 모양과 색을 한 번에 적는 단축 속성이다 (확인 필요).
-- 공백이나 일부 문장부호에는 마크가 붙지 않는다고 알려져 있다 (확인 필요).
-- 일부 브라우저에서는 `-webkit-text-emphasis-style` 처럼 접두어가 붙은 이름이 필요했던 때가 있다 (확인 필요).
-- 마크가 위쪽에 붙으면 줄 간격이 좁을 때 윗줄과 겹쳐 보일 수 있어 `line-height` 를 넉넉히 두는 편이 낫다 (확인 필요).
+- 모양 축만 빼고 `filled` 나 `open` 만 쓰면, 명세로는 가로쓰기에서 `circle`, 세로쓰기에서 `sesame` 가 쓰인다. Firefox 162 는 그대로다(`open` 의 계산값이 가로쓰기에서 `open circle`, 세로쓰기에서 `open sesame`). Chrome 159 는 세로쓰기는 같지만 가로쓰기에서 `open dot` 으로 계산하고 작은 점을 그린다 — 브라우저마다 같은 모양을 얻으려면 모양을 적는다.
+- 마크의 색은 `text-emphasis-color`, 위치(글자 위·아래·옆)는 `text-emphasis-position` 이 정하고, `text-emphasis` 는 모양과 색을 한 번에 적는 단축 속성이다 — 위치는 이 단축 속성에 들지 않아 `text-emphasis` 를 써도 되돌려지지 않는다(CSS Text Decoration Level 3 · 4 초안).
+- 공백과 문장부호에는 마크가 붙지 않는다 — 명세는 낱말을 가르는 문자와 문장부호(다만 `#` · `%` · `&` · `@` 따위는 뺀다)에 마크를 그리지 않는다고 적는다. `가 나,다.라!마#바` 에 마크를 주면 Chrome 159 · Firefox 162 에서 한글 여섯 자와 `#` 에만 붙고 공백 · 쉼표 · 마침표 · 느낌표에는 붙지 않는다.
+- 일부 브라우저에서는 `-webkit-text-emphasis-style` 처럼 접두어가 붙은 이름이 필요했다 — Chrome 은 25 부터 접두어 붙은 이름만 받다가 99 부터 접두어 없는 이름을 받는다. Firefox 는 46 부터, Safari 는 7 부터 접두어 없이 받는다(MDN 호환 자료).
+- 마크가 붙은 줄은 마크가 들어갈 만큼 줄이 높아진다 — 명세는 마크가 줄 높이에 미치는 효과가 루비(글자 위의 작은 토)와 같다고 적는다. `line-height: 1` 인 20px 글자의 문단에서 둘째 줄의 두 글자에만 마크를 주면 Chrome 159 · Firefox 162 에서 첫 줄과 둘째 줄 사이가 20px 에서 30px 로 벌어진다. Firefox 162 는 둘째 줄과 셋째 줄 사이도 25px 로 조금 벌어진다(윗줄과 겹치지 않는 대신 줄 간격이 들쭉날쭉해진다). `line-height: 2` 처럼 줄 사이가 넉넉하면 벌어지지 않는다 — 그래서 `line-height` 를 넉넉히 두는 편이 낫다.
+- `transition-behavior: allow-discrete` 를 함께 주면 모양에도 전환이 시작되지만 중간 모양은 여전히 없다 — 전환의 진행이 절반에 이를 때 `dot` 에서 `circle` 로 한 번에 바뀐다(1초 전환에서 `linear` 면 0.5초쯤, 기본 속도 곡선 `ease` 면 0.3초쯤). `@keyframes` 로 걸어도 같다(Chrome 159 · Firefox 162 에서 확인). `transition-behavior` 는 Chrome 117 · Firefox 129 · Safari 17.4 부터다(MDN 호환 자료).
