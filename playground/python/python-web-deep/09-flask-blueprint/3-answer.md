@@ -45,7 +45,7 @@ products_bp 라우트:
 
 ### 3. 등록 줄은 `/v2/auth`, 저장된 경로는 `/auth/login`
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (Python 3.12.3 으로 돌려 확인했다)
 
 ```text
   Blueprint 등록: auth (prefix=/v2/auth)
@@ -56,12 +56,12 @@ products_bp 라우트:
 - 시뮬레이션의 `route` 는 데코레이트 순간 `'/auth' + '/login'` 을 계산해 `routes` 에 넣었다.
 - `register_blueprint(bp, url_prefix='/v2/auth')` 는 `bp.url_prefix` 속성만 바꾸고 `routes` 를 다시 계산하지 않는다.
 - 등록 줄은 바뀐 속성을 찍으므로 둘이 어긋난다.
-- 이것은 시뮬레이션 코드의 동작이지 실제 Flask 의 동작이 아니다.
+- 이것은 시뮬레이션 코드의 동작이지 실제 Flask 의 동작이 아니다 — Flask 3.1.3 에서 같은 코드를 돌리면 경로는 `/v2/auth/login` 이 된다.
 - 근거: 2-summary 「동작 방식 (3)」 · 「어디서 틀리나 1」.
 
 ### 4. 에러 없이 빈 설정의 앱이 만들어진다
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (Python 3.12.3 으로 돌려 확인했다)
 - `configs.get('staging', {})` 가 빈 dict 를 돌려주므로 `app.config.update({})` 는 아무것도 넣지 않는다.
 - `app.config` 는 `{}` 그대로이고, 에러는 나지 않는다.
 - `  설정: staging` 줄은 그래도 찍히고, 확장 · Blueprint 등록도 그대로 진행된다.
@@ -82,23 +82,23 @@ products_bp 라우트:
 ### 6. 모델과 앱 패키지가 서로를 import 하는 고리가 생긴다
 
 - `app/__init__.py` 가 `db` 를 만들면서 모델을 import 하고, 모델이 `from app import db` 를 하면 두 모듈이 서로를 import 한다.
-- 파이썬은 모듈을 위에서 아래로 실행하므로, 고리 안에서 아직 실행되지 않은 줄의 이름을 찾으면 import 가 실패한다.
+- 파이썬은 모듈을 위에서 아래로 실행하므로, 고리 안에서 아직 실행되지 않은 줄의 이름을 찾으면 import 가 실패한다 — `db` 를 만드는 줄이 모델 import 보다 아래에 있으면 `ImportError: cannot import name 'db' from partially initialized module 'app'` 이 난다. 위에 있으면 되지만 줄 차례 하나에 기대는 꼴이다.
 - `extensions.py` 는 다른 앱 모듈을 import 하지 않는 바닥이라 모델 · 라우트가 거기서 `db` 를 가져가도 고리가 없다.
 - 앱과의 결합은 앱이 생긴 뒤 `create_app` 안의 `db.init_app(app)` 이 맡는다 — 그래서 같은 `db` 를 다른 앱(테스트용)에도 다시 묶을 수 있다.
-- 근거: 2-summary 「동작 방식 (5)」 · 「어디서 틀리나 6」. 고리가 실패하는 과정의 설명은 (원본에 근거 없음 — 추론).
+- 근거: 2-summary 「동작 방식 (5)」 · 「어디서 틀리나 6」. 고리가 실패하는 과정은 원본에 없는 설명이다 — 작은 패키지를 만들어 Python 3.12.3 으로 돌려 확인했다.
 
 ### 7. 패키지가 다 실행되기 전에 Blueprint 모듈을 불러오는 순환 임포트
 
 - 함수 안의 `import` 는 함수가 호출될 때 실행된다.
 - `create_app` 이 불릴 때는 `app` 패키지의 `__init__.py` 가 이미 끝까지 실행된 뒤다.
 - 그래서 `auth` 모듈이 `app.extensions` 나 모델을 import 해도 덜 실행된 모듈을 만나지 않는다.
-- 근거: 2-summary 「동작 방식 (5)」 마지막 불릿. (원본에 근거 없음 — 추론)
+- 근거: 2-summary 「동작 방식 (5)」 마지막 불릿. 원본에는 없는 설명이다 — Flask 문서의 팩토리 예도 Blueprint 를 함수 안에서 import 한다.
 
 ### 8. 나중에 넘긴 Blueprint 하나만 남는다
 
 - `self.blueprints[bp.name] = bp` 는 이름을 키로 쓰므로 두 번째가 첫 번째를 덮는다.
 - 에러는 나지 않고 등록 줄은 두 번 찍히지만, `list(app.blueprints.keys())` 에는 `'auth'` 하나만 있다.
-- 이것은 시뮬레이션의 동작이다.
+- 이것은 시뮬레이션의 동작이다 — 실제 Flask 는 두 번째 등록에서 `ValueError` 로 멈춘다(2-summary 「더 들어가면」).
 - 근거: 2-summary 「동작 방식 (3)」 · 「어디서 틀리나 2」.
 
 ### 9. 없다 — 저장만 되고 불리지 않는다

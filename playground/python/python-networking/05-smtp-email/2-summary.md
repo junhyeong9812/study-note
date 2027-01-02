@@ -155,7 +155,7 @@ for part in msg.walk():
 - `get_content_type()` 은 `'multipart/alternative'` · `'text/plain'` 처럼 「주형식/하위형식」 문자열을 돌려준다.
 - `MIMEMultipart()` 를 하위 형식 없이 만들면 `multipart/mixed` 가 된다(원본 4번 예제가 이렇게 만든다).
 - `attach` 는 MIME 파트라면 무엇이든 받으므로, 컨테이너 안에 컨테이너를 넣을 수도 있다.
-- 예를 들어 「HTML 본문 + 텍스트 폴백 + 첨부 파일」은 `mixed` 상자 안에 `alternative` 상자와 첨부 파트를 나란히 넣는 꼴이 된다 (원본에 근거 없음 — 추론).
+- 예를 들어 「HTML 본문 + 텍스트 폴백 + 첨부 파일」은 `mixed` 상자 안에 `alternative` 상자와 첨부 파트를 나란히 넣는 꼴이 된다 — 그렇게 조립해 `walk()` 로 돌면 아래 그림의 다섯 형식이 위에서 아래 차례로 나온다(Python 3.13 으로 확인).
 
 ```text
  multipart/mixed
@@ -183,7 +183,7 @@ bcc        = ['secret@ex.com']
 - `To` 와 `Cc` 는 여러 주소를 `', '.join(...)` 으로 쉼표로 이어 한 헤더 값으로 넣는다.
 - `Cc` 는 목록이 있을 때만 넣는다.
 - 헤더는 메시지의 일부라 모든 수신자에게 그대로 보인다.
-- 그래서 BCC 는 헤더에 넣지 않는다 — 넣으면 숨은 참조가 숨지 않는다.
+- 그래서 원본은 BCC 를 헤더에 넣지 않는다 — `Bcc` 헤더가 그대로 전송되면 숨은 참조가 숨지 않는다. (`send_message` 는 `Bcc` 헤더를 스스로 지우고 보낸다 — 「어디서 틀리나 3」.)
 - 대신 실제 전송 대상 목록에는 `recipients + (cc or []) + (bcc or [])` 로 셋을 모두 넣는다.
 - 원본 주석대로 SMTP 의 `RCPT TO`(서버에 「이 주소로 배달하라」고 알리는 명령)에는 BCC 도 들어간다.
 - `(cc or [])` 는 `cc` 가 `None` 일 때 빈 목록으로 바꿔 `+` 가 깨지지 않게 하는 꼴이다.
@@ -212,7 +212,7 @@ bcc        = ['secret@ex.com']
 - 465 는 `SMTP_SSL` 로 처음부터 암호화된 연결을 연다 — `starttls()` 를 부르지 않는다.
 - `ehlo()` 는 SMTP 인사다 — 원본의 Gmail 예시만 명시적으로 부른다.
 - `login` 으로 인증한 뒤 `send_message(msg)` 로 보낸다.
-- 원본 주석은 `send_message` 가 「헤더의 To/Cc 를 자동으로 쓴다」고 한다.
+- 원본 주석은 `send_message` 가 「헤더의 To/Cc 를 자동으로 쓴다」고 한다. Python 문서로는 수신자를 따로 넘기지 않으면 `To` · `Cc` · `Bcc` 헤더의 주소를 모아 쓴다 — 헤더에 없는 주소에는 배달되지 않는다.
 - 팁에 따르면 Gmail 은 계정 비밀번호가 아니라 앱 비밀번호가 필요하다.
 - `with smtplib.SMTP(...) as server:` 꼴로 쓰면 블록이 끝날 때 연결이 정리된다.
 
@@ -271,7 +271,7 @@ with smtplib.SMTP('smtp.example.com', 587) as server:
 
 `alternative` 는 「같은 내용의 다른 표현 중 하나를 골라 보여 줘라」이고, `mixed` 는 「독립된 파트를 모두 담아라」다.
 첨부 파일을 `alternative` 에 넣으면 본문의 대체 표현으로 취급된다.
-텍스트/HTML 을 `mixed` 에 넣으면 같은 내용이 두 번 보일 수 있다 (원본에 근거 없음 — 추론).
+텍스트/HTML 을 `mixed` 에 넣으면 같은 내용이 두 번 보일 수 있다 — MIME 규격(RFC 2046)에서 `mixed` 는 「서로 독립된 파트를 정해진 차례로 묶은 것」이라, 받는 쪽은 둘을 대체 표현이 아니라 따로따로의 내용으로 다룬다.
 
 ### 2. `alternative` 에서 붙이는 차례를 거꾸로 한다
 
@@ -280,13 +280,14 @@ HTML 을 먼저, 텍스트를 나중에 붙이면 HTML 을 읽을 수 있는 프
 
 ### 3. BCC 를 헤더에 넣는다
 
-헤더는 모든 수신자에게 보인다.
-`msg['Bcc'] = …` 를 넣으면 숨은 참조 명단이 드러난다.
-BCC 는 헤더에 넣지 않고 전송 대상 목록에만 포함해야 한다 — 원본 팁의 핵심이다.
+전송된 헤더는 모든 수신자에게 보인다.
+`msg['Bcc'] = …` 를 넣은 메시지를 `server.sendmail(보내는이, 목록, msg.as_string())` 으로 보내면 `Bcc:` 줄이 그대로 나가 숨은 참조 명단이 드러난다.
+`server.send_message(msg)` 는 다르다 — `Bcc` 헤더의 주소를 배달 대상에 넣고, 전송하는 글에서는 `Bcc` 줄을 지운다(Python 문서 · 로컬 SMTP 서버로 확인).
+BCC 는 헤더에 넣지 않고 전송 대상 목록에만 포함한다는 원본 팁은 어느 쪽으로 보내든 안전한 길이다.
 
 ### 4. BCC 를 전송 대상에서도 빼먹는다
 
-헤더에서 뺀 BCC 를 전송 목록에도 넣지 않으면 그 사람에게는 아예 배달되지 않는다.
+헤더에서 뺀 BCC 를 전송 목록에도 넣지 않으면 그 사람에게는 아예 배달되지 않는다 — 원본처럼 `Bcc` 헤더가 없는 메시지를 `server.send_message(msg)` 로만 보내면 `To` · `Cc` 의 주소에만 간다. 합친 목록을 `server.send_message(msg, to_addrs=all_recipients)` 로 넘겨야 한다.
 헤더에서 빼는 것과 배달 목록에 넣는 것은 짝이다.
 
 ### 5. 원본 `send_to_multiple` 은 이름과 달리 보내지 않는다
@@ -304,6 +305,7 @@ BCC 는 헤더에 넣지 않고 전송 대상 목록에만 포함해야 한다 �
 ### 7. 바이너리 첨부를 인코딩하지 않는다
 
 `set_payload` 로 실은 원시 바이트를 `encode_base64` 없이 두면, 원본 주석의 말대로 7비트 ASCII 로만 안전한 경로에서 깨질 수 있다.
+돌려 보면 그런 파트에는 `Content-Transfer-Encoding` 헤더가 아예 없고, `as_string()` 은 ASCII 가 아닌 바이트를 대체 문자(`�`)로 바꿔 내놓는다(Python 3.13).
 
 ### 8. Gmail 계정 비밀번호로 로그인한다
 
@@ -318,7 +320,7 @@ BCC 는 헤더에 넣지 않고 전송 대상 목록에만 포함해야 한다 �
 ### 10. 원본 주석의 「7비트 ASCII 만 안전」
 
 원본의 주장 → 「이메일은 7비트 ASCII 만 안전하게 전송된다」.
-왜 의심스러운가 → 8비트 전송을 허용하는 SMTP 확장이 있다고 알려져 있어, 「만」이라는 단정은 지나칠 수 있다 (확인 필요).
+왜 의심스러운가 → 8비트 전송을 허용하는 SMTP 확장 `8BITMIME`(RFC 6152)이 있어, 「만」이라는 단정은 지나치다 — 서버가 `EHLO` 응답에 `8BITMIME` 을 내걸면 7비트를 넘는 바이트가 든 본문도 보낼 수 있다. 그래도 한 줄의 길이 제한은 남으므로, 이 확장만으로 바이너리를 인코딩 없이 실을 수는 없다(RFC 6152: 「인코딩하지 않은 바이너리를 SMTP 로 옮기는 수단은 주지 않는다」).
 다만 base64 로 바꿔 두면 어느 경로로 가도 안전하다는 결론은 그대로다.
 
 ## 구현 세부사항 대 언어 보장
@@ -326,12 +328,12 @@ BCC 는 헤더에 넣지 않고 전송 대상 목록에만 포함해야 한다 �
 | 이 문서의 서술 | 누가 보장하나 |
 |---|---|
 | `MIMEText` · `MIMEMultipart` · `walk()` · `as_string()` 의 동작 | Python 표준 라이브러리 `email` 패키지 (언어 문법이 아니라 라이브러리 규약) |
-| `MIMEMultipart()` 의 기본 하위 형식이 `mixed` | `email` 패키지 문서 (확인 필요) |
-| `alternative` 는 마지막 파트가 우선 | MIME 규격의 권고 — 실제로 무엇을 보일지는 각 메일 프로그램 구현이 정한다 (확인 필요) |
-| `send_message` 가 헤더의 To/Cc 를 수신자로 쓴다 | `smtplib` 의 동작 (원본 주석) |
-| 587 은 STARTTLS, 465 는 SSL | 메일 서비스들의 관례 · 설정 — Python 이 보장하지 않는다 |
-| Gmail 은 앱 비밀번호가 필요 | Gmail 서비스 정책 — 바뀔 수 있다 (확인 필요) |
-| BCC 를 헤더에 넣지 않는다 | 코드를 짜는 쪽의 책임 — 라이브러리가 막아 주는 규칙이 아니다 (원본 예제 기준) |
+| `MIMEMultipart()` 의 기본 하위 형식이 `mixed` | `email` 패키지 문서(「`_subtype` 의 기본값은 `mixed`」) · `MIMEMultipart().get_content_type()` 이 `'multipart/mixed'` |
+| `alternative` 는 마지막 파트가 우선 | MIME 규격(RFC 2046 5.1.4: 「대체 표현들은 원래 내용에 충실한 정도가 높아지는 차례로 놓는다. 대개 가장 좋은 선택은 받는 쪽 환경이 지원하는 형식 가운데 마지막 파트다」) — 실제로 무엇을 보일지는 각 메일 프로그램 구현이 정한다 |
+| `send_message` 가 헤더의 To/Cc 를 수신자로 쓴다 | `smtplib` 의 동작 — 문서로는 `to_addrs` 를 안 넘겼을 때 `To` · `Cc` · `Bcc` 헤더를 모두 모은다 |
+| 587 은 STARTTLS, 465 는 SSL | 인터넷 표준 문서(RFC 8314: 587 포트의 STARTTLS 와 465 포트의 「처음부터 TLS」를 둘 다 구현하라고 권한다)와 메일 서비스의 설정 — Python 이 보장하지 않는다 |
+| Gmail 은 앱 비밀번호가 필요 | Gmail 서비스 정책 — 바뀔 수 있다. 2026-12 의 Google 도움말로는 앱 비밀번호는 2단계 인증을 켠 계정에서만 만들 수 있는 16자리 암호이고, 「Google 로 로그인」을 쓸 수 없는 앱에서만 쓰라고 한다 |
+| BCC 를 헤더에 넣지 않는다 | 코드를 짜는 쪽의 책임(원본 예제 기준) — 다만 `send_message` 는 `Bcc` 헤더를 지우고 보내 주고, `sendmail` 은 넘긴 글을 그대로 보낸다 |
 
 ## 언제 쓰고 언제 안 쓰나
 
@@ -388,11 +390,11 @@ BCC 는 헤더에 넣지 않고 전송 대상 목록에만 포함해야 한다 �
 
 ## 더 들어가면
 
-- `send_message` 에 수신자를 따로 넘기지 않으면 `To` · `Cc` 뿐 아니라 `Bcc` 헤더까지 읽어 배달하고, 전송하는 글에서는 `Bcc` 헤더를 지운다고 알려져 있다 (확인 필요).
-- 명시적으로 수신자를 넘기려면 `server.send_message(msg, to_addrs=all_recipients)` 꼴로 쓴다 (확인 필요).
-- `starttls()` 는 필요하면 안에서 `ehlo` 를 먼저 부른다고 알려져 있어, 원본의 명시적 `ehlo()` 는 생략해도 되는 경우가 많다 (확인 필요).
-- `MIMEText` 에 `'utf-8'` 을 주면 본문이 base64 로 인코딩되어 `as_string()` 에서 한글이 그대로 보이지 않을 수 있다 (확인 필요).
-- 한글 제목도 `=?utf-8?…?=` 꼴로 인코딩되어 찍힐 수 있다 (확인 필요).
-- 최신 Python 에는 `email.message.EmailMessage` 와 `set_content` · `add_alternative` · `add_attachment` 를 쓰는 더 간단한 API 가 있다 (확인 필요).
-- 첨부 파일의 MIME 형식을 `octet-stream` 대신 `mimetypes.guess_type` 으로 추정해 넣을 수도 있다 (확인 필요).
+- `send_message` 에 수신자를 따로 넘기지 않으면 `To` · `Cc` 뿐 아니라 `Bcc` 헤더까지 읽어 배달하고, 전송하는 글에서는 `Bcc` 헤더를 지운다(Python 문서: 「`from_addr` · `to_addrs` 의 값과 상관없이 `Bcc` · `Resent-Bcc` 헤더는 전송하지 않는다」). 로컬 SMTP 서버로 받아 보면 배달 대상에는 `secret@ex.com` 이 있고 받은 글에는 `Bcc:` 줄이 없다.
+- 명시적으로 수신자를 넘기려면 `server.send_message(msg, to_addrs=all_recipients)` 꼴로 쓴다 — 이렇게 보내면 헤더에 없는 `secret@ex.com` 에도 배달된다(로컬 SMTP 서버로 확인).
+- `starttls()` 는 필요하면 안에서 `ehlo` 를 먼저 부르므로(Python 문서: 「이 세션에서 앞선 `EHLO` · `HELO` 가 없었으면 먼저 ESMTP `EHLO` 를 시도한다」) 원본의 명시적 `ehlo()` 는 생략해도 된다. `login` · `sendmail` 도 같다.
+- `MIMEText` 에 `'utf-8'` 을 주면 본문이 base64 로 인코딩되어 `as_string()` 에서 한글이 그대로 보이지 않는다 — 원본 예제의 출력 1절이 `Content-Transfer-Encoding: base64` 와 `7JWI64WV…` 로 시작하는 본문을 찍는다(3-answer 「실행 결과」).
+- 한글 제목도 `=?utf-8?…?=` 꼴로 인코딩되어 찍힌다 — 같은 출력의 `Subject: =?utf-8?b?7YWM7Iqk7Yq4IOydtOuplOydvA==?=` 줄이 「테스트 이메일」이다.
+- Python 3.6 부터는 `email.message.EmailMessage` 와 `set_content` · `add_alternative` · `add_attachment` 를 쓰는 더 간단한 API 가 있다. 셋을 차례로 부르면 `mixed` 안에 `alternative` 와 첨부가 든 위 (4)의 겹친 구조가 저절로 만들어진다(3.13 으로 확인). Python 문서는 이 글이 쓰는 `email.mime` 쪽을 「레거시 API 의 일부」라고 적는다.
+- 첨부 파일의 MIME 형식을 `octet-stream` 대신 `mimetypes.guess_type` 으로 추정해 넣을 수도 있다 — `mimetypes.guess_type('report.pdf')` 는 `('application/pdf', None)` 을, 모르는 확장자는 `(None, None)` 을 돌려준다.
 - 네이버 SMTP 도 메일 설정에서 SMTP 사용을 켜야 할 수 있다 (확인 필요).

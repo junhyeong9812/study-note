@@ -7,7 +7,7 @@
 
 ### 1. `a` = 10, `b` = 20, `c` = 11, `call_count` = 2
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (Python 3.12.3 · pytest 9.2.0 으로 돌려 확인했다)
 
 - `next_item` 은 `side_effect` 리스트에서 호출마다 다음 원소를 꺼내므로 첫 호출 `a` 는 10, 둘째 호출 `b` 는 20 이다.
 - `compute` 는 `side_effect` 함수에 인자를 넘겨 부르므로 `c = (lambda x: x + 1)(10)` = 11 이다.
@@ -20,7 +20,7 @@
 
 ### 2. `create_user` 는 0번 — `assert_not_called()` 는 통과한다
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (Python 3.12.3 · pytest 9.2.0 으로 돌려 확인했다)
 
 - `find_by_email` 이 `{"id": 1}` 을 돌려주고, 비어 있지 않은 dict 는 `if` 에서 참이다.
 - 그래서 `register` 는 첫 줄에서 `ValueError("이미 존재하는 이메일")` 을 던지고, 그 아래 `create_user` · `send_welcome` 은 실행되지 않는다.
@@ -34,7 +34,7 @@
 
 ### 3. 진짜가 불리고 `m.call_count` 는 0 이다
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (Python 3.12.3 · pytest 9.2.0 으로 돌려 확인했다 — `/etc/app.conf` 가 없는 기계라 `result` 는 `False` 였다)
 
 - `mymodule` 은 import 순간 `from os.path import exists` 로 자기 안에 `exists` 라는 이름을 따로 붙였다.
 - `patch('os.path.exists')` 는 `os.path` 쪽 이름만 바꾸므로 `mymodule.exists` 는 여전히 진짜 함수를 가리킨다.
@@ -61,7 +61,7 @@
 - `@property` 로 만든 `debug_mode` 는 `Config` 클래스에 정의되어 있다 — 그래서 `type(config)` 로 클래스를 집어 거기서 바꾼다.
 - `config.debug_mode` 는 괄호 없는 속성 읽기다.
 - 보통 mock 을 그 자리에 넣으면 읽은 결과가 mock 객체 자체일 뿐 `return_value` 가 쓰이지 않는다.
-- `PropertyMock` 은 속성 읽기에 `return_value` 로 답하게 해 주므로 `new_callable=PropertyMock` 으로 대역을 이 클래스로 만든다 (원본에 근거 없음 — 추론).
+- `PropertyMock` 은 속성 읽기에 `return_value` 로 답하게 해 주므로 `new_callable=PropertyMock` 으로 대역을 이 클래스로 만든다(`unittest.mock` 문서 · `new_callable` 을 빼면 읽은 값이 `MagicMock` 객체 자체인 것을 돌려 확인했다).
 
 근거: 2-summary 「동작 방식 (7)」 · 「어디서 틀리나 5」.
 
