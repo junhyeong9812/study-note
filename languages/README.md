@@ -31,6 +31,7 @@
 | [Java·JVM](java/언어-특성/README.md) | GC(무거움) | "결정을 실행 시점까지 미룬다"와 그 청구서 | 오래 사는 도메인 코어 |
 | [Kotlin](kotlin/언어-특성/README.md) | GC(무거움) | 같은 JVM 위에서 **기본값을 어디서 뒤집었나** | 돈의 불변식을 타입으로 세우는 층 |
 | [Rust](rust/언어-특성/README.md) | 무런타임 안전 | 소유권 모델과 그 보증의 대가 | GC 없이 두 안전 축을 컴파일에 잠그는 제3의 답 |
+| [TypeScript](ts/언어-특성/README.md) | GC(JavaScript 실행기) | 타입을 **검사하고 지운다** — JavaScript를 바꾸지 않는다는 조건과 그 청구서 | JavaScript가 도는 곳에서 여럿이 오래 고치는 코드(경계의 값은 검사 밖) |
 
 ## 이 묶음을 관통하는 한 문장
 
