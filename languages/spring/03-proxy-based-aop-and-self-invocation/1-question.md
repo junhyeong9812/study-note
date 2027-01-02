@@ -130,7 +130,7 @@ class SignupService {
 }
 ```
 
-6. (경계) 같은 클래스 안에서 부른 `write` 에 `@Audited` 의 어드바이스(`[audit]` 을 찍는다)가 걸리게 하려고 네 가지로 적었다. 설정은 `@EnableAspectJAutoProxy` 에 아무 속성도 주지 않았고 네 클래스 모두 빈이다. 저마다 `pay()` 를 밖에서 부르면 `[audit]` 이 찍히는가, 찍히지 않는가, 예외인가? 찍히는 것들 가운데 문서가 으뜸으로 권하는 것은 무엇이고 왜인가? C 를 통하게 하려면 무엇을 더 적어야 하고, 그래도 남는 제약은 무엇인가?
+6. (경계) 같은 클래스 안에서 부른 `write` 에 `@Audited` 의 어드바이스(`[audit]` 을 찍는다)가 걸리게 하려고 네 가지로 적었다. Spring Boot 없이 띄우고, 설정은 `@EnableAspectJAutoProxy` 에 아무 속성도 주지 않았고 네 클래스 모두 빈이다. 저마다 `pay()` 를 밖에서 부르면 `[audit]` 이 찍히는가, 찍히지 않는가, 예외인가? 찍히는 것들 가운데 문서가 으뜸으로 권하는 것은 무엇이고 왜인가? C 를 통하게 하려면 무엇을 더 적어야 하고, 그래도 남는 제약은 무엇인가?
 
 ```java
 class Ledger { @Audited public void write(String line) { } }

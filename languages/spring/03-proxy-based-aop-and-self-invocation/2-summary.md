@@ -7,7 +7,7 @@
 프록시가 무엇이고 왜 두 종류이며 왜 자기 호출을 놓치는가 하는 **원리**는 [`cs/software-design/33`](../../../cs/software-design/33-aop-and-proxies/2-summary.md) 이 실험과 함께 다뤘다(JDK 동적 프록시와 CGLIB 의 구조 · `final` 메서드와 `final` 클래스 · 애스펙트 사이의 차례). 여기서는 그것들을 다시 돌리지 않고 가리킨다. 이 글이 맡는 것은 **쓰는 법**이다 — 애스펙트를 적는 법, 포인트컷과 어드바이스의 규칙, 자기 호출을 고치는 세 길을 실제로 돌린 결과, 프록시가 놓치는 나머지 자리.
 
 사실은 01번과 같은 세 층 — 「문서의 보장」(참조 문서와 Javadoc 의 문장) · 「구현(이 판)」(이 판의 소스가 그렇게 할 뿐인 것) · 「이 PC의 관찰」 — 에 넣는다.
-이 글에는 **문서의 문장과 이 판의 동작이 어긋난 곳이 하나** 있다((2)절의 받지 않는 포인트컷 지시자). 둘을 나란히 적었다.
+이 글에는 **문서의 문장과 이 판의 동작이 어긋난 곳이 둘** 있다((2)절의 받지 않는 포인트컷 지시자 · (8)절의 콜백만 있는 인터페이스). 문서와 동작을 나란히 적었다.
 
 ## 이 판
 
@@ -18,7 +18,7 @@ openjdk version "21.0.5" 2024-10-15 LTS (Temurin-21.0.5+11)
 Ubuntu 24.04.5 LTS
 ```
 
-Spring Boot 없이 `AnnotationConfigApplicationContext` 를 `main` 에서 직접 만들었다. 소스는 `javac -parameters` 로 엮었다. Spring Boot 의 기본값은 문서와 소스의 문장만 옮겼다(돌리지 않음).
+Spring Boot 없이 `AnnotationConfigApplicationContext` 를 `main` 에서 직접 만들었다. 소스는 `javac -parameters` 로 엮었다. Spring Boot 의 기본값은 Boot 4.2.1 로 따로 띄워 확인하고 그 자리에 적었다.
 
 ## 실행마다 달라지는 항목 / 달라지지 않는 항목
 
@@ -100,7 +100,7 @@ Spring Boot 없이 `AnnotationConfigApplicationContext` 를 `main` 에서 직접
 ```
 
 - 애스펙트는 `@Aspect` 를 단 보통 클래스다. 그 안의 메서드 하나가 어드바이스 하나이고, 애너테이션의 글자(`@annotation(e1.Timed)`)가 포인트컷이다. `@EnableAspectJAutoProxy` 가 **자동 프록시**를 켠다. 문서: "if Spring determines that a bean is advised by one or more aspects, it automatically generates a proxy for that bean to intercept method invocations"(「Enabling @AspectJ Support」). 포인트컷에 맞는 메서드가 하나라도 있는 빈(`stockService`)만 프록시가 되고, 맞는 것이 없는 빈(`plainService`)은 그대로다.
-- 컨테이너에 등록되는 것은 **프록시**다. `getBean` 이 준 것과 다른 빈(`cashier`)이 주입받은 것이 같은 객체이고, 둘 다 프록시다. 진짜 객체는 프록시 안에 있고 컨테이너 밖에서는 손에 잡히지 않는다.
+- 컨테이너에 등록되는 것은 **프록시**다. `getBean` 이 준 것과 다른 빈(`cashier`)이 주입받은 것이 같은 객체이고, 둘 다 프록시다. 진짜 객체는 프록시 안에 있다. 보통의 주입과 `getBean` 으로는 나오지 않고, 프록시를 `Advised` 로 바꿔 `getTargetSource().getTarget()` 을 불러야 꺼낼 수 있다(돌려 확인).
 - 프록시를 거친 호출이라도 **포인트컷에 맞는 메서드에만** 어드바이스가 돈다. `name()` 은 같은 프록시의 메서드인데 아무것도 찍히지 않았다.
 - `@EnableAspectJAutoProxy` 를 빼면 오류 없이 모든 것이 꺼진다. 같은 빈들로 그것만 뺀 둘째 실행에서 `stockService` 는 프록시가 아니었고 `count` 는 본문만 돌았다. `@Aspect` 클래스는 그저 빈 하나로 남는다. 이 기능은 클래스패스에 `aspectjweaver` 가 있어야 한다 — "required for @EnableAspectJAutoProxy and its underlying facilities"(Javadoc). Spring 은 AspectJ 의 애너테이션과 포인트컷 문법만 빌려 쓰고, 끼우는 일은 실행 때 프록시로 한다.
 - `@Aspect` 만으로는 스캔되지 않는다. 문서: "the @Aspect annotation is not sufficient for autodetection in the classpath. For that purpose, you need to add a separate @Component annotation". `@Component` 를 빼고 돌리자 애스펙트 빈이 0개였고 기동은 성공했으며 어드바이스는 돌지 않았다(돌려 확인).
@@ -157,7 +157,7 @@ Spring Boot 없이 `AnnotationConfigApplicationContext` 를 `main` 에서 직접
   placed pen
 ```
 
-- 세 경우 모두 **기동은 성공하고 어드바이스만 돌지 않는다**. 표준 오류에도 아무것도 없었다. 맞는 것이 없으니 빈은 프록시조차 되지 않는다.
+- 세 경우 모두 **기동은 성공하고 어드바이스만 돌지 않는다**. 표준 오류에도 아무것도 없었다. 없는 `@Pointcut` 이름 · 없는 애너테이션 타입 · 인자 이름이 맞지 않는 `args(…)` 도 기동에 성공하고 프록시가 되지 않았다(돌려 확인). 맞는 것이 없으니 빈은 프록시조차 되지 않는다.
 - **문서와 이 판이 어긋난 곳** — 문서는 `call` · `get` · `set` 같은 지시자를 쓰면 "results in an IllegalArgumentException being thrown" 이라고 적는다. 이 판에서는 그 예외가 밖으로 나오지 않았다. `AspectJExpressionPointcut.matches` 가 식을 읽다 난 `IllegalArgumentException` · `IllegalStateException` · `UnsupportedPointcutPrimitiveException` 을 잡아 DEBUG 로만 적고 "맞지 않음"으로 돌려준다(7.1.1 의 소스). 괄호가 빠진 식도 같은 길로 조용히 지나갔다.
 - 그래서 포인트컷은 **돌았는지를 테스트로 본다**. 애스펙트가 찍는 것을 보거나 `AopUtils.isAopProxy` 로 빈이 프록시인지 확인한다.
 - 같은 실행의 넷째 · 다섯째 경우 — `@Audited` 가 인터페이스의 메서드에만 있고 구현 클래스의 메서드에는 없으면 `@annotation(Audited)` 는 맞지 않았고 빈은 프록시가 되지 않았다. `proxyTargetClass = true` 로 바꿔도 같았다. 애너테이션은 구현 클래스의 메서드에 단다.
@@ -187,7 +187,7 @@ Spring Boot 없이 `AnnotationConfigApplicationContext` 를 `main` 에서 직접
 ```
 
 - 같은 실행의 첫 호출 `send(100)` 은 정상 반환이고, `@AfterThrowing` 줄의 자리에 `@AfterReturning · 결과=sent 100` 이 찍힌 것만 달랐다.
-- 다섯의 뜻 — `@Before` 는 앞(예외를 던져 막는 것 말고는 실행을 바꾸지 못한다), `@AfterReturning` 은 정상 반환 뒤(반환값을 본다), `@AfterThrowing` 은 예외로 끝난 뒤(예외를 보기만 하고, 예외는 그대로 호출한 쪽으로 나간다), `@After` 는 어느 쪽이든 끝난 뒤(`finally` 와 같다), `@Around` 는 메서드를 감싼다(부를지 말지와 돌려줄 값까지 정한다).
+- 다섯의 뜻 — `@Before` 는 앞(예외를 던지지 않는 한 본문으로 가는 것을 막지 못한다), `@AfterReturning` 은 정상 반환 뒤(반환값을 본다), `@AfterThrowing` 은 예외로 끝난 뒤(예외를 삼키지 못한다. 어드바이스가 다른 예외를 던지면 호출한 쪽은 그것을 받는다 — 돌려 확인), `@After` 는 어느 쪽이든 끝난 뒤(`finally` 와 같다), `@Around` 는 메서드를 감싼다(부를지 말지와 돌려줄 값까지 정한다).
 - 한 애스펙트 안의 차례는 문서가 정한다. 우선순위가 높은 것부터 "@Around, @Before, @After, @AfterReturning, @AfterThrowing" 이고, 우선순위가 높은 것이 들어갈 때 먼저 · 나올 때 나중에 돈다(「Advice Ordering」). 그래서 `@Around` 가 가장 바깥이다.
 - 목록에서는 `@After` 가 `@AfterThrowing` 보다 앞인데 출력에서는 뒤에 찍혔다(첫 호출의 `@AfterReturning` 과도 같았다). 나올 때는 우선순위가 높은 쪽이 나중이기 때문이다. 문서: "an @After advice method will effectively be invoked after any @AfterReturning or @AfterThrowing advice methods in the same aspect".
 - 같은 종류의 어드바이스 둘(`@Before` 둘)을 한 애스펙트에 두면 차례는 정해지지 않는다 — "the ordering is undefined". 하나로 합치거나 애스펙트를 나눠 `@Order` 를 준다.
@@ -288,7 +288,8 @@ class ViaContext {                                      // 길 3
 
 - **길 1 — 빈을 나눈다.** 어드바이스가 필요한 메서드를 다른 빈으로 옮기면 호출이 저절로 프록시를 거친다. 문서가 으뜸으로 꼽는다: "the best, least-invasive approach". 클래스가 Spring 을 모르는 채로 남고, 테스트에서 `new` 로 만들어도 뜻이 같다.
 - **길 2 — 자기 주입.** `@Autowired` 는 자기 자신도 후보로 본다. 주입된 `self` 는 프록시였다. 문서는 이것을 "a fallback mechanism" 이라 부르고 "you should use self references as a last resort only" 라고 적는다(「Self Injection」). 같은 타입의 다른 빈이 있으면 그쪽이 먼저 골라진다.
-- 자기 주입은 **필드나 `ObjectProvider` 로** 받는다. 생성자로 자기 자신을 직접 받으면 만들어지는 중인 빈을 다시 달라는 것이 되어 기동이 `BeanCurrentlyInCreationException` 으로 실패했다. `ObjectProvider<자기타입>` 은 쓸 때 꺼내므로 생성자로 받아도 됐고 어드바이스가 돌았다(같은 실행의 다른 경우).
+- 자기 주입은 **`ObjectProvider` 나 `@Lazy` 로 미뤄** 받는 것이 안전하다. 생성자로 자기 자신을 직접 받으면 만들어지는 중인 빈을 다시 달라는 것이 되어 기동이 `BeanCurrentlyInCreationException` 으로 실패했다. `ObjectProvider<자기타입>` 은 쓸 때 꺼내므로 생성자로 받아도 됐고 어드바이스가 돌았다(같은 실행의 다른 경우). 생성자 인자에 `@Lazy` 를 달아도 됐다(돌려 확인).
+- 위의 코드처럼 **필드로 바로 받는 꼴은 순환 참조가 허용될 때만 뜬다**. Framework 는 기본으로 허용하고 Spring Boot 는 기본으로 허용하지 않는다. Boot 4.2.1 로 띄우자 같은 예외로 기동이 실패했고, `spring.main.allow-circular-references=true` 를 주거나 `ObjectProvider` 로 바꾸자 떴다(돌려 확인).
 - **길 3 — `AopContext.currentProxy()`.** 지금 이 호출을 받은 프록시를 돌려준다. 기본으로는 꺼져 있다. Javadoc: "Spring's AOP framework does not expose proxies by default, as there is a performance cost in doing so". `@EnableAspectJAutoProxy(exposeProxy = true)` 로 켜야 하고, 켜지 않으면 `IllegalStateException` 이다.
 - 켜도 **프록시를 거쳐 들어온 그 스레드 안에서만** 통한다. `CompletableFuture.supplyAsync` 로 다른 스레드에 넘긴 일에서 부르자 켠 상태에서도 위와 같은 예외였다(같은 실행의 다른 경우). 프록시를 스레드마다의 저장소에 두기 때문이다(`exposeProxy` 의 Javadoc: "exposed by the AOP framework as a ThreadLocal"). 문서는 길 3 을 "highly discouraged" 라고 적는다. 클래스가 "AOP 밑에서 돈다"는 사실을 알게 되고, 프록시 없이 `new` 로 만들면 그 메서드가 예외로 끝난다.
 - 넷째 길은 프록시를 쓰지 않는 것이다. AspectJ 로 바이트코드에 직접 끼우면(컴파일 때 · 클래스를 올릴 때) 자기 호출에도 걸린다. 문서: "they apply advice within the bytecode instead of via a proxy". 빌드나 실행 옵션이 바뀌는 다른 방식이라 여기서는 돌리지 않았다(돌리지 않음).
@@ -321,7 +322,7 @@ class Catalog {
   catalog.version    = 0
 ```
 
-- **자기 초기화 콜백** — `Catalog` 의 `@PostConstruct` 가 부른 `load()` 에는 어드바이스가 돌지 않았다. 까닭이 둘 겹친다. 콜백은 프록시를 입히기 전의 객체에서 돌고(01번), 그 안의 호출은 자기 호출이다. 문서는 캐시 · 트랜잭션 · 비동기 모두에 같은 경고를 둔다: "the proxy must be fully initialized to provide the expected behavior, so you should not rely on this feature in your initialization code".
+- **자기 초기화 콜백** — `Catalog` 의 `@PostConstruct` 가 부른 `load()` 에는 어드바이스가 돌지 않았다. 까닭이 둘 겹친다. 콜백은 프록시를 입히기 전의 객체에서 돌고(01번), 그 안의 호출은 자기 호출이다. 문서는 캐시와 트랜잭션에 같은 경고를 둔다: "the proxy must be fully initialized to provide the expected behavior, so you should not rely on this feature in your initialization code". `@Async` 쪽은 이렇게 적는다: "You can not use @Async in conjunction with lifecycle callbacks such as @PostConstruct".
 - **다른 빈의 초기화 콜백** — `Warmer` 가 부른 `catalog.load()` 에는 돌았다. `Warmer` 가 주입받은 것은 이미 다 만들어진 프록시다. 문서가 `@Async` 에서 권하는 꼴이 이것이다 — "use a separate initializing Spring bean that then invokes the @Async annotated method on the target".
 - **메서드 참조 · 람다** — 무엇을 붙잡았는가가 가른다. 밖에서 만든 `catalog::load` 는 프록시를 붙잡았고, 클래스 안에서 만든 `this::load` 는 진짜 객체를 붙잡았다. 안에서 만든 것은 누가 언제 부르든 프록시를 거치지 않는다. 자기 자신을 콜백이나 리스너로 **넘기는** 코드(`executor.submit(this::work)`)가 이 꼴이다.
 - **필드** — 프록시의 필드를 밖에서 직접 읽으면 진짜 객체의 값이 아니다. `version()` 은 2 인데 `catalog.version` 은 0 이었다. CGLIB 프록시는 하위 클래스의 객체라서 같은 이름의 필드를 제 몫으로 갖고 있고, 그 객체는 생성자를 거치지 않고 만들어져(Objenesis — 문서 「Proxying Mechanisms」) 초기값 `1` 조차 들어 있지 않다. Spring AOP 는 필드에 끼어들지 않는다 — "Field interception is not implemented". 빈의 상태는 메서드로만 읽는다.
@@ -359,11 +360,12 @@ class AsyncMailer implements Mailer { @Async public CompletableFuture<String> se
 ```
 
 - 두 종류의 구조와 한계는 [`cs/software-design/33`](../../../cs/software-design/33-aop-and-proxies/2-summary.md) 2절이 다뤘다. 여기서는 **쓰는 쪽에 보이는 차이**만 본다. Spring Framework 의 기본값은 문서대로다. "If the target object to be proxied implements at least one interface, a JDK dynamic proxy is used … If the target object does not implement any interfaces, a CGLIB proxy is created"(「Proxying Mechanisms」).
+- **문서와 이 판이 어긋난 곳** — 자동 프록시는 인터페이스가 있다고 다 JDK 프록시로 만들지 않는다. `InitializingBean` · `AutoCloseable` · `Serializable` 가운데 하나만 구현한 빈은 저마다 하위 클래스 프록시가 됐고, `Runnable` 을 구현한 빈은 JDK 프록시가 됐다(돌려 확인). 컨테이너의 콜백 인터페이스와 메서드가 없는 인터페이스는 세지 않기 때문이다(`ProxyProcessorSupport.evaluateProxyInterfaces` 의 소스).
 - JDK 프록시는 인터페이스만 구현한다. 그래서 `pricingService` 는 `Pricing` 이지만 **`PricingService` 가 아니다**. 구현 클래스 타입으로 찾으면 그런 빈이 없다고 하고, 다른 `@Bean` 메서드가 인자로 구현 클래스 타입을 받게 하자 기동이 `BeanNotOfRequiredTypeException` 으로 실패했다(돌려 확인). 인터페이스에 없는 메서드는 그 프록시로 부를 길이 없다.
 - `proxyTargetClass = true` 는 모두 하위 클래스로 만든다. 구현 클래스 타입으로도 찾아지고, `public` 이 아닌 메서드도 걸린다. 문서: "With CGLIB, public and protected method calls on the proxy are intercepted (and even package-visible methods, if necessary)". `protected` 와 패키지 전용 메서드에 어드바이스가 돌았다(돌려 확인). `private` 은 덮어쓸 수 없어 걸리지 않는다.
 - 이 설정은 **애플리케이션 하나에 하나**다. `@EnableAspectJAutoProxy` 에만 `true` 를 줬는데 `@Async` 만 걸린 `asyncMailer` 도 하위 클래스가 됐다. 문서: "These are collapsed into a single unified auto-proxy creator too, effectively applying the strongest proxy settings at runtime. As of 7.0, this applies to individual proxy processors as well, for example @EnableAsync".
 - 빈 하나만 바꾸려면 7.0 에 들어온 `@Proxyable` 을 쓴다. `@Bean` 메서드나 `@Component` 클래스에 달고, 전체 기본값을 이긴다(`taxService` · `feeService`). `@Bean` 으로 등록한 빈의 **클래스**에 달아 둔 것은 읽히지 않았고, 스캔된 `@Component` 클래스에 단 것은 읽혔다(돌려 확인).
-- **Spring Boot 는 기본값이 거꾸로다.** Boot 문서: "By default, Spring Boot's auto-configuration configures Spring AOP to use CGLib proxies. To use JDK proxies instead, set spring.aop.proxy-target-class to false". 클래스패스에 AspectJ 가 있으면 `@EnableAspectJAutoProxy` 를 적지 않아도 켜진다(같은 문서. 돌리지 않음). Framework 문서도 이 차이를 적는다: "The global default proxy type may differ between setups". 그래서 같은 코드가 Boot 에서는 뜨고 Boot 없는 테스트 설정에서는 "그런 빈이 없다"로 깨질 수 있다. 어느 쪽에서도 맞으려면 **인터페이스 타입으로 받는다**.
+- **Spring Boot 는 기본값이 거꾸로다.** Boot 문서: "By default, Spring Boot's auto-configuration configures Spring AOP to use CGLib proxies. To use JDK proxies instead, set spring.aop.proxy-target-class to false". 클래스패스에 AspectJ 가 있으면 `@EnableAspectJAutoProxy` 를 적지 않아도 켜진다(같은 문서). Boot 4.2.1 로 띄워 둘 다 확인했고, `@EnableAspectJAutoProxy` 를 속성 없이 함께 적어도 하위 클래스 프록시였다(돌려 확인). Framework 문서도 이 차이를 적는다: "The global default proxy type may differ between setups". 그래서 같은 코드가 Boot 에서는 뜨고 Boot 없는 테스트 설정에서는 "그런 빈이 없다"로 깨질 수 있다. 어느 쪽에서도 맞으려면 **인터페이스 타입으로 받는다**.
 
 ## 문법 — 형태와 규칙
 
@@ -374,7 +376,7 @@ class AsyncMailer implements Mailer { @Async public CompletableFuture<String> se
 | 메서드를 고른다 | `execution(…)` · `within(…)` · `@annotation(…)` · `bean(…)` · `args(…)` | `&&` `\|\|` `!` 로 잇는다. `execution` 의 인자는 선언, `args` 는 실행 때의 값 |
 | 앞뒤에 찍기만 한다 | `@Before` · `@AfterReturning` · `@AfterThrowing` · `@After` | 돌려줄 값에 손대지 않는다 |
 | 감싼다 | `@Around` + `ProceedingJoinPoint` | `Object` 를 돌려주고 `proceed()` 의 값을 돌려준다 |
-| 같은 클래스 안에서 걸리게 한다 | 빈을 나눈다 › 자기 주입(필드 · `ObjectProvider`) › `AopContext.currentProxy()` | 셋째는 `exposeProxy = true` 가 있어야 하고 같은 스레드에서만 |
+| 같은 클래스 안에서 걸리게 한다 | 빈을 나눈다 › 자기 주입(`ObjectProvider` · `@Lazy` · 필드) › `AopContext.currentProxy()` | 필드로 바로 받는 자기 주입은 Boot 의 기본값에서 뜨지 않는다. 셋째는 `exposeProxy = true` 가 있어야 하고 같은 스레드에서만 |
 | 프록시의 종류를 고른다 | `proxyTargetClass = true`(전체) · `@Proxyable`(빈 하나) | 전체 설정은 애플리케이션에 하나로 합쳐진다 |
 
 ## 어디서 틀리나
@@ -402,8 +404,9 @@ class AsyncMailer implements Mailer { @Async public CompletableFuture<String> se
 | 애스펙트가 걸리는 빈은 프록시로 바뀌고, 애스펙트 자신은 프록시가 되지 않는다 · `@Aspect` 만으로는 스캔되지 않는다 | 문서의 보장 | 「Enabling @AspectJ Support」 · 「Declaring an Aspect」 |
 | 끼울 수 있는 자리는 빈의 메서드 실행뿐이다 | 문서의 보장 | 「Declaring a Pointcut」 |
 | 받지 않는 지시자 · 읽지 못한 식 | **문서와 구현이 다르다** | 문서는 `IllegalArgumentException`. 이 판은 DEBUG 로 적고 맞지 않음으로 넘긴다(`AspectJExpressionPointcut.matches`) |
-| 인터페이스의 메서드에만 단 애너테이션은 `@annotation` 에 맞지 않는다 | 이 PC의 관찰 | (2)절의 넷째 실행 |
-| 한 애스펙트 안의 차례는 `@Around` · `@Before` · `@After` · `@AfterReturning` · `@AfterThrowing` 이고 `@After` 는 실제로 맨 나중에 돈다 | 문서의 보장 | 「Advice Ordering」 |
+| 인터페이스의 메서드에만 단 애너테이션은 `@annotation` 에 맞지 않는다 | 이 PC의 관찰 | (2)절의 넷째 · 다섯째 경우 |
+| 콜백 인터페이스만 구현한 빈은 하위 클래스 프록시가 된다 | **문서와 구현이 다르다** | 문서는 인터페이스가 하나라도 있으면 JDK 프록시. 이 판은 `ProxyProcessorSupport` 가 콜백 · 메서드 없는 인터페이스를 세지 않는다 |
+| 한 애스펙트 안의 차례는 `@Around` · `@Before` · `@After` · `@AfterReturning` · `@AfterThrowing` 이고 `@After` 는 `@AfterReturning` · `@AfterThrowing` 보다 나중에 돈다 | 문서의 보장 | 「Advice Ordering」 |
 | `void` 인 `@Around` 는 호출한 쪽에 `null` 을 돌려준다(기본형을 돌려주는 메서드가 그때 `AopInvocationException` 으로 끝나는 것은 이 PC의 관찰) | 문서의 보장 | 「Around Advice」 |
 | 자기 호출에는 어드바이스가 걸리지 않는다(`@Async` · `@Cacheable` · `@Transactional` 포함) | 문서의 보장 | 「Understanding AOP Proxies」 와 각 애너테이션의 문서 |
 | `AopContext.currentProxy()` 는 `exposeProxy` 를 켜야 하고 스레드마다의 저장소에 있다 | 문서의 보장 | `AopContext` · `@EnableAspectJAutoProxy` 의 Javadoc |
@@ -424,7 +427,7 @@ class AsyncMailer implements Mailer { @Async public CompletableFuture<String> se
 
 - 애스펙트를 켜면 포인트컷에 맞는 메서드를 가진 빈이 **프록시로 바뀌어** 등록된다. 다른 빈이 주입받는 것은 프록시이고, 어드바이스는 프록시를 거친 호출 가운데 포인트컷에 맞는 것에만 돈다.
 - 포인트컷은 빈의 메서드 실행만 고른다. 잘못 적은 식은 오류가 아니라 **조용한 "맞지 않음"**이다.
-- 한 애스펙트 안에서는 `@Around` 가 가장 바깥이고 `@After` 가 `finally` 처럼 맨 나중이다. `@Around` 는 돌려줄 값을 책임지므로 `Object` 를 돌려주고 `proceed()` 의 값을 넘긴다.
+- 한 애스펙트 안에서는 `@Around` 가 가장 바깥이고, 그 안에서 `@After` 가 `finally` 처럼 `@AfterReturning` · `@AfterThrowing` 보다 나중이다. `@Around` 는 돌려줄 값을 책임지므로 `Object` 를 돌려주고 `proceed()` 의 값을 넘긴다.
 - 같은 객체 안에서 부른 호출은 프록시를 거치지 않는다. `@Async` · `@Cacheable` · `@Transactional` 도 그렇고, 오류는 없다. 고치는 차례는 빈을 나눈다 › 자기 주입 › `AopContext.currentProxy()` 다. 초기화 콜백 · 안에서 만든 메서드 참조 · 필드도 프록시 밖이다.
 - Framework 의 기본값은 인터페이스가 있으면 JDK 프록시, Spring Boot 의 기본값은 하위 클래스다. 인터페이스 타입으로 받으면 어느 쪽에서도 맞다.
 
@@ -434,8 +437,8 @@ class AsyncMailer implements Mailer { @Async public CompletableFuture<String> se
 - [`cs/software-design/33`](../../../cs/software-design/33-aop-and-proxies/2-summary.md) — 프록시의 원리, 두 종류의 구조, `final` 의 한계, 애스펙트 사이의 차례 · [`cs/database/24`](../../../cs/database/24-transaction-boundaries-in-app-code/2-summary.md) — 자기 호출로 트랜잭션이 빠지는 경우
 - [`opensource/spring-framework` 의 AOP 프록시](../../../opensource/spring-framework/architecture/aop-proxy/README.md) — 프록시를 만들고 호출을 넘기는 길을 소스로 · [`issue/java/spring/framework-default-contracts`](../../../issue/java/spring/framework-default-contracts/2-summary.md) — 자기 호출로 캐시와 트랜잭션이 빠진 사례 · [`java/syntax/58`](../../java/syntax/58-reflection/2-summary.md) — 리플렉션
 - Spring Framework 참조 문서(7.1.1) — [AOP Concepts](https://docs.spring.io/spring-framework/reference/core/aop/introduction-defn.html) · [Spring AOP Capabilities and Goals](https://docs.spring.io/spring-framework/reference/core/aop/introduction-spring-defn.html) · [Enabling @AspectJ Support](https://docs.spring.io/spring-framework/reference/core/aop/ataspectj/aspectj-support.html) · [Declaring an Aspect](https://docs.spring.io/spring-framework/reference/core/aop/ataspectj/at-aspectj.html) · [Declaring a Pointcut](https://docs.spring.io/spring-framework/reference/core/aop/ataspectj/pointcuts.html) · [Declaring Advice](https://docs.spring.io/spring-framework/reference/core/aop/ataspectj/advice.html) · [Proxying Mechanisms](https://docs.spring.io/spring-framework/reference/core/aop/proxying.html) · [Using @Autowired(Self Injection)](https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/autowired.html) · [Task Execution and Scheduling](https://docs.spring.io/spring-framework/reference/integration/scheduling.html) · [Declarative Annotation-based Caching](https://docs.spring.io/spring-framework/reference/integration/cache/annotations.html) · [Using @Transactional](https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html)
-- Javadoc — [`@EnableAspectJAutoProxy`](https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/context/annotation/EnableAspectJAutoProxy.html) · [`AopContext`](https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/aop/framework/AopContext.html) · [`@Proxyable`](https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/context/annotation/Proxyable.html) · [`AopUtils`](https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/aop/support/AopUtils.html) · 소스(태그 `v7.1.1`) — [`AspectJExpressionPointcut`](https://github.com/spring-projects/spring-framework/blob/v7.1.1/spring-aop/src/main/java/org/springframework/aop/aspectj/AspectJExpressionPointcut.java) · [`DefaultAopProxyFactory`](https://github.com/spring-projects/spring-framework/blob/v7.1.1/spring-aop/src/main/java/org/springframework/aop/framework/DefaultAopProxyFactory.java) · [`AopContext`](https://github.com/spring-projects/spring-framework/blob/v7.1.1/spring-aop/src/main/java/org/springframework/aop/framework/AopContext.java)
-- Spring Boot(태그 `v4.2.1`) — 참조 문서 원본 [`aop.adoc`](https://github.com/spring-projects/spring-boot/blob/v4.2.1/documentation/spring-boot-docs/src/docs/antora/modules/reference/pages/features/aop.adoc) · [`AopAutoConfiguration`](https://github.com/spring-projects/spring-boot/blob/v4.2.1/core/spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/aop/AopAutoConfiguration.java)
+- Javadoc — [`@EnableAspectJAutoProxy`](https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/context/annotation/EnableAspectJAutoProxy.html) · [`AopContext`](https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/aop/framework/AopContext.html) · [`@Proxyable`](https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/context/annotation/Proxyable.html) · [`AopUtils`](https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/aop/support/AopUtils.html) · 소스(태그 `v7.1.1`) — [`AspectJExpressionPointcut`](https://github.com/spring-projects/spring-framework/blob/v7.1.1/spring-aop/src/main/java/org/springframework/aop/aspectj/AspectJExpressionPointcut.java) · [`DefaultAopProxyFactory`](https://github.com/spring-projects/spring-framework/blob/v7.1.1/spring-aop/src/main/java/org/springframework/aop/framework/DefaultAopProxyFactory.java) · [`AopContext`](https://github.com/spring-projects/spring-framework/blob/v7.1.1/spring-aop/src/main/java/org/springframework/aop/framework/AopContext.java) · [`ProxyProcessorSupport`](https://github.com/spring-projects/spring-framework/blob/v7.1.1/spring-aop/src/main/java/org/springframework/aop/framework/ProxyProcessorSupport.java)
+- Spring Boot(태그 `v4.2.1`) — 참조 문서 원본 [`aop.adoc`](https://github.com/spring-projects/spring-boot/blob/v4.2.1/documentation/spring-boot-docs/src/docs/antora/modules/reference/pages/features/aop.adoc) · [`AopAutoConfiguration`](https://github.com/spring-projects/spring-boot/blob/v4.2.1/core/spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/aop/AopAutoConfiguration.java) · [`ApplicationProperties`](https://github.com/spring-projects/spring-boot/blob/v4.2.1/core/spring-boot/src/main/java/org/springframework/boot/ApplicationProperties.java)
 
 ## 용어 풀이
 
@@ -447,10 +450,10 @@ class AsyncMailer implements Mailer { @Async public CompletableFuture<String> se
 ## 더 들어가면
 
 - 포인트컷의 `this(타입)` 은 프록시가, `target(타입)` 은 진짜 객체가 그 타입인가를 본다. 문서: "Spring AOP is a proxy-based system and differentiates between the proxy object itself (which is bound to this) and the target object behind the proxy (which is bound to target)". 구현 클래스를 적은 `this(PricingService)` 는 JDK 프록시에서는 맞지 않았고 하위 클래스 프록시에서는 맞았다. `target(PricingService)` 는 둘 다에서 맞았다(돌려 확인).
-- Spring Boot 4.2.1 의 `AopAutoConfiguration` 은 `spring.aop.proxy-target-class` 가 없을 때도 하위 클래스 쪽 설정을 고른다(`matchIfMissing = true`). AspectJ 가 클래스패스에 없어도 자동 프록시를 하위 클래스로 만들게 하는 설정이 따로 있다(소스. 돌리지 않음).
+- Spring Boot 4.2.1 의 `AopAutoConfiguration` 은 `spring.aop.proxy-target-class` 가 없을 때도 하위 클래스 쪽 설정을 고른다(`matchIfMissing = true`). AspectJ 가 클래스패스에 없어도 자동 프록시를 하위 클래스로 만들게 하는 설정이 따로 있다(소스. 이 경우는 돌리지 않음).
 
 ## 실행 환경
 
-**기준 소스** — Spring Framework 참조 문서 7.1.1(쪽의 `version` 이 7.1.1 인 것을 확인했다)의 위 「관련 자료」 열한 쪽, Javadoc 의 `@EnableAspectJAutoProxy` · `AopContext` · `@Proxyable` · `AopUtils`, 태그 `v7.1.1` 의 소스 파일 셋(`AspectJExpressionPointcut` · `DefaultAopProxyFactory` · `AopContext`), Spring Boot 태그 `v4.2.1` 의 참조 문서 원본 `aop.adoc` 와 소스 `AopAutoConfiguration`. 같은 날 Maven Central 의 최신 판은 `spring-aop` 7.1.1 · `aspectjweaver` 1.9.27 이었다.\
-**실행 검증** — 출력은 전부 「이 판」에서 실제로 돌려 받은 것이다. 출력의 글자는 고치지 않았다. 다만 한 실행의 일부만 실은 곳이 있고 명령 줄에 그렇게 적었다 — (1)절은 첫 실행만(머리 줄 `-- @EnableAspectJAutoProxy 가 있다` 를 뺐다), (2)절의 둘째 출력은 앞의 세 경우만, (3)절은 둘째 호출만, (4)절은 첫 실행만(머리 줄을 명령 줄로 옮겼다), (6)절은 길 1 ~ 길 3 의 줄만 실었다. 실지 않은 부분의 결과는 그 절의 글에 적었다. 소스는 그 절이 쓰는 줄만 옮겼다(`…` 는 줄인 자리다). "돌려 확인"이라 적은 것은 출력을 싣지 않고 결과만 적은 실행이다. "돌리지 않음"이라 적은 것(Spring Boot 의 기본값 · AspectJ 로 바이트코드에 끼우기)은 문서나 소스의 문장만 옮겼다.\
+**기준 소스** — Spring Framework 참조 문서 7.1.1(쪽의 `version` 이 7.1.1 인 것을 확인했다)의 위 「관련 자료」 열한 쪽, Javadoc 의 `@EnableAspectJAutoProxy` · `AopContext` · `@Proxyable` · `AopUtils`, 태그 `v7.1.1` 의 소스 파일 넷(`AspectJExpressionPointcut` · `DefaultAopProxyFactory` · `AopContext` · `ProxyProcessorSupport`), Spring Boot 태그 `v4.2.1` 의 참조 문서 원본 `aop.adoc` 와 소스 `AopAutoConfiguration` · `ApplicationProperties`(순환 참조를 허용하는가의 기본값). 같은 날 Maven Central 의 최신 판은 `spring-aop` 7.1.1 · `aspectjweaver` 1.9.27 이었다.\
+**실행 검증** — 출력은 전부 「이 판」에서 실제로 돌려 받은 것이다. 출력의 글자는 고치지 않았다. 다만 한 실행의 일부만 실은 곳이 있고 명령 줄에 그렇게 적었다 — (1)절은 첫 실행만(머리 줄 `-- @EnableAspectJAutoProxy 가 있다` 를 뺐다), (2)절의 둘째 출력은 앞의 세 경우만, (3)절은 둘째 호출만, (4)절은 첫 실행만(머리 줄을 명령 줄로 옮겼다), (6)절은 길 1 ~ 길 3 의 줄만 실었다. 실지 않은 부분의 결과는 그 절의 글에 적었다. 소스는 그 절이 쓰는 줄만 옮겼다(`…` 는 줄인 자리다). "돌려 확인"이라 적은 것은 출력을 싣지 않고 결과만 적은 실행이다. "돌리지 않음"이라 적은 것(AspectJ 로 바이트코드에 끼우기 · AspectJ 가 없을 때의 Boot 설정)은 문서나 소스의 문장만 옮겼다.\
 **판** — 구현 층과 관찰 층에 넣은 것(「구현 세부사항 대 언어 보장」의 표)은 7.1.1 에서 본 것이다. 다른 판에서는 다시 확인한다.

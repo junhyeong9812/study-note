@@ -91,7 +91,7 @@ C
 - 첫 호출은 정상 반환이다. 나올 때 — E(`@AfterReturning`) → G(`@After`) → C(`@Around` 의 `finally`). `@After` 는 `finally` 와 같은 뜻이라 `@AfterReturning` 보다 나중에 돈다.
 - 둘째 호출은 본문이 예외를 던진다. 나올 때 — **F**(`@AfterThrowing`) → G(`@After`) → 그 예외가 `proceed()` 밖으로 나와 `@Around` 의 `catch` 에 잡힌다(B) → C.
 - 호출한 쪽은 예외를 보지 못하고 `rate:none` 을 받는다. 그런데도 F 가 찍힌 것은 `@AfterThrowing` 이 `@Around` 의 **안쪽**에 있기 때문이다. 안쪽에서 보면 메서드는 예외로 끝났다. 그 예외를 삼킨 것은 그 바깥의 `@Around` 다. E 는 찍히지 않는다.
-- `@AfterThrowing` 은 예외를 보기만 하고 막지 못한다. 예외를 다른 값으로 바꿔 돌려주는 일은 `@Around` 만 할 수 있다. 어드바이스가 "실패했다"고 기록하는 것과 호출한 쪽이 실패를 보는 것은 다른 일이다.
+- `@AfterThrowing` 은 예외를 삼키지 못한다. 예외를 다른 값으로 바꿔 돌려주는 일은 `@Around` 만 할 수 있다. 어드바이스가 "실패했다"고 기록하는 것과 호출한 쪽이 실패를 보는 것은 다른 일이다.
 
 ### 4. `restock` 은 멀쩡하고, `name` 은 `null` 을 받고, `quantity` 는 부를 때 예외다 — `@Around` 가 돌려준 값이 호출한 쪽의 값이다
 
@@ -172,7 +172,7 @@ D
 - **B — 자기 주입.** `@Autowired` 는 자기 자신도 후보로 보고, 주입되는 것은 컨테이너에 등록된 것 — 곧 프록시다. `self.write` 는 프록시를 거친다.
 - **C — `AopContext.currentProxy()`.** 지금 호출을 받은 프록시를 돌려주는 메서드지만, 기본으로는 프록시를 내놓지 않는다. 설정에 아무 속성도 주지 않았으므로 `IllegalStateException` 이다.
 - **D — `self = this`.** 이름만 `self` 일 뿐 진짜 객체 자신이다. 필드 초기화는 객체를 만들 때 돌고, 그때 `this` 는 프록시가 아니다(프록시는 초기화가 끝난 뒤에 입혀진다). `self.write` 는 `this.write` 와 같다. 오류 없이 어드바이스만 빠진다.
-- 으뜸은 **A** 다. 문서가 "가장 덜 끼어드는" 길로 꼽는다. 클래스가 Spring 을 모르는 채로 남고, 테스트에서 `new` 로 만들어도 뜻이 같다. B 는 문서가 "마지막 수단"이라 부르는 길이다. 자기 자신에게 기대는 모양이 읽는 이에게 낯설고, 생성자로는 받을 수 없다(만들어지는 중인 빈을 다시 달라는 것이 된다).
+- 으뜸은 **A** 다. 문서가 "가장 덜 끼어드는" 길로 꼽는다. 클래스가 Spring 을 모르는 채로 남고, 테스트에서 `new` 로 만들어도 뜻이 같다. B 는 문서가 "마지막 수단"이라 부르는 길이다. 자기 자신에게 기대는 모양이 읽는 이에게 낯설고, 생성자로 바로 받으면 기동이 실패한다(만들어지는 중인 빈을 다시 달라는 것이 된다). 필드로 받는 이 꼴도 Spring Boot 에서는 기동이 실패한다 — Boot 는 기본으로 순환 참조를 허용하지 않는다. `ObjectProvider` 나 `@Lazy` 로 미뤄 받으면 어느 쪽에서도 뜬다.
 - C 를 통하게 하려면 `@EnableAspectJAutoProxy(exposeProxy = true)` 를 적는다. 그래도 제약이 남는다 — 프록시를 스레드마다의 저장소에 두므로 **프록시를 거쳐 들어온 그 스레드 안에서만** 통한다. 다른 스레드로 넘긴 일에서는 같은 예외다. 클래스가 Spring AOP 밑에서 돈다는 것을 알게 되고, 프록시 없이 만든 객체에서는 `pay()` 가 예외로 끝난다. 문서는 이 길을 권하지 않는다.
 
 ### 7. `init` · `scheduler init` · `[count]` · `떴다` · `[count]` · `--` · `--` · `5 0` — `[count]` 는 두 번, `reload` 는 네 번
@@ -228,7 +228,7 @@ expressShipping: Shipping 인가 true · ExpressShipping 인가 true
 - `SecondConfig` — `checkout` 이 `ExpressShipping` 타입을 달라고 한다. 이름이 `expressShipping` 인 빈은 있는데 그 객체가 `ExpressShipping` 이 아니다. 기동이 실패한다. 애스펙트를 붙이기 전에는 뜨던 설정이다 — 프록시가 되는 순간 빈의 타입이 좁아졌다.
 - `ThirdConfig` — `proxyTargetClass = true` 는 하위 클래스로 만든다. 하위 클래스의 객체는 `ExpressShipping` 이기도 하므로 주입이 된다.
 - `SecondConfig` 를 속성 없이 고치는 법 둘 — ① `Checkout` 이 **인터페이스 `Shipping`** 으로 받는다(으뜸). ② `expressShipping` 의 `@Bean` 메서드에 `@Proxyable(ProxyType.TARGET_CLASS)` 를 달아 그 빈만 하위 클래스로 만든다(7.0부터).
-- Spring Boot 안에서는 `SecondConfig` 가 **뜬다**. Boot 의 자동 설정은 기본으로 하위 클래스 프록시를 쓰게 한다(`spring.aop.proxy-target-class` 를 `false` 로 주면 JDK 프록시다). 이 차이 때문에 Boot 에서 뜨던 코드가 Boot 없는 설정에서 깨질 수 있다. 인터페이스로 받으면 어느 쪽에서도 맞다. (Boot 에서 돌려 보지는 않았다. Boot 문서의 문장이다.)
+- Spring Boot 안에서는 `SecondConfig` 가 **뜬다**. Boot 의 자동 설정은 기본으로 하위 클래스 프록시를 쓰게 한다(`spring.aop.proxy-target-class` 를 `false` 로 주면 JDK 프록시다). 이 차이 때문에 Boot 에서 뜨던 코드가 Boot 없는 설정에서 깨질 수 있다. 인터페이스로 받으면 어느 쪽에서도 맞다. (Boot 문서의 문장이고, 같은 꼴의 설정을 Boot 4.2.1 로 띄워 확인했다.)
 
 ### 9. ① ② ④ 는 문서의 보장, ③ 은 구현(이 판), ⑤ 는 이 PC의 관찰
 

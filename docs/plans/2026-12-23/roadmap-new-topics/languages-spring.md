@@ -137,7 +137,7 @@
 
 - 애스펙트를 적으면 빈이 프록시로 바뀌는 것(`@EnableAspectJAutoProxy` · `@Aspect` 는 따로 빈이어야 한다 · 맞는 메서드가 있는 빈만), 포인트컷의 지시자(`execution` · `within` · `@annotation` · `bean` · `args`)와 잘못 적은 식의 동작, 어드바이스 다섯과 한 애스펙트 안의 차례, `@Around` 가 돌려줄 값을 맡는 것, 자기 호출이 내 애스펙트 · `@Async` · `@Cacheable` 에 똑같이 걸리지 않는 것, 고치는 세 길(빈 나누기 · 자기 주입 · `AopContext.currentProxy()`)을 돌린 결과, 프록시 밖의 나머지(자기 초기화 콜백 · 안에서 만든 메서드 참조 · 필드), 프록시의 종류가 쓰는 쪽에 보이는 자리(Framework 와 Boot 의 기본값 · 하나로 합쳐지는 설정 · 7.0 의 `@Proxyable`).
 - 제안에는 주제 이름만 있어 범위를 여기서 정했다. 축은 "이 호출이 프록시를 거쳤는가"다. 01번이 "(프록시)"라는 칸으로 남긴 자리를 맡았고, `@Transactional` 을 쓰는 법은 05번의 몫으로 남겼다.
-- 파일: `1-question.md`(9문항) · `2-summary.md`(456줄) · `3-answer.md` · `4-study.md`(절 8개 + 통합) · `metadata.md`. 갈래 목록(`languages/spring/README.md`)에 03번 줄을 더했다.
+- 파일: `1-question.md`(9문항) · `2-summary.md`(459줄) · `3-answer.md` · `4-study.md`(절 8개 + 통합) · `metadata.md`. 갈래 목록(`languages/spring/README.md`)에 03번 줄을 더했다.
 
 ### 이미 있어 뺀 것과 가리킨 글
 
@@ -164,7 +164,7 @@
 - 환경: Spring Framework 7.1.1 · AspectJ weaver 1.9.27 · commons-logging 1.3.5 · micrometer-observation 1.18.1 · jakarta.annotation-api 3.0.0 · Temurin 21.0.5 · Ubuntu 24.04.5 LTS. `javac -parameters` 로 엮고 `java -cp` 로 돌렸다(빌드 도구 없음 · Spring Boot 없음).
 - 돌린 것: 애스펙트와 프록시(`E1Basic` — 자동 프록시를 켠 것과 뺀 것) · 포인트컷 여덟(`E2Pointcut`) · 틀린 포인트컷 셋과 인터페이스에만 단 애너테이션(`E2Wrong`) · 어드바이스 다섯의 차례(`E3Advice`) · `void` 인 `@Around` 와 `proceed` 를 부르지 않는 것 · 두 번 부르는 것(`E3Around`) · 자기 호출 셋(`E4Self`) · 고치는 길(`E5Fix`) · 초기화 콜백 · 메서드 참조 · 필드(`E6Outside`) · 프록시의 종류(`E7Kind`) · 질문의 소스 여덟(`Q1` 의 둘 · `Q2` ~ `Q8`) · 글에 "돌려 확인"이라 적은 것(`VMore` — `public` 이 아닌 메서드 · `@Proxyable` 을 클래스에 단 경우, `VThis` — `this` 와 `target` 지시자).
 - 출력은 표준 출력만 실었다. 정리 글은 한 실행의 일부만 실은 곳이 다섯이고(명령 줄과 「실행 환경」에 적었다), 싣지 않은 부분의 결과는 글로 적었다. `E2Wrong` 은 표준 오류도 보았다(비어 있었다).
-- 돌리지 않은 것: Spring Boot 의 기본값(하위 클래스 프록시 · 자동으로 켜지는 것) · AspectJ 로 바이트코드에 끼우기 · `@Transactional` 의 자기 호출 · XML. 문서나 소스의 문장만 옮기고 글에 "돌리지 않음"을 적었다.
+- 돌리지 않은 것: AspectJ 로 바이트코드에 끼우기 · `@Transactional` 의 자기 호출 · XML. 문서나 소스의 문장만 옮기고 글에 "돌리지 않음"을 적었다.
 
 ### 넣을 링크
 
@@ -181,5 +181,16 @@
 - **문서와 이 판이 어긋난 곳**: 참조 문서 「Supported Pointcut Designators」는 받지 않는 지시자(`call` 등)를 쓰면 `IllegalArgumentException` 이 던져진다고 적는다. 7.1.1 에서는 기동이 성공했고 어드바이스만 돌지 않았다(괄호가 빠진 식도 같았다). `AspectJExpressionPointcut.matches` 가 그 예외들을 잡아 DEBUG 로 적고 `false` 를 돌려준다. 글에는 둘을 나란히 적고 구현 층에 넣었다. 다른 판에서 어떤지는 보지 않았다.
 - 인터페이스의 메서드에만 단 애너테이션이 `@annotation` 에 맞지 않는 것과 하위 클래스 프록시의 필드가 `0` 으로 읽히는 것은 문서의 문장을 찾지 못해 관찰 층에 넣었다.
 - `@Proxyable` 의 Javadoc 쪽은 머리에 "Spring Framework 7.1.0 API" 라고 적혀 있었다(다른 쪽은 7.1.1). 내용의 차이는 보지 못했다.
-- 정리 글이 456줄로, 정한 길이(300 ~ 450줄)를 여섯 줄 넘는다. 출력 다섯을 부분만 싣는 데까지 줄였다.
+- 정리 글이 459줄로, 정한 길이(300 ~ 450줄)를 조금 넘는다. 출력 다섯을 부분만 싣는 데까지 줄였다.
 - 작업 지시의 오늘(2026-12-31)과 이 PC의 시계(2027-01-02)가 다르다. 초안 날짜는 지시대로 2026-12-31 로 적었다.
+
+### 출처 대조
+
+사실 문장 약 120개를 새로 받은 원문(참조 문서 열네 쪽 · Javadoc 여섯 · 태그 `v7.1.1` 과 Spring Boot `v4.2.1` 의 소스와 문서 원본)과 견주고, 실험 스물하나를 새로 받은 jar 로 모두 다시 돌렸다. 영문 인용과 출력은 글자까지 같았다. 정리 글의 사실 아홉 곳을 고치고 질문 하나(6번)와 정답 셋(3 · 6 · 8번) · 갈래 목록의 한 구절을 맞췄다.
+
+- 틀린 것: 자기 주입을 "필드로 받는다"고만 적은 것 — Boot 는 기본으로 순환 참조를 허용하지 않아 필드로 바로 받으면 기동이 실패한다(Boot 4.2.1 로 띄워 확인). 생성자로는 받을 수 없다는 것도 `ObjectProvider` · `@Lazy` 로 미루면 된다. 캐시 · 트랜잭션의 경고 문장이 `@Async` 에도 똑같이 있다는 것 — 그쪽은 문장이 다르다. `@After` 가 "맨 나중"이라는 것 — `@Around` 의 뒤쪽이 더 나중이다.
+- 문서와 이 판이 어긋난 곳이 하나 더 있었다. 문서는 인터페이스가 하나라도 있으면 JDK 프록시라고 적지만, `InitializingBean` · `AutoCloseable` · `Serializable` 만 구현한 빈은 하위 클래스 프록시가 됐다(`ProxyProcessorSupport`).
+- 더 말한 것을 줄였다 — 진짜 객체가 컨테이너 밖에서 잡히지 않는다는 것(`Advised` 로 꺼내진다) · `@Before` 가 실행을 바꾸지 못한다는 것(인자로 받은 목록의 내용은 바꿀 수 있다) · `@AfterThrowing` 뒤에 늘 원래의 예외가 나간다는 것(다른 예외로 바뀔 수 있다).
+- 더 돌린 것: Boot 4.2.1 에서의 기본 프록시 종류와 `spring.aop.proxy-target-class=false` · 틀린 포인트컷 여섯(모두 조용히 지나갔다).
+
+남은 약한 곳: AspectJ 로 바이트코드에 끼우는 길과 AspectJ 가 없을 때의 Boot 설정은 돌리지 않아 문서와 소스의 문장에만 기댄다. 문서와 다른 두 동작은 7.1.1 에서만 보았다.
