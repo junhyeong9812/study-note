@@ -130,3 +130,56 @@
 - 더 돌린 것: `SpringApplication` 으로 띄운 Boot 의 덮어쓰기 거절과 플레이스홀더 실패(설정기는 자동 설정이 등록하므로 자동 설정을 켰을 때만) · `-parameters` 없이 엮었을 때의 이름 맞추기 실패 · 주는 쪽의 `@Qualifier`.
 
 남은 약한 곳: 안쪽 설정 클래스의 조건과 겹친 `@Bean` 메서드의 프로필은 돌리지 않아 문서의 문장에만 기댄다. 덮어쓰기 로그가 문서와 다른 것은 7.1.1 에서만 보았다.
+
+## 03-proxy-based-aop-and-self-invocation — 프록시 기반 AOP 와 자기 호출 (2026-12-31)
+
+### 범위
+
+- 애스펙트를 적으면 빈이 프록시로 바뀌는 것(`@EnableAspectJAutoProxy` · `@Aspect` 는 따로 빈이어야 한다 · 맞는 메서드가 있는 빈만), 포인트컷의 지시자(`execution` · `within` · `@annotation` · `bean` · `args`)와 잘못 적은 식의 동작, 어드바이스 다섯과 한 애스펙트 안의 차례, `@Around` 가 돌려줄 값을 맡는 것, 자기 호출이 내 애스펙트 · `@Async` · `@Cacheable` 에 똑같이 걸리지 않는 것, 고치는 세 길(빈 나누기 · 자기 주입 · `AopContext.currentProxy()`)을 돌린 결과, 프록시 밖의 나머지(자기 초기화 콜백 · 안에서 만든 메서드 참조 · 필드), 프록시의 종류가 쓰는 쪽에 보이는 자리(Framework 와 Boot 의 기본값 · 하나로 합쳐지는 설정 · 7.0 의 `@Proxyable`).
+- 제안에는 주제 이름만 있어 범위를 여기서 정했다. 축은 "이 호출이 프록시를 거쳤는가"다. 01번이 "(프록시)"라는 칸으로 남긴 자리를 맡았고, `@Transactional` 을 쓰는 법은 05번의 몫으로 남겼다.
+- 파일: `1-question.md`(9문항) · `2-summary.md`(456줄) · `3-answer.md` · `4-study.md`(절 8개 + 통합) · `metadata.md`. 갈래 목록(`languages/spring/README.md`)에 03번 줄을 더했다.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/` · `history/` · `opensource/` · `issue/` 에서 자기 호출 · self-invocation · `AopContext` · `exposeProxy` · `proxyTargetClass` · `JdkDynamicAopProxy` · `@Aspect` 를 찾았다. 판정은 (나) — 원리 쪽이 깊게 다뤄져 있어 범위를 쓰는 법으로 좁혔다.
+- `cs/software-design/33-aop-and-proxies` 가 프록시의 원리를 실험과 함께 다룬다 — JDK 동적 프록시와 CGLIB 의 구조와 고르는 규칙, 구현 타입으로 찾을 때의 실패, 내 애스펙트의 자기 호출, `final` 메서드의 `NullPointerException` 과 `final` 클래스의 기동 실패, 애스펙트 사이의 차례(재시도와 트랜잭션), TypeScript 데코레이터와의 견줌. 여기서는 이것들을 다시 돌리지 않고 절마다 가리켰다. 자기 호출의 해법은 그 글이 코드 하나(빈 나누기)와 문장으로만 적으므로, 세 길을 모두 돌린 결과를 이쪽에 두었다.
+- 여기에만 있는 것: 애스펙트를 적는 법과 꺼지는 경우(`@Component` 없음 · 자동 프록시 없음), 포인트컷 지시자와 틀린 식의 조용한 통과, 한 애스펙트 안의 어드바이스 차례, `void` 인 `@Around`, `@Async` · `@Cacheable` 의 자기 호출, 자기 주입과 `AopContext` 의 제약, 초기화 콜백 · 메서드 참조 · 필드, `@Proxyable` 과 하나로 합쳐지는 프록시 설정.
+- `cs/database/24-transaction-boundaries-in-app-code` 가 자기 호출로 트랜잭션이 빠지는 경우를 다루고 이 갈래의 05번도 트랜잭션을 맡으므로, `@Transactional` 은 한 문장으로 가리키기만 했다.
+- `opensource/spring-framework/architecture/aop-proxy` 가 프록시를 만들고 호출을 넘기는 길을 소스로 따라간다. 소스의 길은 가리키기만 하고 근거로 쓴 자리만 이름을 적었다.
+- `languages/spring/01` (2)절이 "초기화 콜백은 프록시를 입히기 전의 객체에서 돈다"를 실험으로 보였다. 여기서는 그것을 가리키고, 다른 빈의 초기화 콜백에서 부르면 걸린다는 쪽을 돌렸다. 범위 프록시(01번 (9)절)와 `@Configuration` 의 하위 클래스(02번 (2)절)는 다시 쓰지 않았다.
+- XML 설정(`<aop:config>`) · 인트로덕션(`@DeclareParents`) · `ProxyFactory` 를 직접 쓰는 법 · AspectJ 로 바이트코드에 끼우는 법은 쓰지 않았다.
+
+### 연 출처
+
+원문을 받아 읽었다(받은 날의 시계는 2027-01-02).
+
+- Spring Framework 참조 문서(쪽의 `version` 이 7.1.1) — AOP Concepts · Spring AOP Capabilities and Goals · AOP Proxies · Enabling @AspectJ Support · Declaring an Aspect · Declaring a Pointcut(지시자 · `execution` 의 꼴 · `args` 와의 차이 · 프록시 종류마다 걸리는 메서드) · Declaring Advice(다섯 어드바이스 · `void` 인 `@Around` · Advice Ordering) · Proxying Mechanisms(기본값 · 합쳐지는 설정 · `@Proxyable` · Understanding AOP Proxies 의 세 길) · Using @Autowired(Self Injection) · Task Execution and Scheduling(`@Async` 의 프록시 모드와 초기화 콜백) · Declarative Annotation-based Caching · Using @Transactional(프록시 모드의 같은 문장). <https://docs.spring.io/spring-framework/reference/core/aop/proxying.html> 과 같은 자리의 쪽들.
+- Javadoc — `@EnableAspectJAutoProxy`(`proxyTargetClass` · `exposeProxy` · `aspectjweaver` 가 있어야 한다는 문장) · `AopContext` · `@Proxyable` · `AopUtils` · `@EnableAsync` · `@Async`. <https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/context/annotation/EnableAspectJAutoProxy.html> 과 같은 자리.
+- 소스(`spring-projects/spring-framework` 태그 `v7.1.1`) — `AspectJExpressionPointcut.matches`(식을 읽다 난 예외를 DEBUG 로 적고 넘기는 자리) · `DefaultAopProxyFactory.createAopProxy` · `AopContext` · `JdkDynamicAopProxy`(`setCurrentProxy`) · `CglibAopProxy` · `AbstractAutoProxyCreator` · `AutoProxyUtils`.
+- Spring Boot(`spring-projects/spring-boot` 태그 `v4.2.1`) — 참조 문서 원본 `features/aop.adoc`(기본이 CGLIB · `spring.aop.proxy-target-class`) · 소스 `AopAutoConfiguration`.
+- Maven Central 의 메타데이터 — `spring-aop` 의 최신 판이 7.1.1, `aspectjweaver` 의 최신 판이 1.9.27 임을 확인.
+
+### 돌린 실험과 돌리지 못한 것
+
+- 환경: Spring Framework 7.1.1 · AspectJ weaver 1.9.27 · commons-logging 1.3.5 · micrometer-observation 1.18.1 · jakarta.annotation-api 3.0.0 · Temurin 21.0.5 · Ubuntu 24.04.5 LTS. `javac -parameters` 로 엮고 `java -cp` 로 돌렸다(빌드 도구 없음 · Spring Boot 없음).
+- 돌린 것: 애스펙트와 프록시(`E1Basic` — 자동 프록시를 켠 것과 뺀 것) · 포인트컷 여덟(`E2Pointcut`) · 틀린 포인트컷 셋과 인터페이스에만 단 애너테이션(`E2Wrong`) · 어드바이스 다섯의 차례(`E3Advice`) · `void` 인 `@Around` 와 `proceed` 를 부르지 않는 것 · 두 번 부르는 것(`E3Around`) · 자기 호출 셋(`E4Self`) · 고치는 길(`E5Fix`) · 초기화 콜백 · 메서드 참조 · 필드(`E6Outside`) · 프록시의 종류(`E7Kind`) · 질문의 소스 여덟(`Q1` 의 둘 · `Q2` ~ `Q8`) · 글에 "돌려 확인"이라 적은 것(`VMore` — `public` 이 아닌 메서드 · `@Proxyable` 을 클래스에 단 경우, `VThis` — `this` 와 `target` 지시자).
+- 출력은 표준 출력만 실었다. 정리 글은 한 실행의 일부만 실은 곳이 다섯이고(명령 줄과 「실행 환경」에 적었다), 싣지 않은 부분의 결과는 글로 적었다. `E2Wrong` 은 표준 오류도 보았다(비어 있었다).
+- 돌리지 않은 것: Spring Boot 의 기본값(하위 클래스 프록시 · 자동으로 켜지는 것) · AspectJ 로 바이트코드에 끼우기 · `@Transactional` 의 자기 호출 · XML. 문서나 소스의 문장만 옮기고 글에 "돌리지 않음"을 적었다.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래는 그 영역의 검증 브랜치가 병합된 뒤 넣으면 좋은 한 줄이다.
+
+- `cs/software-design/33-aop-and-proxies/2-summary.md` 의 「적용 — 풀어나가는 법」 2 "코드 — 자기 호출을 빈 분리로 푼다" 끝 — "세 길(빈 나누기 · 자기 주입 · `AopContext.currentProxy()`)을 돌린 결과와 애스펙트를 적는 법은 `languages/spring/03-proxy-based-aop-and-self-invocation`".
+- `cs/database/24-transaction-boundaries-in-app-code/2-summary.md` 의 자기 호출 장애 절 끝 — "같은 구멍이 `@Async` · `@Cacheable` 에도 있다 — `languages/spring/03-…`".
+- `languages/spring/01-bean-lifecycle-and-scopes/2-summary.md` 의 (2)절 끝("프록시가 어떻게 만들어지는가는 03번 주제다")의 "03번 주제" 글자에 이 주제로 가는 링크. `languages/spring/02-…/2-summary.md` 의 들머리 "03번 주제로 넘어간다"도 같다.
+- `opensource/spring-framework/architecture/aop-proxy/README.md` 의 관련 자료 — "쓰는 쪽에서 본 프록시와 자기 호출은 `languages/spring/03-…`".
+- `issue/java/spring/framework-default-contracts/2-summary.md` 의 관련 자료 — 같은 주제(자기 호출을 고치는 길).
+
+### 확인하지 못한 것
+
+- **문서와 이 판이 어긋난 곳**: 참조 문서 「Supported Pointcut Designators」는 받지 않는 지시자(`call` 등)를 쓰면 `IllegalArgumentException` 이 던져진다고 적는다. 7.1.1 에서는 기동이 성공했고 어드바이스만 돌지 않았다(괄호가 빠진 식도 같았다). `AspectJExpressionPointcut.matches` 가 그 예외들을 잡아 DEBUG 로 적고 `false` 를 돌려준다. 글에는 둘을 나란히 적고 구현 층에 넣었다. 다른 판에서 어떤지는 보지 않았다.
+- 인터페이스의 메서드에만 단 애너테이션이 `@annotation` 에 맞지 않는 것과 하위 클래스 프록시의 필드가 `0` 으로 읽히는 것은 문서의 문장을 찾지 못해 관찰 층에 넣었다.
+- `@Proxyable` 의 Javadoc 쪽은 머리에 "Spring Framework 7.1.0 API" 라고 적혀 있었다(다른 쪽은 7.1.1). 내용의 차이는 보지 못했다.
+- 정리 글이 456줄로, 정한 길이(300 ~ 450줄)를 여섯 줄 넘는다. 출력 다섯을 부분만 싣는 데까지 줄였다.
+- 작업 지시의 오늘(2026-12-31)과 이 PC의 시계(2027-01-02)가 다르다. 초안 날짜는 지시대로 2026-12-31 로 적었다.
