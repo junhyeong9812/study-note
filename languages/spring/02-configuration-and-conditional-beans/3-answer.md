@@ -23,7 +23,7 @@ Report 빈의 수: 0
 
 - `shopConfig` — 설정 클래스 자신도 빈이다. 내가 컨텍스트에 넘긴 클래스이고, 이름은 클래스 이름의 첫 글자를 소문자로 한 것이다.
 - `ledger` · `paymentService` — `@ComponentScan` 이 찾았다. 애너테이션에 이름을 적었으면 그 이름(`ledger`), 적지 않았으면 클래스 이름의 첫 글자를 소문자로 한 것이다.
-- `q1.Notifier` — 애너테이션이 없는 보통 클래스지만 `@Import` 로 넣었다. `@Import` 로 넣은 클래스의 이름은 패키지까지 붙는다(이 판의 구현).
+- `q1.Notifier` — 애너테이션이 없는 보통 클래스지만 `@Import` 로 넣었다. `@Import` 로 넣은 클래스의 이름은 기본으로 패키지까지 붙는다.
 - `utcClock` · `pool` — `@Bean` 메서드다. 기본 이름은 메서드 이름이고(`utcClock`), `name` 을 적으면 그것이다(`connectionPool` 이 아니라 `pool`).
 - `Report` 는 `@Component` 가 붙어 있어도 빈이 아니다. `@ComponentScan` 에 패키지를 적지 않으면 그 애너테이션을 단 클래스의 패키지(`q1`)부터 훑는다. `q1other` 는 그 아래가 아니다.
 - `Clock` 과 `Pool` 은 클래스에 아무 표시가 없어도 빈이 됐다. 빈이 되는 것은 클래스의 성질이 아니라 **정의를 등록했는가**다.
@@ -97,7 +97,7 @@ ConfigD: card
 - B — `@Primary` 는 **주는 쪽**의 표시다. 하나만 받는 자리에서 그 빈이 앞선다.
 - C — `@Qualifier("bank")` 는 **받는 쪽**의 표시다. 그 자리에서만 듣고, `@Primary` 보다 앞선다.
 - D — `@Fallback` 도 주는 쪽의 표시이고 `@Primary` 의 거꾸로다. "다른 것이 있으면 물러난다". `bank` 가 물러나 남은 `card` 가 골라진다.
-- 넷 다 **하나만 받는 자리**의 규칙이다. `List<Gateway>` 로 받으면 `@Primary` · `@Fallback` 과 무관하게 둘 다 들어간다.
+- 네 설정은 모두 `Gateway` 를 **하나만 받는 자리**다. `List<Gateway>` 로 받으면 `@Primary` · `@Fallback` 과 무관하게 둘 다 들어간다(`@Qualifier` 는 목록에서도 맞는 것만 남긴다).
 
 ### 5. 첫 실행 `seoul, 2000, 5, ${shop.token}` · 둘째 `seoul, 700, 1, ${shop.token}` — 둘 다 뜬다
 
@@ -116,7 +116,7 @@ Settings[region=seoul, timeout=700, retries=1, token=${shop.token}]
 - `timeout` — 파일에 2000 이 있고 둘째 실행은 시스템 프로퍼티로 700 을 줬다. `Environment` 는 소스를 차례로 찾아 처음 값을 가진 것을 쓰고, `@PropertySource` 의 파일은 시스템 프로퍼티 · 환경 변수보다 뒤다. 실행 때 준 값이 이긴다.
 - `retries` — 파일에 없다. 첫 실행은 `:5` 의 기본값, 둘째 실행은 시스템 프로퍼티의 1.
 - `token` — 어디에도 없고 기본값도 없다. **기동은 실패하지 않는다.** Spring Framework 의 기본 값 해석기는 느슨해서, 풀지 못한 `${shop.token}` 을 글자 그대로 주입한다. 이 값은 첫 호출에서 "토큰이 틀렸다" 같은 엉뚱한 오류로 드러난다.
-- Spring Boot 로 띄우면 **기동이 실패한다**. Boot 가 `PropertySourcesPlaceholderConfigurer` 를 기본으로 등록하고, 이 설정기는 풀리지 않는 `${…}` 가 있으면 초기화를 실패시킨다. Framework 만 쓸 때도 이 빈을 `static @Bean` 으로 등록하면 같아진다.
+- Spring Boot 로 띄우면 **기동이 실패한다**. Boot 가 자동 설정으로 `PropertySourcesPlaceholderConfigurer` 를 기본으로 등록하고, 이 설정기는 풀리지 않는 `${…}` 가 있으면 초기화를 실패시킨다. Framework 만 쓸 때도 이 빈을 `static @Bean` 으로 등록하면 같아진다.
 - 받는 타입이 `int` 였다면 느슨한 쪽에서도 실패한다. 다만 오류가 "숫자가 아니다"(`NumberFormatException`)로 나와 원인을 잘못 짚기 쉽다.
 
 ### 6. ① `consoleMailer` + `Seeder` ② `fakeMailer` + `Seeder` ③ `smtpMailer` ④ `Mailer` 없음 + `Seeder`
@@ -169,7 +169,7 @@ Api 빈: 1개
 - `MainConfig` 와 `Api` 는 조건과 무관하다. `MainConfig` 가 `SearchConfig` 를 `@Import` 했다는 것은 "읽어 보라"는 뜻이지 "반드시 등록하라"가 아니다.
 - `matches` 는 `new Api` 보다 **앞**이다. 컨테이너는 먼저 설정 클래스를 읽어 정의를 모두 등록하고(조건은 이 단에서 평가된다), 그 뒤에 싱글턴을 만든다.
 - 그래서 `Condition` 안에서는 **빈을 꺼내 쓰면 안 된다**. 그때는 빈이 하나도 없다. 억지로 꺼내면 그 빈이 너무 일찍 만들어진다. 조건이 볼 수 있는 것은 `Environment`(프로퍼티 · 프로필), 클래스패스, 그리고 지금까지 등록된 정의다.
-- `-Dsearch.url=x` 를 주면 `matches` 가 두 번 찍히고 `new Crawler` · `new Index` · `new Api` 가 이어진다. 두 번인 것은 이 판의 구현이므로 `matches` 에 부작용을 두지 않는다.
+- `-Dsearch.url=x` 를 주면 `matches` 가 두 번 찍히고 `new Crawler` · `new Index` · `new Api` 가 이어진다. 두 번인 것은 이 판의 구현이고 클래스가 들어온 길에 따라 달라지므로 `matches` 에 부작용을 두지 않는다.
 
 ### 8. (가) `xmlSerializer` 하나 (나) `jsonSerializer` 와 `xmlSerializer` 둘 — 조건은 그때까지 등록된 것만 본다
 
@@ -188,14 +188,14 @@ Api 빈: 1개
 - (나) — `LibraryConfig` 가 먼저 읽힌다. 그때 `Serializer` 는 아직 없으므로 조건이 맞아 `jsonSerializer` 가 등록된다. 그 뒤에 `xmlSerializer` 도 등록된다. "없으면 기본값"이 "둘 다"가 됐고, `Serializer` 를 하나만 받는 자리가 있으면 기동이 실패한다.
 - 조건이 보는 것은 "끝까지 다 읽었을 때 있는가"가 아니라 "**지금까지** 있는가"다. 스캔으로 읽히는 설정 클래스라면 이 차례를 내가 정하지도 못한다.
 - 자동 설정 클래스는 **내 정의가 모두 등록된 뒤에** 읽힌다. Spring Boot 문서가 이것을 보장으로 적고, 그래서 이 애너테이션을 자동 설정 클래스에서만 쓰라고 권한다. 자동 설정을 끌어오는 것이 다른 설정 클래스를 다 처리한 뒤에 도는 `DeferredImportSelector` 이기 때문이다.
-- 내 설정 클래스에서 같은 뜻을 내려면 조건을 프로퍼티나 프로필로 바꾸거나, 기본 쪽에 `@Fallback` 을 단다. `@Fallback` 은 등록이 아니라 주입 때 고르므로 읽히는 차례를 타지 않는다.
+- 내 설정 클래스에서 같은 뜻을 내려면 조건을 프로필이나 실행 때 준 프로퍼티로 바꾸거나(`@PropertySource` 로 더한 값은 읽히는 차례를 탄다), 기본 쪽에 `@Fallback` 을 단다. `@Fallback` 은 등록이 아니라 주입 때 고르므로 읽히는 차례를 타지 않는다.
 
 ### 9. ① ③ ⑤ 는 문서의 보장, ② ④ 는 구현(이 판)
 
 **왜 그런가**
 
 - ① **문서의 보장** — 참조 문서가 `@Configuration` 클래스는 기동 때 CGLIB 하위 클래스로 바뀌고 그 메서드가 컨테이너의 빈을 먼저 찾는다고 적는다.
-- ② **구현(이 판)** — Javadoc 은 조건이 "정의를 등록하기 직전에" 평가된다고만 적는다. 두 번 불리는 것은 이 판의 `ConditionEvaluator` 가 단계를 가리지 않는 조건을 설정 클래스를 읽을 때와 정의를 등록할 때 모두 부르기 때문이다. 횟수에 기대면 안 된다.
+- ② **구현(이 판)** — Javadoc 은 조건이 "정의를 등록하기 직전에" 평가된다고만 적는다. 두 번 불리는 것은 이 판이 단계를 가리지 않는 조건을 설정 클래스를 읽을 때와 정의를 등록할 때 모두 부르기 때문이다. 같은 클래스를 컨텍스트에 직접 넘기면 세 번이다. 횟수에 기대면 안 된다.
 - ③ **문서의 보장** — 참조 문서의 문장이다: "If any profile is enabled, the default profile does not apply".
 - ④ **구현(이 판)** — 문서는 거꾸로 "기본값에서 INFO 로 적는다"고 한다. 이 판의 `DefaultListableBeanFactory` 는 플래그를 뚜렷이 준 경우에만 INFO 로 적고, 기본 상태에서는 DEBUG 라 보이지 않았다. 문서와 구현이 어긋난 곳이므로 어느 쪽에도 기대지 않고 덮어쓰기를 끈다.
 - ⑤ **문서의 보장** — 참조 문서가 기본 값 해석기는 느슨하고, 풀지 못하면 `${…}` 가 값으로 주입된다고 적는다. 엄격하게 하는 길(`PropertySourcesPlaceholderConfigurer`)도 같은 곳에 있다.

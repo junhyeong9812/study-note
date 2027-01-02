@@ -100,10 +100,10 @@
 
 ### 돌린 실험과 돌리지 못한 것
 
-- 환경: Spring Framework 7.1.1 · Spring Boot 4.2.1(`spring-boot` · `spring-boot-autoconfigure` — 조건 애너테이션과 자동 설정 실험에서만) · Temurin 21.0.5 · Ubuntu 24.04.5 LTS. `javac -parameters` 로 엮고 `java -cp` 로 돌렸다(빌드 도구 없음 · `SpringApplication` 을 띄우지 않았다).
+- 환경: Spring Framework 7.1.1 · Spring Boot 4.2.1(`spring-boot` · `spring-boot-autoconfigure` — 조건 애너테이션과 자동 설정 실험에서만) · Temurin 21.0.5 · Ubuntu 24.04.5 LTS. `javac -parameters` 로 엮고 `java -cp` 로 돌렸다(빌드 도구 없음 · `SpringApplication` 은 출처 대조에서 Boot 의 동작 둘을 볼 때만 띄웠다).
 - 돌린 것: 세 길과 이름(`E1Register`) · 프록시와 라이트 모드(`E2Proxy`) · `final` 설정 클래스(`E2Final`) · 덮어쓰기와 로그(`E3Override`) · 후보 고르기(`E4Candidates`) · 프로퍼티와 플레이스홀더(`E5Environment`) · 프로필(`E6Profile`) · 클래스에 붙은 조건(`E7Conditional`) · 정의를 보는 조건의 차례(`E7Order`) · Boot 의 조건(`E8Boot`) · 자동 설정(`E9Auto`) · 질문의 소스 여덟(`Q1` ~ `Q8`) · 글에 "돌려 확인"이라 적은 것과 단계 학습의 바꾼 질문의 답(`VMore` · `VScan` · `VNoStore` · `VFallback`).
 - 출력은 표준 출력만 실었다. 정리 글 (6)절은 다섯 번의 실행을 한 줄씩으로 줄여 모았다(그렇게 적었다).
-- 돌리지 않은 것: `SpringApplication` 으로 띄운 Boot(덮어쓰기가 꺼져 있는 것 · 플레이스홀더 설정기가 기본으로 등록되는 것 · `--debug` 보고서) · 안쪽 설정 클래스가 따로 스캔될 때의 조건 · 겹친 `@Bean` 메서드의 프로필 · XML. 문서나 소스의 문장만 옮기고 글에 "돌리지 않음"을 적었다.
+- 돌리지 않은 것: `--debug` 보고서 · 안쪽 설정 클래스가 따로 스캔될 때의 조건 · 겹친 `@Bean` 메서드의 프로필 · XML. 문서나 소스의 문장만 옮기고 글에 "돌리지 않음"을 적었다.
 
 ### 넣을 링크
 
@@ -118,7 +118,15 @@
 ### 확인하지 못한 것
 
 - **문서와 이 판이 어긋난 곳**: 참조 문서 「Overriding Beans」는 덮어쓰기를 기본값에서 INFO 로 적고 플래그를 `true` 로 두면 그 로그가 꺼진다고 적는다. 7.1.1 에서는 기본 상태에서 표준 오류에 아무것도 찍히지 않았고 `setAllowBeanDefinitionOverriding(true)` 를 준 실행에서 INFO 가 찍혔다(`logBeanDefinitionOverriding` 이 플래그를 뚜렷이 준 경우에만 INFO). 글에는 둘을 나란히 적고 구현 층에 넣었다. 다른 판에서 어떤지는 보지 않았다.
-- 같은 이름일 때 "나중에 읽힌 설정 클래스의 것이 남는다"는 출력에서 본 것이다. 문서에는 덮어쓰기가 된다는 데까지만 있어 구현 층에 넣었다.
-- Spring Boot 가 덮어쓰기를 꺼 두는 것과 플레이스홀더 설정기를 기본으로 등록하는 것은 돌리지 않았다. 앞은 Boot 4.2.1 의 소스, 뒤는 Framework 참조 문서의 문장에 기댄다.
-- 받는 자리의 이름으로 고르는 것에 `-parameters` 가 있어야 한다는 것은 문서의 문장만 옮겼다. 이 옵션 없이 엮은 실행은 하지 않았다.
 - 작업 지시의 오늘(2026-12-31)과 이 PC의 시계(2027-01-02)가 다르다. 초안 날짜는 지시대로 2026-12-31 로 적었다.
+
+### 출처 대조
+
+사실 문장 약 120개를 새로 받은 원문(참조 문서 열 쪽 · Javadoc · 태그 `v7.1.1` 과 Spring Boot `v4.2.1` 의 소스와 문서 원본)과 견주고, 실험을 새로 받은 jar 로 모두 다시 돌렸다. 영문 인용과 출력은 글자까지 같았다. 정리 글의 사실 열 곳을 고치고 그에 맞춰 질문 하나(9번)와 정답 여섯(1 · 4 · 5 · 7 · 8 · 9번) · 단계 학습 한 곳을 고쳤다.
+
+- 틀린 것: "프로퍼티를 보는 조건은 차례를 타지 않는다"는 `@PropertySource` 로 더한 파일에서 깨진다(`@Import` 의 차례를 바꿔 돌려 확인). "클래스에 붙은 조건은 두 번 평가된다"는 `@Import` 로 들어온 클래스의 경우이고, 직접 넘기면 세 번 · `@Bean` 메서드에 달면 한 번이다. `@Qualifier` 는 목록으로 받는 자리에서도 거른다.
+- 층을 옮긴 것: 나중에 읽힌 설정 클래스의 정의가 남는 것은 `AnnotationConfigApplicationContext` 의 Javadoc 에, `@Import` 로 넣은 클래스의 이름에 패키지가 붙는 것은 `ConfigurationClassPostProcessor` 의 Javadoc 에 문장이 있어 둘 다 문서의 보장으로 옮겼다.
+- 더 말한 것을 줄였다 — 이름 맞추기가 "마지막"이라는 것(소스에는 그 뒤의 단이 더 있다) · 덮어쓰기 로그의 INFO 조건 · 덮어쓰기를 꺼도 통하는 예외가 "하나"라는 것 · 클래스 이름의 첫 글자가 늘 소문자가 된다는 것(`URLParser`).
+- 더 돌린 것: `SpringApplication` 으로 띄운 Boot 의 덮어쓰기 거절과 플레이스홀더 실패(설정기는 자동 설정이 등록하므로 자동 설정을 켰을 때만) · `-parameters` 없이 엮었을 때의 이름 맞추기 실패 · 주는 쪽의 `@Qualifier`.
+
+남은 약한 곳: 안쪽 설정 클래스의 조건과 겹친 `@Bean` 메서드의 프로필은 돌리지 않아 문서의 문장에만 기댄다. 덮어쓰기 로그가 문서와 다른 것은 7.1.1 에서만 보았다.
