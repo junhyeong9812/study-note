@@ -143,3 +143,71 @@
 - 쓴 쪽과 따로 원문 스물하나를 새로 받아(명세 1.2.2 · 유형 문서 다섯과 목록 · 네 구현의 문서와 소스 · 쿠버네티스 · Compose · yamllint) 정리 글의 사실 문장 약 120개와 정답 글의 인용을 대조했다. 영문 인용은 글자가 모두 같았다. 파서 넷을 새로 받아 아홉 실험과 `q-checks.sh` · `v-more.sh` · `versions.sh` 를 다시 돌렸고, 글에 실은 출력 블록이 모두 글자까지 같았다.
 - 고친 곳: 정리 글 14 · 정답 글 5 · 단계 학습의 힌트 2 · 이 절 3. 큰 것은 넷이다 — 페일세이프 스키마가 "스칼라를 다 문자열로" 둔다고 적은 것(명세는 `?` 를 풀지 않은 채 둔다 — 문자열로 내주는 것은 구현이다), 플레인과 따옴표 꼴을 "한 줄에 적는 꼴"이라 한 것(여러 줄에 걸칠 수 있고 줄바꿈이 접힌다), `1.2.3` 이 어느 규칙으로도 숫자의 꼴이 아니라고 읽히던 것(1.1 유형 문서의 정규식에는 맞는다), `cs/security/23` 이 `yaml.load` 를 다룬다고 가리킨 것(그 글에는 SnakeYAML 만 있다). "따옴표를 붙이면 어디서나 문자열"에는 태그를 따로 적은 경우와 `yaml.v3` 의 `bool` 칸이라는 예외를 적었다. 힌트 둘은 답을 미리 말하고 있었다.
 - 남은 약한 곳: 「이 PC의 관찰」로 적은 동작(지시문의 거절 · `{{ name }}` · `0888` · `1_000` · `2001-13-45`)은 여전히 실행 결과뿐이다. 네 파서의 결과는 적어 둔 판과 기본 옵션의 것이다.
+
+## 03-yaml-anchors-merge-and-multi-document — YAML 의 앵커 · 병합 · 여러 문서 (2026-12-31)
+
+### 범위
+
+- 앵커와 별칭(같은 노드 · 이름은 값에 남지 않는다 · 같은 객체인가), 별칭의 규칙(앞에서 정의 · 같은 이름 · 통째로만 · 내용을 더하지 못함 · 이름의 글자), 병합 키 `<<`(어디에 정해졌나 · 이미 있는 키 · 목록의 차례 · 스키마), 병합의 가장자리(얕은 병합 · `<<` 를 적은 자리 · `<<` 둘), 한 스트림의 여러 문서(`---` · `...` · 빈 문서 · 블록 안의 `---`), 하나만 읽는 함수와 끝까지 읽는 함수, 별칭을 겹쳐 값이 부푸는 꼴, 쓰는 쪽(생성기가 만드는 앵커 · 다시 쓰면 사라지는 병합 키).
+- 제안에는 주제 이름만 있어 범위를 여기서 정했다. 축과 파서 넷(PyYAML · js-yaml · go-yaml v3 · `sigs.k8s.io/yaml`)은 02번과 같다.
+- 들여쓰기로 짜는 매핑과 시퀀스의 구조, 태그(`!!` · `%TAG`)와 지시문의 자세한 문법, 플로 꼴의 문법은 뺐다.
+- 파일: `1-question.md`(9문항) · `2-summary.md`(448줄) · `3-answer.md` · `4-study.md`(절 8개 + 통합) · `metadata.md`. 갈래 목록(`README.md`)에 03번 줄을 더했다.
+
+### 꼴에서 정한 것
+
+- 절 골격 · 세 층의 이름 · 질문 글의 꼴은 01 · 02번을 그대로 따랐다.
+- 출력의 줄은 파서가 받은 값을 JSON 꼴로(키는 글자 차례로) 찍은 것이다. 02번은 값마다 타입을 앞에 붙였지만 이 주제는 구조가 요점이라 붙이지 않았다. 네 줄이 글자까지 같으면 스크립트가 `all four` 한 줄로 줄여 찍는다(분량을 450줄 아래로 맞추려는 것이다). 도우미 `lib.sh` 의 전문은 싣지 않고 이 규칙을 글로 적었다.
+- 정리 글과 정답 글의 출력 블록은 틀에 실행 결과 파일을 끼워 넣어 만들었다(손으로 옮긴 글자가 없다).
+- 질문 2 · 3 · 4 · 5 · 6 · 8 은 정리 글의 표와 글자가 다른 입력을 쓴다. 그 입력을 그대로 돌린 출력(`q-checks.sh`)을 정답 글에 실었다. 질문 9 의 파일은 `e9-config.sh` 로 돌렸다. 질문 5 · 6 · 8 은 입력이 둘 ~ 셋이라 질문의 몸 안에 코드 블록을 따로 두고 (가) · (나) · (다)로 불렀다.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/` · `history/` · `issue/` 에서 앵커 · 별칭 · 병합 키 · merge key · billion laughs · `safe_load_all` · `loadAll` · 여러 문서를 찾았다. 판정은 (나)에 가깝다 — YAML 의 앵커 · 병합 · 여러 문서를 다룬 글은 없고, 닿는 글이 셋 있어 가리켰다.
+- `cs/security/23-deserialization-and-parser-attacks` 가 XML 의 엔티티 폭탄(billion laughs)을 다룬다. 같은 꼴이라는 것만 적고 가리켰다. YAML 별칭의 실측은 여기에만 있다.
+- `01-json-grammar-numbers-and-duplicates` 가 중복 키를 다룬다. 표시 줄 없이 이어 붙인 파일이 중복 키가 되는 자리에서 가리켰다.
+- `02-yaml-scalars-and-implicit-typing` 이 플레인 스칼라의 첫 글자(`*`)와 따옴표로 적은 키를 다룬다. 다시 설명하지 않고 가리켰다.
+- `issue/cross-cutting/security/verify-what-you-use` 의 정답 글에 "앵커 · 별칭 · 병합 키 · 중복 키 거절"이 한 줄 있다(Go 의 노드를 직접 도는 검사 코드의 주석). 설명은 없어 겹치지 않는다.
+
+### 연 출처
+
+원문을 받아 읽었다(받은 날의 시계는 2027-01-02).
+
+- YAML 1.2.2 — 3.2.2.2 Anchors and Aliases · 3.3.1 · 6.9.2 Node Anchors · 7.1 Alias Nodes · 9.1(9.1.1 ~ 9.1.5) · 9.2 Streams. 본문에 merge 라는 낱말이 없는 것도 확인했다. <https://yaml.org/spec/1.2.2/>
+- YAML 1.1 의 Merge Key 유형 문서(Working Draft 2005-01-18)와 유형 목록("The use of these tags is not mandatory."). <https://yaml.org/type/merge.html> · <https://yaml.org/type/>
+- YAML 1.1 명세 — 받아 두었고 인용하지는 않았다. <https://yaml.org/spec/1.1/>
+- PyYAML 문서(`load_all` · Aliases · recursive objects)와 6.0.1 의 `composer.py`(같은 이름의 앵커를 거절) · `constructor.py`(`flatten_mapping`) · `resolver.py`(`<<` 의 정규식) · `representer.py`(`alias_key` · `ignore_aliases`). 공식 저장소의 태그에서 받았다. <https://pyyaml.org/wiki/PyYAMLDocumentation>
+- js-yaml 4.1.0 의 README(`load` 의 NOTE · `loadAll` · `noRefs`) · `lib/schema/default.js` · `lib/type/merge.js` · `lib/loader.js`(`mergeMappings`).
+- go-yaml v3.0.1 의 `decode.go`(별칭의 비율 · `alias` · 병합을 마지막에 돌리는 자리) · `yaml.go`(`Unmarshal` 의 주석). go-yaml v2.4.2 의 `decode.go`(반복문 안의 병합).
+- `sigs.k8s.io/yaml` 의 README 와 v1.6.0 의 `yaml.go`.
+- Compose 명세 `10-fragments.md` · `11-extension.md`. 공식 저장소에서 받았다.
+- 쿠버네티스 문서 Managing Workloads 의 "separated by ---". <https://kubernetes.io/docs/concepts/workloads/management/>
+- GitHub 문서 Reusing workflow configurations 의 "YAML anchors and aliases". <https://docs.github.com/en/actions/reference/workflows-and-actions/reusing-workflow-configurations>
+- yamllint 문서의 `anchors` · `key-duplicates`. <https://yamllint.readthedocs.io/en/stable/rules.html>
+
+### 돌린 실험과 돌리지 못한 것
+
+- 환경: Python 3.12.3 · Node v18.19.1 · Go 1.27.1 · PyYAML 6.0.1(순수 파이썬 `SafeLoader`) · js-yaml 4.1.0 · `gopkg.in/yaml.v3` v3.0.1 · `sigs.k8s.io/yaml` v1.6.0(`go.yaml.in/yaml/v2` v2.4.2) · Ubuntu 24.04.5 LTS. `env -i` 에 `PATH` · `HOME` · `LC_ALL=C.UTF-8` · `TZ=UTC`.
+- 돌린 것: 별칭과 같은 객체인가(`e1`) · 별칭의 규칙(`e2`) · 병합 키와 스키마(`e3`) · 병합의 가장자리(`e4`) · 문서의 표시 줄(`e5`) · 하나만 읽는 함수(`e6`) · 겹친 별칭(`e7` — 세 · 네 · 여섯 층, 가장 큰 값이 약 4.7MB) · 생성기(`e8`) · 손으로 쓴 설정 파일(`e9` — 질문 9) · 질문의 입력(`q-checks`) · 작은 확인 열네 가지(`v-more` — 자기를 가리키는 값 · 잇달아 병합 · 빈 값으로 덮기 · 깨진 셋째 문서 · 다섯 층 · 단계 학습의 바꾼 질문에 적은 답 등).
+- 출력은 고친 글자가 없다.
+- 돌리지 않은 것: 루비의 Psych, 자바의 SnakeYAML, PyYAML 의 C 로더, ruamel.yaml, npm 의 `yaml`, go-yaml v4, `kubectl` · `docker compose` · GitHub Actions · yamllint(문서의 문장만 인용했다). Docker 는 쓰지 않았다. 겹친 별칭은 여섯 층까지만 돌렸다("층을 셋 더 쌓으면 기가바이트"는 열 배씩의 셈이다).
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래는 그 영역의 검증 브랜치가 병합된 뒤 넣으면 좋은 한 줄이다.
+
+- `languages/config-formats/02-yaml-scalars-and-implicit-typing/2-summary.md` 의 들머리("뒤로는 같은 갈래의 03번")와 (2)절의 "`*` 는 별칭의 표시(이 갈래 03번)" — 03번으로 가는 링크.
+- `cs/security/23-deserialization-and-parser-attacks/2-summary.md` 의 엔티티 폭탄 줄 아래 — "YAML 의 별칭으로도 같은 꼴이 된다. 파서마다의 실측은 `languages/config-formats/03-yaml-anchors-merge-and-multi-document`".
+- `cs/reliability/54-container-orchestration-and-reconciliation/2-summary.md` 의 관련 자료 — 매니페스트를 `---` 로 나눈 파일을 읽는 함수와 빈 문서로 같은 주제.
+- `cs/reliability/56-configuration-change-safety/2-summary.md` 의 관련 자료 — 공통 덩이를 병합 키로 쓸 때 오류 없이 값이 달라지는 자리로 같은 주제.
+
+### 확인하지 못한 것
+
+- 아래는 실행 결과뿐이고 문서에서 근거를 찾지 못해 글에 「이 PC의 관찰」로 적었다 — `yaml.v3` 의 `Decoder` 가 앞 문서의 앵커를 뒤 문서의 별칭에서 푸는 것, js-yaml 만 점이 든 앵커 이름(`x.1`)을 받고 PyYAML 과 Go 쪽이 거절하는 것(스캐너의 소스는 읽지 않았다), `yaml.v3` 의 `Marshal` 이 같은 맵을 두 번 풀어 쓰는 것, PyYAML 과 `yaml.v3` 가 `...` 뒤의 `---` 없는 문서를 거절하는 것.
+- `yaml.v3` 가 별칭마다 값을 새로 만든다는 것은 실행 결과와 `decode.go` 의 `alias` 함수(가리킨 노드를 다시 `unmarshal`)로 적었다. 맵이 아닌 다른 그릇(구조체의 포인터 칸)에서도 같은지는 보지 않았다.
+- `sigs.k8s.io/yaml` 이 `<<` 를 만난 자리에서 합친다는 것은 그 라이브러리가 부르는 go-yaml v2.4.2 의 `decode.go` 로 적었다. `kubectl` 이나 API 서버가 매니페스트를 읽는 전체 경로는 돌리지 않았다.
+- Compose 명세의 두 인용("YAML merge only applies to mappings …" · "Anchor resolution takes place before variables interpolation …")은 원문에서 링크가 걸린 낱말(`[YAML merge](…)` · `[variables interpolation](…)`)의 링크 표기를 빼고 적었다. js-yaml 의 README 인용은 원문의 굵은 글씨 표시를 그대로 두었다.
+- GitHub 문서의 그 쪽에 병합 키가 나오지 않는다는 것은 받은 글에서 merge 를 찾아 없음을 본 것이다. GitHub Actions 가 병합 키를 받는지는 확인하지 않았고 글에도 적지 않았다.
+- 쿠버네티스 · GitHub · Compose 의 글은 판이 없는 살아 있는 문서라 받은 날의 글이다.
+- PyYAML 의 `safe_load_all` 이 문서를 하나씩 건넨다는 것은 실행 결과(깨진 셋째 문서 앞의 둘이 건네졌다)로 적었다. 문서에서 "게으르게 읽는다"는 문장은 찾지 않았다.
+- `languages/` 는 검사기의 `check_notes.py --all` 이 보지 않는다. 번호 일치(질문 9 = 정답 9) · 단계 학습의 꼴(검사기의 `study_errors` 를 직접 불러 오류 0) · 언어 태그 없는 울타리 0 · 상대 링크의 실재 · 영문 인용 서른 개와 받은 원문의 글자 대조는 따로 했다. 질문 글의 꼴 검사(`check_question_form.py`)는 이 폴더를 본다.
+- 초안 날짜는 작업의 기준일(2026-12-31)로 적었고, 실험을 돌리고 출처를 받은 날의 시계는 2027-01-02 였다. 글의 「실행 환경」에는 시계의 날짜를 적었다.
