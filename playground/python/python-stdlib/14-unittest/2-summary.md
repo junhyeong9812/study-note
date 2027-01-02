@@ -164,6 +164,7 @@ call_count                                     → 2
 
 - `assert_called_once_with(123)` 은 「정확히 한 번, 그 인자로」 불렸는지 본다.
 - `call(...)` 은 기대하는 호출 꼴을 적는 도우미다.
+- `assert_has_calls` 는 적어 준 호출들이 기록 안에 **붙어서** 이 차례로 있는지 본다 — 앞뒤에 다른 호출이 더 있는 것은 괜찮지만, 사이에 다른 호출이 끼면 실패한다(`1`, `2`, `3` 으로 세 번 부른 뒤 `[call(1), call(3)]` 을 넘기면 실패한다).
 
 `MagicMock` 은 `Mock` 에 매직 메서드까지 마련해 둔 것이다.
 
@@ -174,7 +175,7 @@ mock.__getitem__.return_value = 'value' → mock[0] 이 'value'
 ```
 
 - `len()` · `[]` 같은 문법은 객체의 `__len__` · `__getitem__` 을 부른다.
-- 평범한 `Mock` 은 이런 매직 메서드를 자동으로 마련하지 않으므로 `len(Mock())` 은 `TypeError` 가 난다(원본에 근거 없음 — 추론).
+- 평범한 `Mock` 은 이런 매직 메서드를 자동으로 마련하지 않으므로 `len(Mock())` 은 `TypeError: object of type 'Mock' has no len()` 이 난다(Python 3.12.3 으로 돌려 확인했다).
 
 > **Mock 객체** — 진짜 객체 자리를 대신 채우며 돌려줄 값을 정할 수 있고 불린 기록을 남기는 가짜 객체다.\
 > 예: `Mock()` · `MagicMock()`.
@@ -203,7 +204,7 @@ def test_process_user(self, mock_get):     ← 바꿔 끼운 Mock 이 인자로 
 - `patch('모듈.이름')` 은 그 모듈의 그 이름을 테스트 동안만 `MagicMock` 으로 바꾸고, 끝나면 되돌린다.
 - 데코레이터로 쓰면 바꿔 끼운 Mock 이 테스트 메서드의 인자로 들어온다.
 - `process_user` 는 부를 때마다 자기 모듈에서 `get_user_data` 라는 이름을 찾는다. 그래서 그 모듈의 이름을 바꾸면 가짜가 불린다.
-- 경로는 「정의된 위치」가 아니라 「쓰이는 위치」를 적는다. `a.py` 가 `b` 모듈을 쓰면 `'a.b'` 로 patch 한다.
+- 경로는 「정의된 위치」가 아니라 「쓰이는 위치」를 적는다. `a.py` 가 `b` 모듈을 쓰면 `'a.b'` 로 patch 한다(원본의 표기다 — 정확한 갈림은 「어디서 틀리나 3」에 적었다).
 - `'__main__.…'` 경로는 그 파일을 스크립트로 직접 돌려 모듈 이름이 `__main__` 일 때만 맞는다.
 - f-string 에 `bytes` 를 넣으면 `b'...'` 꼴 그대로 문자열에 들어간다. 그래서 기대 문자열에도 `b'…'` 가 들어 있다.
 
@@ -316,8 +317,13 @@ if __name__ == '__main__':
 ### 3. patch 경로를 정의된 곳으로 적는다
 
 `patch` 는 「쓰이는 위치」의 이름을 바꾼다.
-`a.py` 에서 `b` 모듈을 쓰면 `'b.…'` 가 아니라 `'a.b'` 로 patch 한다.
+원본은 「`a.py` 에서 `b` 모듈을 쓰면 `'a.b'` 로 patch 한다」고 적는다.
+`unittest.mock` 문서의 「Where to patch」는 이것을 「이름을 **찾는** 곳을 고친다」로 적고 두 경우로 가른다.
+`a.py` 가 `from b import f` 로 가져와 `f()` 로 부르면 `a` 모듈에 `f` 라는 이름이 생기므로 `'a.f'` 를 고친다.
+`a.py` 가 `import b` 로 가져와 `b.f()` 로 부르면 부를 때마다 `b` 모듈에서 `f` 를 찾으므로 `'b.f'` 를 고치면 된다 — 이때는 정의된 곳이 곧 찾는 곳이다.
+원본의 `'a.b'` 도 이 경우에 먹힌다 — `a` 모듈의 `b` 라는 이름, 곧 모듈 전체가 Mock 으로 바뀌어 `b.f()` 도 가짜가 된다(돌려 확인했다).
 원본의 `'__main__.get_user_data'` 는 파일을 스크립트로 돌릴 때만 맞다 — 다른 모듈에서 import 해 돌리면 모듈 이름이 달라 경로를 고쳐야 한다.
+같은 파일을 `test_calc.py` 로 저장해 `pytest` 로 돌리면 `test_process_user` 만 `AttributeError: <module 'pytest.__main__' …> does not have the attribute 'get_user_data'` 로 실패한다(pytest 9.2.0) — 그때의 `__main__` 은 pytest 의 시작 모듈이기 때문이다.
 
 ### 4. assertEqual 의 인자 순서
 
@@ -343,11 +349,12 @@ subTest 없이 반복문 안에서 assert 하면 첫 실패에서 메서드가 �
 ### 8. 원본 주석의 실행 결과 목록
 
 원본의 주장 → 「15개를 돌리고 `OK (skipped=2)`, 테스트 이름이 정의한 순서대로 `... ok` 로 나온다」.
-왜 의심스러운가 →
-- 다섯 클래스의 `test_` 메서드를 세면 6 + 2 + 5 + 1 + 2 = **16** 개다(아래 표). 15 와 맞지 않는다.
+돌려 보면 다르다(Python 3.12.3) →
+- 다섯 클래스의 `test_` 메서드를 세면 6 + 2 + 5 + 1 + 2 = **16** 개다(아래 표). 돌린 출력도 `Ran 16 tests` 이고 마지막 줄은 「테스트 결과: 16개 실행, 0개 실패, 0개 에러, 2개 스킵」이다.
 - 목록에 `test_magic_mock` · `test_side_effect` · `test_call_args` · `test_even_numbers` · `test_conditional` 이 빠져 있고, 마지막 `print` 의 「테스트 결과: …」 줄도 없다.
-- `loadTestsFromTestCase` 는 기본적으로 메서드를 이름순으로 정렬해 모으므로 정의한 순서와 다를 수 있다(확인 필요).
-- 건너뛴 줄의 꼴 · 테스트 이름 옆 클래스 표기 · 걸린 시간은 파이썬 버전과 환경에 따라 달라진다(확인 필요).
+- `loadTestsFromTestCase` 는 메서드를 이름순으로 정렬해 모은다(`unittest` 문서: 테스트가 도는 차례는 메서드 이름을 문자열의 차례로 정렬해 정한다). 그래서 `TestCalculator` 는 `test_add` · `test_collections` · `test_comparisons` · `test_divide` · `test_divide_by_zero` · `test_is_positive` 차례로 돌아 원본 주석의 차례(정의한 순서)와 다르다. 클래스끼리는 스위트에 넣은 차례 그대로다.
+- 한 줄의 꼴도 다르다 — 3.12.3 에서는 `test_add (__main__.TestCalculator.test_add) ... ok` 처럼 클래스와 메서드의 경로가 붙고, 건너뛴 줄은 `... skipped '조건부 스킵'` 처럼 이유가 붙는다. 걸린 시간은 돌릴 때마다 다르다(`0.002s` 가 나왔다).
+- `=== unittest 실행 ===` 과 「테스트 결과: …」 는 표준 출력으로, 테스트마다의 줄은 표준 오류로 나간다 — 출력을 파이프나 파일로 돌리면 두 흐름의 차례가 화면에서 볼 때와 달라질 수 있다.
 
 | 클래스 | `test_` 메서드 수 |
 |---|---|
@@ -360,7 +367,8 @@ subTest 없이 반복문 안에서 assert 하면 첫 실패에서 메서드가 �
 ### 9. 파일 이름을 `unittest.py` 로 짓는다
 
 스크립트를 돌리면 그 파일이 있는 폴더가 모듈 검색 경로의 맨 앞에 온다.
-그래서 `import unittest` 가 표준 라이브러리 대신 자기 파일을 가져와 `unittest.TestCase` 를 찾지 못할 수 있다(원본에 근거 없음 — 추론).
+그래서 `import unittest` 가 표준 라이브러리 대신 자기 파일을 가져온다.
+정답 코드를 `unittest.py` 로 저장해 돌리면 둘째 import 줄에서 `ModuleNotFoundError: No module named 'unittest.mock'; 'unittest' is not a package` 로 멈춘다(Python 3.12.3 으로 돌려 확인했다).
 연습 파일은 `test_calc.py` 처럼 다른 이름으로 짓는다.
 
 ## 구현 세부사항 대 언어 보장
@@ -371,8 +379,8 @@ subTest 없이 반복문 안에서 assert 하면 첫 실패에서 메서드가 �
 | `patch` 는 끝나면 원래 이름으로 되돌린다 | `unittest.mock` 의 문서화된 동작 |
 | `Mock` 은 없는 속성을 자동으로 만든다 · `MagicMock` 은 매직 메서드까지 마련한다 | `unittest.mock` 의 문서화된 동작 |
 | f-string 에 `bytes` 를 넣으면 `b'…'` 꼴이 된다 | 언어 — `bytes` 의 문자열 변환 규칙 |
-| `loadTestsFromTestCase` 가 메서드를 이름순으로 모은다 | `TestLoader` 의 기본 설정 — 바꿀 수 있다(확인 필요) |
-| `verbosity=2` 의 한 줄 형식 · 건너뜀 표기 | 파이썬 버전마다 다르다(확인 필요) |
+| `loadTestsFromTestCase` 가 메서드를 이름순으로 모은다 | `TestLoader` 의 기본 설정 — 비교 함수를 담는 `sortTestMethodsUsing` 속성으로 바꿀 수 있다(`unittest` 문서) |
+| `verbosity=2` 의 한 줄 형식 · 건너뜀 표기 | 문서가 꼴을 정해 두지 않았다 — 3.12.3 의 꼴은 「어디서 틀리나 8」에 적었다(다른 판은 돌려 보지 않았다) |
 | 걸린 시간(원본의 `0.01s`) | 실행 환경에 따라 다르다 — 보장 없음 |
 
 ## 언제 쓰고 언제 안 쓰나
@@ -422,11 +430,11 @@ subTest 없이 반복문 안에서 assert 하면 첫 실패에서 메서드가 �
 
 ## 더 들어가면
 
-- `tearDown` 은 테스트가 실패해도 `setUp` 이 성공했다면 불린다 (확인 필요).
-- `self.addCleanup(함수)` 로 정리 동작을 등록하면 `setUp` 도중 실패해도 정리가 돌게 할 수 있다 (확인 필요).
-- `patch` 는 데코레이터 말고 `with patch('…') as m:` 컨텍스트로도 쓸 수 있다 (확인 필요).
-- `patch(..., autospec=True)` 나 `create_autospec` 을 쓰면 진짜 함수의 인자 꼴을 따르는 Mock 이 되어 엉뚱한 인자로 부른 실수를 잡는다 (확인 필요).
-- 최근 버전의 Mock 은 `assert` 로 시작하는 오타 속성(`assret_called` 등)에 접근하면 자동 생성 대신 `AttributeError` 를 낸다 (확인 필요).
-- 명령줄에서 `python -m unittest` 로 돌리면 `test*.py` 파일을 찾아 돌리는 자동 탐색을 쓸 수 있다 (확인 필요).
-- `pytest` 는 맨 `assert` 문을 고쳐 써서 실패 때도 양쪽 값을 보여 주고, `unittest` 로 쓴 테스트도 대체로 그대로 돌린다 (확인 필요).
-- `TextTestRunner` 의 기본 출력 대상은 표준 오류(`stderr`)다 (확인 필요).
+- `tearDown` 은 테스트가 실패해도 `setUp` 이 성공했다면 불린다 — `unittest` 문서가 그렇게 적고, 돌려 보면 `setUp` 에서 예외가 난 테스트는 본문도 `tearDown` 도 돌지 않는다.
+- `self.addCleanup(함수)` 로 정리 동작을 등록하면 `setUp` 도중 실패해도 정리가 돈다(`unittest` 문서) — 실패하기 전에 등록해 둔 것만 돈다. 정리 함수는 `tearDown` 뒤에, 등록한 차례의 거꾸로 불린다.
+- `patch` 는 데코레이터 말고 `with patch('…') as m:` 컨텍스트로도 쓸 수 있다 — 블록 안에서만 가짜이고 블록을 나오면 원래대로 돌아온다(돌려 확인했다).
+- `patch(..., autospec=True)` 나 `create_autospec` 을 쓰면 진짜 함수의 인자 꼴을 따르는 Mock 이 되어 엉뚱한 인자로 부른 실수를 잡는다 — 인자 둘을 받는 함수의 `create_autospec` 을 인자 하나로 부르면 `TypeError: missing a required argument: 'b'` 다(돌려 확인했다).
+- Mock 은 `assert` · `assret` · `asert` · `aseert` · `assrt` 로 시작하는 이름에 접근하면 자동 생성 대신 `AttributeError` 를 낸다(`unittest.mock` 문서). `assert` · `assret` 는 3.5 부터, 나머지 셋은 3.10 부터 막는다(CPython 소스의 판마다 견주었다) — 3.5 앞에는 `assret_called` 같은 오타가 조용히 통과했다. `Mock(unsafe=True)` 로 만들면 이 검사가 꺼진다.
+- 명령줄에서 `python -m unittest` 로 돌리면 `test*.py` 파일을 찾아 돌리는 자동 탐색을 쓴다(`unittest` 문서: `python -m unittest` 는 `python -m unittest discover` 와 같고, 파일 이름 패턴의 기본값이 `test*.py` 다).
+- `pytest` 는 맨 `assert` 문을 고쳐 써서 실패 때도 양쪽 값을 보여 주고, `unittest` 로 쓴 테스트도 대체로 그대로 돌린다 — 정답 코드를 `test_calc.py` 로 저장해 `pytest` 로 돌리면 `1 failed, 13 passed, 2 skipped, 4 subtests passed` 다(pytest 9.2.0). 실패한 하나는 「어디서 틀리나 3」의 `'__main__.…'` 경로다.
+- `TextTestRunner` 의 기본 출력 대상은 표준 오류(`stderr`)다(`unittest` 문서: `stream` 이 `None` 이면 `sys.stderr` 를 쓴다).

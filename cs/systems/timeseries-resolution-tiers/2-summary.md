@@ -191,7 +191,7 @@ SELECT bucket, maxMerge(max_v) AS mx,
 FROM metrics_1m GROUP BY bucket;
 ```
 
-`quantilesTDigestState`가 위 §3의 "머지 가능한 스케치"에 해당한다. avg를 `sumMerge/countMerge`로 계산하는 것도 §3의 "avg는 sum/count로"를 그대로 옮긴 것이다.
+`quantilesTDigestState`가 위 「계층적 재집계(rollup of rollup)가 성립하는가 — 함수별 정리」의 "머지 가능한 스케치"에 해당한다. avg를 `sumMerge/countMerge`로 계산하는 것도 같은 표의 "avg는 sum/count로"를 그대로 옮긴 것이다.
 
 #### 다른 스택도 같은 원리
 
@@ -200,7 +200,7 @@ FROM metrics_1m GROUP BY bucket;
 ──────────────────────────────────────────────────────────────
 Prometheus             recording rule 로 사전 집계, 장기 보관은 별도 계층에서
                        count/sum/min/max 로 다운샘플링
-VictoriaMetrics        다운샘플링 주기 설정
+VictoriaMetrics        다운샘플링 주기 설정 (Enterprise — 구간마다 마지막 샘플 하나만 남긴다)
 TimescaleDB            continuous aggregate + 계층적 continuous aggregate
 InfluxDB               continuous query / task
 ```
@@ -266,8 +266,8 @@ InfluxDB               continuous query / task
 
 ### 관련 자료
 
-- 형제 주제 `clickhouse-mergetree`(이 배치에서 함께 이관) — `AggregatingMergeTree`·materialized view가 이 설계의 표준 구현체다. *(이관 후 systems/ 하위 — 지금은 텍스트 참조)*
-- 형제 주제 `lsm-merge-model`(이 배치에서 함께 이관) — 롤업 테이블도 파트 병합 위에서 돌아가므로 병합 비용 이해가 밑바탕이 된다. *(지금은 텍스트 참조)*
+- 형제 주제 [`../clickhouse-mergetree/`](../clickhouse-mergetree/) — `AggregatingMergeTree`·materialized view가 이 설계의 표준 구현체다.
+- 형제 주제 [`../../data-structure/lsm-merge-model/`](../../data-structure/lsm-merge-model/) — 롤업 테이블도 파트 병합 위에서 돌아가므로 병합 비용 이해가 밑바탕이 된다.
 
 ---
 
@@ -278,7 +278,7 @@ InfluxDB               continuous query / task
 - **해상도 계층(resolution tier)** — 조회 창 크기에 대응하는 여러 집계 단위(raw·10s·1m·5m·1h).
 - **쿼리 라우터(query router)** — 조회 창을 보고 어느 계층을 읽을지 자동 선택하는 층.
 - **rollup of rollup(계층적 재집계)** — 이미 집계된 계층을 다시 더 성긴 계층으로 집계하는 것.
-- **머지 가능한 스케치(mergeable sketch)** — 부분 집계 상태를 저장해 나중에 합쳐도 정확한 근사 자료구조(t-digest·HLL).
+- **머지 가능한 스케치(mergeable sketch)** — 부분 집계 상태를 저장해 나중에 합쳐도 정확도가 유지되는 근사 자료구조(t-digest·HLL).
 - **t-digest / HDR 히스토그램** — 분위수(p95·p99)를 근사·머지 가능하게 저장하는 스케치.
 - **HyperLogLog(HLL)** — 고유 개수(distinct count)를 근사·머지 가능하게 세는 스케치.
 - **avg of avgs 함정** — 버킷별 샘플 수가 다를 때 평균의 평균이 가중치가 깨져 틀리는 것.
@@ -300,5 +300,5 @@ InfluxDB               continuous query / task
 
 원고 출처: 개인 학습 노트 「시계열/관제 제품의 해상도 계층 설계」 · 이관일 2026-09-16.\
 본문 절들(문제 설정·해상도 계층·스파이크 보존·감지/조회 분리·구현 형태)은 **원고**를 고쳐 쓴 것이다(문체·순서·표·SQL 유지).\
-원고의 사내 문서 참조(「02번 MergeTree」)는 형제 노트 이름으로 옮기고, 아직 이관 전인 것은 텍스트로 두었다.\
+원고의 사내 문서 참조(「02번 MergeTree」)는 형제 노트 이름으로 옮겼다.\
 「한눈에」의 지도 줌 비유는 **Claude가 원고 이해를 돕기 위해 새로 그린 것**이며, 원고에 없던 지식은 맨 끝 `[Claude 추가]`에만 둔다.

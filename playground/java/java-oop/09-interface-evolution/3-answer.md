@@ -33,7 +33,7 @@ true
 
 **왜 그런가**
 `validateNotEmpty("hello")` 는 `checkNotNull` 이 `true`, `isBlank()` 가 `false` 라서 `true` 다.
-`validateNotEmpty("")` 는 빈 문자열이 공백뿐인 것으로 보아 `isBlank()` 가 `true` 이므로 `false` 다.
+`validateNotEmpty("")` 는 빈 문자열에도 `isBlank()` 가 `true` 이므로(`isBlank()` 는 비었거나 공백뿐이면 `true`) `false` 다.
 `validateLength("hello", 3, 10)` 은 길이 5 가 3 이상 10 이하이므로 `true` 다.
 람다는 추상 메서드 `validate` 의 본문인데, 두 `default` 메서드는 `validate` 를 부르지 않는다.
 그래서 「알파벳만 통과」 규칙은 세 결과에 아무 영향도 주지 않는다.
@@ -473,7 +473,7 @@ public class Main {
 - `checkNotNull` 은 `private` 이라 `Validator` 안에서만 쓰인다. `sanitize` 는 선언만 있고 쓰이지 않는다.
 - `record` 는 암묵적 `final` 이라 sealed 의 자식으로 곧바로 알맞고, `Triangle` 은 `non-sealed` 로 아래를 연다.
 - `switch` 에 `default` 를 두지 않았기에, 명단에 구현체를 더하면 이 `switch` 가 컴파일 오류로 알려 준다.
-- 타임라인의 「Java 14: @Preview」 줄은 원본을 그대로 옮긴 것이며, 사실 여부는 따로 확인할 거리다 (2-summary 「어디서 틀리나 6」).
+- 타임라인의 「Java 14: @Preview」 줄은 원본을 그대로 옮긴 것이며 사실과 다르다 — sealed 의 첫 프리뷰는 Java 15 다 (2-summary 「어디서 틀리나 6」).
 
 ## 실행 검증
 

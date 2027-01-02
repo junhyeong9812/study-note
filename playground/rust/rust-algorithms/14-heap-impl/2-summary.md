@@ -242,18 +242,18 @@ fn main() {
 
 `BinaryHeap<Reverse<i32>>` 의 `pop` 은 `Option<Reverse<i32>>` 를 돌려준다.
 `i32` 가 필요하면 `Some(Reverse(v))` 패턴으로 꺼내거나 `.0` 으로 꺼낸다.
-`peek().unwrap().0` 처럼 `.0` 을 빠뜨리면 타입이 맞지 않는다.
+`peek().unwrap().0` 에서 `.0` 을 빠뜨리면 `&Reverse<i32>` 가 남는다 — `i32` 자리에 넣으면 타입이 맞지 않고, `{}` 로 찍을 수도 없다(`Reverse` 는 `Display` 를 구현하지 않는다).
 
 ### 3. `sift_up` 에서 `idx > 0` 검사를 빼먹는다
 
 부모 번호 `(idx - 1) / 2` 는 `idx` 가 0 이면 `0 - 1` 을 계산하게 된다.
-`usize` 는 음수를 담을 수 없어 이 뺄셈은 넘침(overflow)이다.
+`usize` 는 음수를 담을 수 없어 이 뺄셈은 넘침(overflow)이다 — 디버그 빌드에서는 그 자리에서 패닉하고, 릴리스 빌드에서는 아주 큰 수로 감싸 돌아 뒤따르는 `self.data[parent]` 가 범위를 벗어나 패닉한다.
 그래서 루프 조건 `while idx > 0` 이 루트에서 멈추게 하는 안전장치 노릇도 한다.
 
 ### 4. `sift_down` 에서 한쪽 자식하고만 비교한다
 
 두 자식 중 **더 작은 쪽**과 바꿔야 한다.
-더 큰 자식과 바꾸면 그 자식이 다른 자식보다 커진 채 부모가 되어 힙 속성이 깨진다.
+더 큰 자식과 바꾸면 그 자식이 다른 자식보다 큰 채로 부모가 되어 힙 속성이 깨진다.
 또 `left < len` · `right < len` 검사 없이 인덱싱하면 범위를 벗어나 패닉이 난다.
 
 ### 5. 힙 배열이 정렬되어 있다고 생각한다
@@ -289,8 +289,8 @@ Top K 는 힙 크기를 k 로 묶어 O(n log k) 가 된다.
 | `BinaryHeap` 은 최대 힙이고 `pop` 은 가장 큰 값을 꺼낸다 | 표준 라이브러리 API 문서가 정한 동작 |
 | `Reverse` 로 감싸면 비교가 뒤집힌다 | 표준 라이브러리 `std::cmp::Reverse` 의 정의 |
 | 부모 `(i-1)/2`, 자식 `2i+1` · `2i+2` | 이 문서의 직접 구현(`MinHeap`)의 설계 — 표준 `BinaryHeap` 이 내부에서 같은 배치를 쓰는지는 API 가 약속하지 않는다 (확인 필요) |
-| push · pop 은 O(log n) | 원본 팁의 주장. 직접 구현에는 맞는다. 표준 `BinaryHeap` 의 `push` 는 문서에서 기대 비용을 더 낮게 적는다는 말이 있다 (확인 필요) |
-| `usize` 에서 `0 - 1` 은 넘침이다 | 언어(타입 범위)가 정한다. 넘침 때 패닉하는지 감싸 도는지는 빌드 설정에 달렸다 (확인 필요) |
+| push · pop 은 O(log n) | 원본 팁의 주장. 직접 구현에는 맞는다. 표준 `BinaryHeap` 의 문서는 `pop` 을 최악 O(log n), `push` 를 기대 비용 O(1)(넣는 순서가 고루 섞였을 때의 평균 — 오름차순으로만 넣는 최악에는 한 번당 O(log n))로 적는다 |
+| `usize` 에서 `0 - 1` 은 넘침이다 | 언어(타입 범위)가 정한다. 넘침 때 패닉하는지 감싸 도는지는 빌드 설정에 달렸다 — 디버그 빌드는 패닉(`attempt to subtract with overflow`), `--release` 빌드는 감싸 돈다(The Rust Programming Language 3.2 절 · rustc 1.92 로 확인) |
 | 직접 구현의 `pop` 반복은 오름차순 | `MinHeap` 코드의 동작 — `sift_up` · `sift_down` 이 힙 속성을 지키기 때문 |
 
 ## 언제 쓰고 언제 안 쓰나
@@ -341,9 +341,9 @@ Top K 는 힙 크기를 k 로 묶어 O(n log k) 가 된다.
 
 ## 더 들어가면
 
-- 표준 `BinaryHeap` 에는 `into_sorted_vec` · `into_vec` · `from(Vec)` 같은 메서드가 있다 (확인 필요).
-- `Vec` 에서 한꺼번에 힙을 만드는 bottom-up heapify 는 O(n) 이라고 알려져 있다 — 원소를 하나씩 push 하는 O(n log n) 보다 빠르다 (확인 필요).
-- `BinaryHeap::iter()` 는 정해지지 않은 순서로 돈다고 문서가 적는다 (확인 필요).
+- 표준 `BinaryHeap` 에는 `into_sorted_vec`(오름차순 `Vec`) · `into_vec`(순서를 정하지 않은 내부 배열 그대로) · `from(Vec)` 같은 메서드가 있다.
+- `Vec` 에서 한꺼번에 힙을 만드는 `BinaryHeap::from(vec)` 은 제자리에서 O(n) 에 끝난다고 표준 문서가 적는다 — 원소를 하나씩 push 할 때의 최악 O(n log n) 보다 빠르다.
+- `BinaryHeap::iter()` 는 정해지지 않은 순서(arbitrary order)로 돈다고 문서가 적는다.
 - 같은 값(동률)이 여럿일 때 어느 것이 먼저 나오는지 `BinaryHeap` 은 보장하지 않는 것으로 안다 — 안정 정렬이 아니다 (확인 필요).
-- 직접 정의한 구조체를 `BinaryHeap` 에 넣으려면 `Ord` 를 구현해야 한다. `f64` 는 `Ord` 가 아니라 그대로 넣을 수 없다 (확인 필요).
+- 직접 정의한 구조체를 `BinaryHeap` 에 넣으려면 `Ord` 를 구현해야 한다(`push` 가 `T: Ord` 를 요구한다). `f64` 는 `Ord` 가 아니라 그대로 넣으면 컴파일 오류다.
 - 다익스트라 최단 경로는 `BinaryHeap<Reverse<(거리, 노드)>>` 꼴을 흔히 쓴다 (확인 필요).

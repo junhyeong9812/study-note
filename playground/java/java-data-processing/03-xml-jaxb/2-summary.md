@@ -107,7 +107,8 @@ private List<JaxbBook> books;   ◀──▶      <book …>…</book>    ← bo
 
 - JAXB 가 무엇을 매핑 대상으로 볼지는 접근 방식이 정한다.
 - 기본값은 `PUBLIC_MEMBER` 라서 public getter/setter 도 매핑 대상으로 본다.
-- 그래서 필드에 어노테이션을 붙이고 같은 이름의 public getter 도 두면, 같은 값이 두 번 매핑되는 문제가 생길 수 있다.
+- 그래서 필드에 어노테이션을 붙이고 같은 이름의 public getter/setter 쌍도 두면, 같은 값이 두 번 매핑 대상으로 잡힌다.
+  getter 만 있고 setter 가 없으면 쌍이 아니라서 겹치지 않는다(「어디서 틀리나」 3).
 - `FIELD` 를 쓰면 필드를 직접 읽고 쓰므로 getter 가 없어도 된다(`JaxbBook` 은 setter 가 없다).
 
 > **접근 방식(access type)** — JAXB 가 필드를 볼지 getter/setter 를 볼지 정하는 설정.\
@@ -243,7 +244,9 @@ JAXB 는 리플렉션으로 빈 객체를 먼저 만든다.
 ### 3. 접근 방식을 정하지 않아 같은 값이 두 번 잡힌다
 
 기본 접근 방식 `PUBLIC_MEMBER` 는 public getter/setter 도 매핑 대상으로 본다.
-필드에 `@XmlElement` 를 붙이고 public getter 도 두면 같은 값이 두 번 매핑되는 문제가 생길 수 있다.
+필드에 `@XmlElement` 를 붙이고 같은 이름의 public getter/setter 쌍도 두면 같은 값이 두 번 매핑 대상으로 잡힌다.
+예제의 `Bookstore` 가 그런 꼴이다(`books` 필드 + `getBooks` · `setBooks`) — `FIELD` 설정을 빼고 `jaxb-runtime` 4.0.3 으로 돌리면 `JAXBContext.newInstance` 가 「같은 이름의 속성이 둘」이라는 `IllegalAnnotationsException` 으로 멈춘다.
+getter 만 있는 `JaxbBook` 은 쌍이 아니라서 같은 조건에서도 겹치지 않았다.
 `@XmlAccessorType(XmlAccessType.FIELD)` 를 쓰면 필드만 보므로 getter 가 없어도 되고 겹침도 없다.
 
 ### 4. `@XmlValue` 를 둘 붙인다

@@ -130,7 +130,7 @@ CSS 의 다단 레이아웃도 똑같은 구조다.
 
 - `column-rule` 은 상속되지 않는다.
 - 그러니 선은 열을 만든 그 요소(다단 컨테이너)에 걸어야 한다.
-- 애니메이션 가능 속성이므로 `transition` 으로 두께나 색이 바뀌는 과정을 이어 보일 수 있다.
+- 애니메이션 가능 속성이므로 `transition` 으로 두께나 색이 바뀌는 과정을 이어 보일 수 있다(스타일은 중간 값이 없어 한 번에 바뀐다).
 
 ## 문법 — 형태와 규칙
 
@@ -149,7 +149,7 @@ CSS 의 다단 레이아웃도 똑같은 구조다.
 </style>
 ```
 
-> **보이는 것** — 문단이 세 열로 나뉘고, 열 사이 24px 간격의 한가운데에 회색 점선 세로줄이 두 개 보인다 (코드에서 읽은 것 — 렌더 실측 아님)
+> **보이는 것** — 문단이 세 열로 나뉘고, 열 사이 24px 간격의 한가운데에 회색 점선 세로줄이 두 개 보인다 (선의 수와 자리는 Chrome 159 에서 확인 — 세 열 모두에 글이 있을 때 간격의 한가운데에 선이 둘)
 
 ```text
 column-rule: <column-rule-width> || <column-rule-style> || <column-rule-color>
@@ -163,9 +163,9 @@ column-rule: <column-rule-width> || <column-rule-style> || <column-rule-color>
 
 - 세 값의 순서는 자유다.
 - 세 값 중 하나 이상만 쓰면 된다.
-- 다단 레이아웃(`column-count` 등)이 걸린 요소에 써야 의미가 있다.
+- 다단 레이아웃(`column-count` 등)이 걸린 요소에 써야 의미가 있다 — 새 초안(CSS Gap Decorations)은 그리드 · 플렉스 컨테이너의 열 간격에도 이 선을 그리게 넓혔고, Chrome 159 는 이미 그렇게 그린다(다른 브라우저는 확인하지 못했다).
 - 상속되지 않는다.
-- 애니메이션 가능하다.
+- 두께와 색은 애니메이션 가능하다 — 스타일은 서서히 바뀌지 않는다(명세의 표기는 「불연속」).
 
 ## 어디서 틀리나
 
@@ -203,8 +203,8 @@ column-rule: <column-rule-width> || <column-rule-style> || <column-rule-color>
 | 이 문서의 서술 | 누가 보장하나 |
 |---|---|
 | 구분선은 열 간격의 가운데에 그려지고 공간을 차지하지 않는다 | CSS 다단 레이아웃 명세 (원본 팁) |
-| 기본값 `medium none currentcolor`, 상속 안 됨, 애니메이션 가능 | CSS 명세의 속성 정의 (원본 재료) |
-| `medium` 이 정확히 몇 px 인가 | 명세가 고정하지 않는다 — 브라우저가 정한다 (확인 필요) |
+| 기본값 `medium none currentcolor`, 상속 안 됨, 애니메이션 가능(두께 · 색) | CSS 명세의 속성 정의 (원본 재료) |
+| `medium` 이 정확히 몇 px 인가 | CSS 명세 — 3px 과 같다(`thin` 은 1px, `thick` 은 5px). 옛 CSS 2 는 브라우저에 맡겼다 |
 | 화면에서 선이 몇 번째 픽셀에 찍히는가 | 브라우저의 렌더링 (렌더 실측 아님) |
 
 ## 언제 쓰고 언제 안 쓰나
@@ -214,7 +214,7 @@ column-rule: <column-rule-width> || <column-rule-style> || <column-rule-color>
 | 다단 글의 열 경계를 보이고 싶다 | 다단 컨테이너에 `column-rule` | 각 열 요소에 `border-right` 를 흉내 내어 붙이기 |
 | 선과 글 사이를 띄우고 싶다 | `column-gap` 을 넓힌다 | 선 두께를 키우기 |
 | 선 색을 글자색과 맞추고 싶다 | 색을 빼서 `currentcolor` 에 맡긴다 | 같은 색을 두 곳에 따로 적기 |
-| 다단이 아닌 일반 가로 배치에 구분선 | 다른 방법(테두리 등) | `column-rule` (다단이 없으면 그릴 열 사이가 없다) |
+| 다단이 아닌 일반 가로 배치에 구분선 | 다른 방법(테두리 등) | `column-rule` 만 믿기(다단도 간격도 없으면 그릴 자리가 없다 — 그리드 · 플렉스의 간격에 그리는 것은 새 초안의 기능이라 브라우저를 가린다) |
 
 ## 핵심 문장
 
@@ -246,8 +246,8 @@ column-rule: <column-rule-width> || <column-rule-style> || <column-rule-color>
 
 ## 더 들어가면
 
-- `column-rule` 이 묶는 개별 속성의 이름은 `column-rule-width` · `column-rule-style` · `column-rule-color` 다 (확인 필요).
-- 단축 속성에서 뺀 자리는 기본값으로 되돌아가므로, 앞서 `column-rule-color` 를 따로 줬어도 뒤에 쓴 `column-rule: 2px solid;` 가 색을 `currentcolor` 로 덮어쓴다 (확인 필요).
-- 선 두께가 `column-gap` 보다 넓으면 선이 열의 글자 위로 넘어가 겹칠 수 있다 (확인 필요).
-- 스타일 값에는 `double` · `groove` · `ridge` · `inset` · `outset` · `hidden` 처럼 `border-style` 과 같은 키워드를 쓸 수 있다 (확인 필요).
-- 열이 비어 있는 자리에는 구분선을 그리지 않는다는 규칙이 있다 (확인 필요).
+- `column-rule` 이 묶는 개별 속성의 이름은 `column-rule-width` · `column-rule-style` · `column-rule-color` 다.
+- 단축 속성에서 뺀 자리는 기본값으로 되돌아가므로, 앞서 `column-rule-color` 를 따로 줬어도 뒤에 쓴 `column-rule: 2px solid;` 가 색을 `currentcolor` 로 덮어쓴다.
+- 선 두께가 `column-gap` 보다 넓으면 선이 간격 밖으로 넘쳐 열과 겹친다 — 선은 열의 내용 아래에 깔리므로 글자를 덮지는 않는다.
+- 스타일 값에는 `double` · `groove` · `ridge` · `inset` · `outset` · `hidden` 처럼 `border-style` 과 같은 키워드를 쓸 수 있다.
+- 구분선은 양쪽 열에 모두 내용이 있을 때만 그려진다 — 글이 짧아 첫 열만 차면 3단이어도 선이 하나도 없다.

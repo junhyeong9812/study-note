@@ -238,7 +238,7 @@ ol.stars { list-style-type: my-marks; }
 | `fixed` 는 기호를 한 번씩만 쓰고 뒤는 폴백이 맡는다 | CSS 규칙이 정한 동작 |
 | 마커 = `prefix` + 기호 + `suffix` | CSS 규칙이 정한 동작 |
 | 🔴 🟡 같은 이모지가 둥근 컬러 원으로 보인다 | 운영체제 · 글꼴이 정한다 — CSS 가 모양을 보장하지 않는다 |
-| 어느 브라우저가 `@counter-style` 을 지원하나 | 브라우저 구현 (확인 필요) |
+| 어느 브라우저가 `@counter-style` 을 지원하나 | 브라우저 구현 — MDN 호환 자료(2026-12 확인)로는 Chrome 91 · Firefox 33 · Safari 17 부터다 |
 
 ## 언제 쓰고 언제 안 쓰나
 
@@ -280,11 +280,12 @@ ol.stars { list-style-type: my-marks; }
 
 ## 더 들어가면
 
-- `fallback` 디스크립터로 폴백 스타일을 직접 고를 수 있고, 지정하지 않으면 `decimal` 이 폴백이 된다고 알려져 있다 (확인 필요).
-- `range` 밖의 번호도 폴백 스타일이 그린다 (확인 필요).
-- `suffix` 를 지정하지 않았을 때의 기본값은 마침표와 공백(`". "`)이다 (확인 필요).
-- `numeric` 은 심볼을 자릿수 숫자처럼 쓴다 — 심볼이 `'0' '1'` 이면 이진수 꼴이 된다 (확인 필요).
-- `alphabetic` 은 `a, b, …, z, aa, ab …` 처럼 심볼을 글자처럼 이어 붙인다 (확인 필요).
-- 그 밖에 `symbolic` · `additive` · `extends` 같은 `system` 값과 `pad` · `negative` · `speak-as` 디스크립터가 있다 (확인 필요).
-- `none` 이나 CSS 전역 키워드는 이름으로 쓸 수 없고, `decimal` · `disc` 같은 일부 내장 이름은 덮어쓸 수 없다고 알려져 있다 (확인 필요).
-- 만든 카운터 스타일은 `counter()` 함수의 둘째 인자로도 쓸 수 있다 (확인 필요).
+- `fallback` 디스크립터로 폴백 스타일을 직접 고를 수 있고, 지정하지 않으면 `decimal` 이 폴백이다(명세의 초기값).
+- 폴백이 대신 만드는 것은 번호를 나타내는 문자열뿐이고, `prefix` · `suffix` 는 폴백으로 넘어가도 원래 스타일의 것이 붙는다 — (3)의 `fixed` 예에서 다섯째 마커는 `decimal` 이 만든 `5` 뒤에 원래의 `suffix` 인 공백이 붙은 꼴이다(`5.` 이 아니다).
+- `range` 밖의 번호도 폴백 스타일이 그린다.
+- `suffix` 를 지정하지 않았을 때의 기본값은 마침표와 공백(`". "`)이다. `prefix` 의 기본값은 빈 문자열이다.
+- `numeric` 은 심볼을 자릿수 숫자처럼 쓴다(첫 심볼이 0, 둘째가 1 …) — 심볼이 `'0' '1'` 이면 이진수 꼴이 된다.
+- `alphabetic` 은 `a, b, …, z, aa, ab …` 처럼 심볼을 글자처럼 이어 붙인다(0 에 해당하는 심볼이 없다).
+- 그 밖에 `symbolic` · `additive` · `extends` 같은 `system` 값과 `pad` · `negative` · `speak-as` 디스크립터가 있다.
+- `none` 이나 CSS 전역 키워드(`initial` · `inherit` 등)는 이름으로 쓸 수 없고, `decimal` 과 `disc` · `circle` · `square` · `disclosure-open` · `disclosure-closed` 는 `@counter-style` 로 다시 정의할 수 없다(그런 규칙은 무시된다).
+- 만든 카운터 스타일은 `list-style-type` 말고 `counter()` · `counters()` 함수에서도 이름으로 쓸 수 있다 — 이때 `prefix` · `suffix` 는 붙지 않는다.

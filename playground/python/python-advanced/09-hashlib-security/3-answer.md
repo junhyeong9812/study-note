@@ -521,6 +521,8 @@ print("hmac.compare_digest: 타이밍 공격 방지 비교")
 
 **실행 결과** — 실행하지 않음 — 예제 코드를 읽지 못했다(문법 오류) — 실행하지 않았다.
 
+문법 오류의 자리는 6절의 `message = b'중요한 메시지'` 한 줄이다 — `bytes` 리터럴에는 ASCII 글자만 쓸 수 있어 `SyntaxError: bytes can only contain ASCII literal characters` 가 난다. 위 두 코드 블록은 원본 그대로라 고치지 않았다. 이 줄을 `message = '중요한 메시지'.encode('utf-8')` 로 바꾸면 끝까지 돌고(Python 3.12.3 에서 확인), 그렇게 돌렸을 때 퀴즈 1 ~ 3 의 예상값(`True` · `64` / `False True` / `3 600000 64 64`)도 그대로 나왔다. 실습의 시작 코드에는 고친 줄을 실었다.
+
 **풀이 요점**
 - 해시 · PBKDF2 · HMAC 의 데이터 인자는 모두 `bytes` 라서 문자열은 `encode` 를 거친다.
 - 솔트 · PBKDF2 검증은 「저장 때와 같은 매개변수로 다시 계산해 비교」라는 같은 꼴이다.

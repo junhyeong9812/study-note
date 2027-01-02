@@ -342,7 +342,7 @@ tracing_subscriber::fmt()
 **실행 결과** — 실행하지 않음 — Rust 예제는 이 문서를 만들 때 컴파일 · 실행하지 않았다(cargo 로 돌려 확인한다).
 
 **풀이 요점**
-- `>=` 필터는 derive 한 `Ord` 에 기대므로, 변형을 낮은 등급부터 선언하는 것이 곧 필터의 정의다.
+- `>=` 필터는 derive 한 `Ord` 에 기대므로, 변형을 낮은 등급부터 선언하고 판별값도 그 차례로 매기는 것이 곧 필터의 정의다.
 - `LogEvent` 의 `Display` 는 `write!(..)?` 를 여러 번 이어 쓰고 마지막에 `Ok(())` 를 돌려준다.
 - `with_field` 가 `mut self` 를 받고 `Self` 를 돌려주므로 `Span::new(..).with_field(..).with_field(..)` 가 한 식으로 이어진다.
 - 함수 전체 Span 은 `_span` 처럼 이름을 붙여 끝까지 살리고, DB 구간 Span 은 `drop` 으로 그 자리에서 닫는다.

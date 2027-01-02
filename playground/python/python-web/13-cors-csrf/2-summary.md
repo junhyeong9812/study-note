@@ -112,7 +112,8 @@ Django (settings.py)
 - `@app.after_request` 는 모든 응답을 가로채는 훅이다 — 미들웨어처럼 쓴다.
 - Django 의 `MIDDLEWARE` 는 요청 · 응답 처리 체인이고 순서가 중요하다.
 - 원본은 `CorsMiddleware` 를 최상단에 두라고 한다.
-- 체인 앞쪽의 미들웨어가 응답을 먼저 만들어 돌려보내면, 그보다 뒤에 있는 미들웨어는 그 응답에 손대지 못할 수 있기 때문이다(확인 필요).
+- 체인 앞쪽의 미들웨어가 응답을 먼저 만들어 돌려보내면, 그보다 뒤에 있는 미들웨어는 그 응답에 손대지 못하기 때문이다 — django-cors-headers 의 안내문도 응답을 만들 수 있는 `CommonMiddleware` 같은 미들웨어보다 앞에 두라고 적는다.
+- 돌려 보면 `CorsMiddleware` 를 맨 아래에 뒀을 때, 끝의 `/` 가 빠진 주소에 `CommonMiddleware` 가 돌려주는 301 리다이렉트에는 `Access-Control-Allow-Origin` 이 붙지 않는다. 맨 위에 두면 그 301 에도 붙는다.
 - Django 의 허용 헤더 목록에는 `x-csrftoken` 이 들어 있다 — 다른 오리진의 JS 가 CSRF 토큰 헤더를 실어 보내야 하기 때문이다.
 - `CORS_ALLOW_ALL_ORIGINS = True` 는 개발용이고 프로덕션에서는 금지다.
 
@@ -143,7 +144,7 @@ Django (settings.py)
 - JS 가 CSRF 쿠키를 읽어야 할 때가 있어서 `CSRF_COOKIE_HTTPONLY = False` 로 둔다.
 - `CSRF_COOKIE_SECURE = True` 는 HTTPS 에서만 쿠키를 보내게 한다.
 - `CSRF_COOKIE_SAMESITE = 'Lax'` 는 쿠키의 SameSite 속성이다.
-- `CSRF_TRUSTED_ORIGINS` 는 신뢰할 출처 목록이다 — 서브도메인을 나눴을 때 필수라고 원본은 말한다.
+- `CSRF_TRUSTED_ORIGINS` 는 신뢰할 출처 목록이다 — 서브도메인을 나눴을 때 필수라고 원본은 말한다. Django 는 `POST` 같은 요청에 `Origin` 헤더가 있으면 그것이 요청을 받은 호스트와 같은지도 본다. 그래서 `https://frontend.example.com` 에서 온 POST 는 토큰이 맞아도 이 목록에 그 오리진이 없으면 403 이고, 넣으면 통과한다.
 - `@ensure_csrf_cookie` 는 응답에 CSRF 쿠키를 강제로 설정한다 — SPA 가 처음 토큰을 받아 가는 엔드포인트 패턴이다.
 - `@csrf_exempt` 는 그 뷰의 CSRF 검사를 끈다 — JWT 인증 API 에서 쓴다.
 - JWT 를 `Authorization` 헤더로 보내면 브라우저가 자동으로 싣지 않으므로 CSRF 의 전제(자동 전송)가 사라진다.
@@ -155,13 +156,15 @@ Django (settings.py)
 Flask 쪽은 `flask-wtf` 다.
 
 ```text
-csrf = CSRFProtect(app)                  → 모든 POST/PUT/DELETE 에 토큰 검증
-app.config['WTF_CSRF_TIME_LIMIT'] = 3600 → 토큰 유효 시간(초)
+csrf = CSRFProtect(app)                  → 모든 POST/PUT/PATCH/DELETE 에 토큰 검증
+app.config['WTF_CSRF_TIME_LIMIT'] = 3600 → 토큰 유효 시간(초) — 기본값도 3600
 @csrf.exempt  /webhook                   → 외부 webhook 은 토큰을 못 가져오므로 면제
 /api/csrf-token → generate_csrf()        → AJAX 가 토큰을 받아 가는 자리
 ```
 
 - 외부 서비스가 부르는 webhook 은 브라우저 세션이 아니어서 토큰을 낼 수 없다 — 그래서 면제한다.
+- 토큰은 `SECRET_KEY`(또는 `WTF_CSRF_SECRET_KEY`)로 서명한다. 원본은 이 키를 정하지 않아, 그대로 돌리면 면제된 `/webhook` 은 200 이지만 `/api/csrf-token` 은 `RuntimeError: A secret key is required to use CSRF.` 로 500 이다. 원본에는 없지만 면제하지 않은 POST · PUT 라우트를 더해 불러도 같은 오류로 500 이다.
+- 키를 넣으면 토큰 없는 POST 는 400 `The CSRF token is missing.`, 틀린 토큰은 400 `The CSRF token is invalid.` 이고, `/api/csrf-token` 에서 받은 값을 `X-CSRFToken` 헤더에 실으면 통과한다.
 
 ### (4) 보안 헤더 — 응답마다 붙이는 브라우저 규칙
 
@@ -196,7 +199,7 @@ Django 는 같은 것을 설정 값으로 켠다.
 
 | Django 설정 | 하는 일 |
 |---|---|
-| `SECURE_BROWSER_XSS_FILTER = True` | `X-XSS-Protection` 헤더 |
+| `SECURE_BROWSER_XSS_FILTER = True` | `X-XSS-Protection` 헤더 — Django 3.2 까지만. 4.0 에서 이 설정이 없어져 적어도 헤더가 붙지 않는다 |
 | `SECURE_CONTENT_TYPE_NOSNIFF = True` | `X-Content-Type-Options: nosniff` |
 | `X_FRAME_OPTIONS = 'SAMEORIGIN'` | `X-Frame-Options` 값 |
 | `SECURE_HSTS_SECONDS = 31536000` | HSTS `max-age` |
@@ -260,6 +263,9 @@ API 를 지키는 것은 인증 · 권한 검사다.
 
 원본은 flask-cors 의 `CORS(app, ...)` 와 수동 `add_cors_headers` 훅을 한 앱에 모두 건다.
 두 방식은 허용 목록이 다르다 — `localhost:3000` 은 flask-cors 목록에만 있다.
+둘이 겹치는 `frontend.example.com` 에서는 수동 훅이 이긴다 — Flask 는 `after_request` 함수를 등록의 역순으로 부르므로 나중에 등록한 수동 훅이 먼저 헤더를 쓰고, flask-cors 는 `Access-Control-Allow-Origin` 이 이미 있는 응답을 건드리지 않는다.
+그 결과 `/api/csrf-token` 같은 보통의 `/api/*` 응답에서 `Access-Control-Expose-Headers: X-Total-Count` 와 `Vary: Origin` 이 빠지고, preflight 응답에서는 `Access-Control-Max-Age: 3600` 도 빠진다(`localhost:3000` 의 응답에는 모두 붙는다).
+`@cross_origin` 을 따로 단 `/api/public` 은 예외다 — 데코레이터가 훅보다 먼저 자기 정책(`origins='*'`)으로 헤더를 쓴다.
 실제 앱에서는 한 방식만 고른다 — 원본은 방식을 나란히 보이는 모음이다.
 
 ### 4. 한 파일에 Flask 와 Django 가 섞여 있다
@@ -267,6 +273,8 @@ API 를 지키는 것은 인증 · 권한 검사다.
 Django 부분은 `settings.py` 와 뷰 파일에 나눠 들어갈 예시다.
 `INSTALLED_APPS = ['corsheaders', ...]` 의 `...` 은 「나머지 앱」을 줄인 표시다(파이썬에서는 `Ellipsis` 객체가 되므로 실제 설정에 그대로 두면 안 된다).
 `get_csrf` 는 `JsonResponse` 를 import 하지 않아 실제로 불리면 `NameError` 가 난다(원본에 `from django.http import JsonResponse` 가 빠졌다).
+`api_endpoint` 도 몸통이 `pass` 뿐이라 불리면 `ValueError: The view … didn't return an HttpResponse object. It returned None instead.` 로 500 이다.
+파일 자체는 다섯 라이브러리가 깔려 있으면 끝의 정리 문장까지 오류 없이 돈다 — 두 뷰는 정의만 되고 불리지 않기 때문이다.
 
 ### 5. 「JWT 면 CSRF 가 필요 없다」를 무조건으로 읽는다
 
@@ -277,13 +285,14 @@ JWT 를 쿠키에 담으면 브라우저가 자동으로 실으므로 CSRF 의 �
 ### 6. `CSRF_COOKIE_SAMESITE = 'Lax'` 주석
 
 원본의 주장 — 「Lax: 다른 사이트에서의 GET 만 허용」.
-왜 의심스러운가 — SameSite 는 요청 자체를 허용 · 차단하지 않고, 다른 사이트에서 시작된 요청에 쿠키를 실을지를 정한다(확인 필요).
+왜 틀렸나 — SameSite 는 요청 자체를 허용 · 차단하지 않고, 다른 사이트에서 시작된 요청에 쿠키를 실을지를 정한다.
+Django 문서의 설명으로는 `'Lax'` 일 때 바깥 사이트의 보통 링크를 따라온 요청에는 쿠키가 실리고, `POST` 처럼 CSRF 에 쓰이기 쉬운 메서드의 요청에는 실리지 않는다 — 요청은 어느 쪽이든 서버에 닿는다.
 
 ### 7. `X-XSS-Protection` 에 기대다
 
 원본의 주장 — `X-XSS-Protection: 1; mode=block` 으로 XSS 를 막는다.
 왜 의심스러운가 — 정답 코드 주석 스스로 「구형 브라우저」 필터라고 적었다.
-현대 브라우저에서 효과가 없고 최신 Django 에서 `SECURE_BROWSER_XSS_FILTER` 설정이 빠졌다는 말이 있다(확인 필요).
+Django 4.0 의 릴리스 노트는 「요즘 브라우저 대부분은 `X-XSS-Protection` 헤더를 따르지 않는다」며 `SECURE_BROWSER_XSS_FILTER` 설정을 없앴다 — Django 6.1 에서 이 설정을 `True` 로 두고 돌려도 응답에 그 헤더가 없다.
 XSS 대책의 중심은 CSP 와 출력 이스케이프다.
 
 ### 8. CSP 에 `'unsafe-inline'` 을 넣는다
@@ -312,7 +321,7 @@ AJAX 가 토큰을 읽어야 하는 구성에서 `CSRF_COOKIE_HTTPONLY = True` �
 | `CORS_*` 설정 이름, 미들웨어 순서 요구 | django-cors-headers 라이브러리 |
 | CSRF 보호 기본 활성 · `csrf_exempt` · `ensure_csrf_cookie` | Django 프레임워크 |
 | `CSRFProtect` · `WTF_CSRF_TIME_LIMIT` · `generate_csrf` | Flask-WTF 라이브러리 |
-| `X-XSS-Protection` 의 실제 효과 | 브라우저마다 다름 — 구형만(확인 필요) |
+| `X-XSS-Protection` 의 실제 효과 | 브라우저마다 다름 — 구형만. Django 도 4.0 부터 이 헤더를 붙이지 않는다 |
 | CSP · HSTS · X-Frame-Options 집행 | 브라우저 |
 
 ## 언제 쓰고 언제 안 쓰나
@@ -365,10 +374,12 @@ AJAX 가 토큰을 읽어야 하는 구성에서 `CSRF_COOKIE_HTTPONLY = True` �
 
 ## 더 들어가면
 
-- 브라우저는 `Access-Control-Allow-Origin: *` 과 자격 증명 허용을 함께 받아들이지 않는다 — 쿠키를 쓰려면 오리진을 하나로 되돌려 줘야 한다(확인 필요).
-- 단순 요청(simple request)은 preflight 없이 바로 서버에 닿는다 — CORS 는 요청을 막는 게 아니라 응답을 읽는 것을 막는 경우가 많다(확인 필요).
-- Flask 는 `after_request` 함수를 등록의 역순으로 부른다(확인 필요).
-- `Access-Control-Max-Age` 는 브라우저마다 상한이 있어 3600 초를 다 쓰지 않을 수 있다(확인 필요).
-- Flask-WTF 문서는 `@csrf.exempt` 를 `@app.route` 위에 둔 꼴을 보인다(확인 필요).
-- CSP 는 `Content-Security-Policy-Report-Only` 로 먼저 보고만 받아 보며 조일 수 있다(확인 필요).
-- HSTS 의 `includeSubDomains` 는 HTTPS 가 준비되지 않은 서브도메인을 끊어 버릴 수 있다(확인 필요).
+- 브라우저는 `Access-Control-Allow-Origin: *` 과 자격 증명 허용을 함께 받아들이지 않는다 — Fetch 표준의 검사에서 `*` 은 자격 증명을 싣지 않는 요청에만 통과이고, 쿠키를 실은 요청은 오리진이 글자 그대로 같고 `Access-Control-Allow-Credentials: true` 여야 통과다. 그래서 django-cors-headers 는 `CORS_ALLOW_ALL_ORIGINS = True` 와 `CORS_ALLOW_CREDENTIALS = True` 를 함께 켜면 `*` 대신 요청의 오리진을 그대로 되돌려 준다 — 쿠키가 `SameSite` 에 걸리지 않고 실리기만 하면 아무 사이트나 그 응답을 읽을 수 있으므로 프로덕션에서 금지인 것이다.
+- 메서드가 `GET` · `HEAD` · `POST` 이고 헤더도 표준이 정한 안전한 것뿐인 요청(흔히 「단순 요청」이라 부른다)은 preflight 없이 바로 서버에 닿는다 — 이때 CORS 는 요청을 막지 않고 응답을 읽는 것만 막는다. 서버에서는 허용하지 않은 오리진의 요청도 뷰가 끝까지 돈다(`SECRET_KEY` 를 넣은 원본의 `/api/csrf-token` 에 `Origin: https://evil.example` 로 보내면 CORS 헤더만 없는 200 이 나온다).
+- Flask 는 `after_request` 함수를 등록의 역순으로 부른다(0.5 부터). 원본에서는 `set_security_headers` → `add_cors_headers` → flask-cors 의 차례다.
+- `Access-Control-Max-Age` 는 브라우저마다 상한이 있다 — 소스의 값으로 Chromium 은 2시간, Firefox 는 24시간, WebKit(Safari)은 600초다. 그래서 3600초는 Chrome 과 Firefox 에서는 다 쓰이고 Safari 에서는 10분으로 깎인다. 헤더가 없을 때의 기본은 5초다.
+- Flask-WTF 문서는 `@app.route` 를 위에, `@csrf.exempt` 를 그 아래에 둔 꼴을 보인다 — 원본은 거꾸로 `@csrf.exempt` 가 위다. 원본의 차례로도 `/webhook` 은 면제된다(`@app.route` 가 함수를 바꾸지 않고 그대로 돌려주기 때문이다).
+- CSP 는 `Content-Security-Policy-Report-Only` 로 먼저 보고만 받아 보며 조일 수 있다 — 같은 정책을 이 헤더로 보내면 브라우저는 막지 않고 위반만 콘솔 · 보고 주소에 남긴다.
+- HSTS 의 `includeSubDomains` 는 그 호스트의 모든 서브도메인에 정책을 건다 — HTTP 로만 서비스하는 서브도메인이 있으면 브라우저가 거기에 닿지 못한다. RFC 6797 도 이 점을 따로 다룬다(11.4 절).
+- 원본 CSP 의 `font-src 'self' https://fonts.googleapis.com` 으로는 구글 폰트가 뜨지 않는다 — `fonts.googleapis.com` 이 주는 것은 스타일시트이고(`style-src` 에 그 주소가 없어 막힌다), 글꼴 파일은 `fonts.gstatic.com` 에서 온다.
+- `script-src` 에 `'unsafe-inline'` 이 없으면 `<script>` 블록뿐 아니라 `onclick="…"` 같은 인라인 이벤트 핸들러도 실행되지 않는다.

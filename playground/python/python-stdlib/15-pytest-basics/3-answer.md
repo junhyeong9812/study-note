@@ -7,7 +7,7 @@
 
 ### 1. `None` 과 `False` — 테스트마다 새 `Database` 가 오고, 끝나면 닫힌다
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (fixture 가 만든 객체를 목록에 모아 두고 pytest 9.2.0 으로 돌려 확인했다)
 - `sample_data.get('key')` 는 `None` 이다.
 - `test_db_insert` 가 받았던 객체의 `connected` 는 `False` 다.
 
@@ -20,7 +20,7 @@
 
 ### 2. 4개 · ID 로 구분 · `korean` 도 통과
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (pytest 9.2.0 으로 돌려 확인했다 — `-v` 의 줄이 `test_is_positive[1-True]` … `test_string_length[korean] PASSED` 꼴이다)
 - `test_is_positive` 는 테스트 4개로 세어진다.
 - `test_string_length` 의 케이스는 `english` · `korean` · `empty` 라는 ID 로 구분된다.
 - `korean` 케이스는 통과한다.
@@ -33,7 +33,7 @@
 
 ### 3. `approx` 를 쓴 `test_a` 만 통과한다
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (pytest 9.2.0 으로 돌려 확인했다 — `test_b` 의 실패 줄은 `assert 3.3333333333333335 == 3.333` 이다)
 - `test_a` 는 통과하고 `test_b` 는 실패한다.
 
 **왜 그런가**
@@ -52,14 +52,14 @@
 ### 5. `xfail` 은 몸통이 돌고, `skip` · `skipif(True)` 는 돌지 않는다
 
 - 몸통이 실행되는 것은 `test_known_bug` 다. `test_not_implemented` 는 `skip` 이라 실행되지 않는다.
-- `xfail` 은 실패를 「예상된 실패」로 기록하므로 전체 실행을 실패로 만들지 않는다. 다만 원본 주석의 「통과로 처리」와 달리 통과와는 따로 센다.
+- `xfail` 은 실패를 「예상된 실패」로 기록하므로 전체 실행을 실패로 만들지 않는다. 다만 원본 주석의 「통과로 처리」와 달리 통과와는 따로 센다(돌리면 요약이 `20 passed, 2 skipped, 1 xfailed` 다).
 - `skipif` 는 조건이 참일 때만 건너뛰는데, 원본은 조건이 `True` 로 고정이라 결과가 `skip` 과 같다 — 늘 건너뛴다. 차이는 조건을 둘 수 있다는 것뿐이다.
 - 근거: 2-summary 「동작 방식 (5)」 · 「어디서 틀리나 9」.
 
 ### 6. `match` 는 메시지 안을 찾으므로 `Cannot` 도 통과, 예외가 없으면 실패
 
 - `match` 는 정규식을 메시지 안에서 찾으므로(`re.search`) `"Cannot divide by zero"` 안의 `Cannot` 으로도 통과한다.
-- `with` 블록이 예외 없이 끝나면 테스트는 실패한다 — 기대한 예외가 **나야** 통과다.
+- `with` 블록이 예외 없이 끝나면 테스트는 실패한다 — 기대한 예외가 **나야** 통과다(돌리면 `Failed: DID NOT RAISE ValueError` 로 실패한다).
 - 근거: 2-summary 「동작 방식 (1)」 · 「어디서 틀리나 6」.
 
 ### 7. 같은 리스트 하나를 모듈 안 테스트들이 나눠 받기 때문이다

@@ -27,7 +27,7 @@ add: Ok(Money { amount: 3000, currency: "KRW" })
 **왜 그런가**
 `add` 는 통화가 같으면 합을 `Ok` 로, 다르면 `format!("통화 불일치: {} vs {}", …)` 를 `Err` 로 돌려준다.
 `{:?}` 는 `Result` 와 derive 된 `Debug` 로 구조체 이름 · 필드 이름 · 따옴표 친 문자열을 찍는다.
-근거: 2-summary 「동작 방식 (1)」(derive 와 `Debug`) · 「동작 방식 (3)」. 정확한 Debug 표기 꼴은 derive 의 일반 형식에서 추론한 것이다 (원본에 근거 없음 — 추론).
+근거: 2-summary 「동작 방식 (1)」(derive 와 `Debug`) · 「동작 방식 (3)」. Debug 표기 꼴은 rustc 1.92 로 돌려 확인했다.
 
 ### 3. 통과한다 — 같은 통화로 바꾸면 실패한다
 

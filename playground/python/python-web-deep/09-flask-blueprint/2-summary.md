@@ -228,6 +228,8 @@ models/user.py  : from app.extensions import db
 
 - 파이썬은 모듈을 처음 import 할 때 위에서 아래로 실행한다.
 - 고리 안에서 아직 실행되지 않은 줄의 이름을 가져가려 하면 실패한다.
+- 그래서 나쁜 꼴이 실제로 깨지는지는 두 줄의 차례에 달려 있다. 작은 패키지로 돌려 보면(Python 3.12.3), `app/__init__.py` 에서 `db = …` 가 `from .models import user` 보다 **위에** 있으면 import 가 된다 — 모델이 `db` 를 찾을 때 그 줄은 이미 실행됐기 때문이다. 차례가 바뀌어 `db = …` 가 **아래에** 있으면 `ImportError: cannot import name 'db' from partially initialized module 'app' (most likely due to a circular import)` 로 멈춘다.
+- 되는 차례여도 줄 하나의 위치에 기대는 꼴이라 깨지기 쉽다 — 좋은 꼴은 차례와 상관없이 된다.
 - `extensions.py` 는 다른 앱 모듈에 기대지 않는 「바닥」이라 누구든 안전하게 가져다 쓴다.
 - Blueprint import 를 `create_app` **함수 안**에 둔 것도 같은 결이다 — 함수가 호출될 때에야 실행되므로, 그때는 `app` 패키지가 이미 다 실행된 뒤다.
 
@@ -313,6 +315,7 @@ def create_app(config_name='development'):
 ### 6. 확장을 앱과 같은 곳에서 만들면 순환 임포트가 난다 (원본 팁)
 원본 팁: 확장은 `extensions.py` 에 정의하고 `init_app()` 으로 지연 초기화해 순환 임포트를 막는다.
 `app/__init__.py` 에 `db` 를 두고 모델이 `from app import db` 를 하면 고리가 생긴다.
+고리가 있다고 늘 깨지는 것은 아니다 — `db` 를 만드는 줄이 모델 import 보다 아래에 있을 때 `ImportError` 가 난다(「동작 방식 (5)」).
 
 ### 7. 앱을 모듈 전역으로 만들면 테스트 설정을 바꾸기 어렵다 (원본 팁)
 원본 팁: `create_app` 으로 앱을 생성하면 테스트 때 다른 설정으로 앱을 만들 수 있다.
@@ -329,10 +332,10 @@ def create_app(config_name='development'):
 | `@식` 아래 `def` 는 정의 직후 그 식에 함수가 넘겨진다 | 파이썬 언어 |
 | `methods or ['GET']` 는 `None` 이면 `['GET']` 이 된다 | 파이썬 언어 |
 | `f"{x:>6}"` 는 6칸 오른쪽 정렬이다 | 파이썬 언어(형식 지정) |
-| `list(dict.keys())` 가 넣은 순서대로 나온다 | 파이썬 언어 (3.7 이후 — 확인 필요) |
+| `list(dict.keys())` 가 넣은 순서대로 나온다 | 파이썬 언어 — 문서: 3.7 부터 dict 의 순서는 넣은 순서로 보장된다(3.6 의 CPython 에서는 구현 세부사항이었다) |
 | 모듈은 처음 import 때 위에서 아래로 한 번 실행된다 | 파이썬 언어(import 시스템) |
-| 전체 경로가 데코레이트 시점에 굳는다 | 이 시뮬레이션 코드 — 실제 Flask 의 동작이 아니다 |
-| 같은 이름 Blueprint 가 덮인다 | 이 시뮬레이션 코드 — 실제 Flask 의 동작이 아니다 |
+| 전체 경로가 데코레이트 시점에 굳는다 | 이 시뮬레이션 코드 — 실제 Flask 의 동작이 아니다. 실제 Flask 는 등록할 때 접두사를 붙인다(「더 들어가면」) |
+| 같은 이름 Blueprint 가 덮인다 | 이 시뮬레이션 코드 — 실제 Flask 의 동작이 아니다. 실제 Flask 는 `ValueError` 로 멈춘다(「더 들어가면」) |
 | 훅이 저장만 되고 불리지 않는다 | 이 시뮬레이션 코드 |
 | 확장을 `init_app(app)` 으로 나중에 묶는다 | Flask 확장 라이브러리들의 관례 — 언어가 아니다 |
 | 팩토리 이름이 `create_app` 이다 | 관례 |
@@ -384,9 +387,14 @@ def create_app(config_name='development'):
 
 ## 더 들어가면
 
-- 실제 Flask 는 Blueprint 의 라우트를 바로 앱에 넣지 않고, 등록할 때 접두사를 적용해 넣는다고 알려져 있다 — 그래서 등록 시 `url_prefix` 재정의가 경로에 반영된다 (확인 필요).
-- 실제 Flask 는 이름이 같은 다른 Blueprint 를 등록하면 에러를 낸다고 알려져 있다 (확인 필요).
-- 실제 Flask 에서 Blueprint 안의 엔드포인트 이름은 `'auth.login'` 처럼 Blueprint 이름이 앞에 붙고, `url_for('auth.login')` 으로 URL 을 만든다 (확인 필요).
-- `flask` 명령은 `create_app` 이라는 이름의 팩토리를 자동으로 찾아 부를 수 있다 (확인 필요).
-- 팩토리 패턴에서는 전역 `app` 이 없으므로, 라우트 함수 안에서 현재 앱은 `current_app` 으로 꺼낸다 (확인 필요).
-- `bp.before_request` 는 그 Blueprint 의 요청에만, `app.before_request` 는 모든 요청에 걸린다 (확인 필요).
+아래는 Flask 3.1 문서와 소스로 확인했고, Flask 3.1.3 으로 돌려도 보았다(`flask` 명령은 이름을 저절로 찾는 것만 돌렸다).
+
+- 실제 Flask 는 Blueprint 의 라우트를 바로 앱에 넣지 않고 「나중에 등록할 것」으로 적어 두었다가, 등록할 때 접두사를 적용해 넣는다 — 그래서 등록 시 `url_prefix` 재정의가 경로에 반영된다. `url_prefix='/auth'` 로 만든 Blueprint 를 `url_prefix='/v2/auth'` 로 등록하면 경로는 `/v2/auth/login` 이고 `/auth/login` 은 404 다.
+- 실제 Flask 는 이름이 같은 Blueprint 를 또 등록하면 `ValueError` 를 낸다 — 다른 Blueprint 면 `The name 'auth' is already registered for a different blueprint. Use 'name=' to provide a unique name.`, 같은 Blueprint 를 두 번 등록해도 같은 꼴의 오류다. 한 Blueprint 를 두 자리에 꽂으려면 `register_blueprint(bp, name='auth2', url_prefix=…)` 처럼 이름을 따로 준다.
+- 실제 Flask 에서 Blueprint 안의 엔드포인트 이름은 `'auth.login'` 처럼 Blueprint 이름이 앞에 붙고, `url_for('auth.login')` 으로 URL(`/auth/login`)을 만든다. Blueprint 의 이름은 URL 이 아니라 엔드포인트 이름만 바꾼다.
+- `flask` 명령은 `--app` 을 주지 않으면 `app` 이나 `wsgi` 를 import 해, 먼저 `app` · `application` 이라는 앱 객체를 찾고, 없으면 이름이 다른 앱 객체라도 찾고, 그것도 없으면 `create_app` 이나 `make_app` 이라는 이름의 팩토리를 찾아 부른다. 인자를 넘기려면 `--app 'hello:create_app("dev")'` 처럼 적는다.
+- 팩토리 패턴에서는 전역 `app` 이 없으므로, 라우트 함수 안에서 현재 앱은 `current_app` 으로 꺼낸다 — 같은 Blueprint 를 꽂은 두 앱에 요청을 보내면 라우트 안의 `current_app.config` 가 앱마다 다른 값을 돌려준다.
+- `bp.before_request` 는 그 Blueprint 의 요청에만, `app.before_request` 는 모든 요청에 걸린다. Blueprint 에서 모든 요청에 걸려면 `bp.before_app_request` 를 쓴다.
+- Blueprint 에 붙인 `errorhandler(404)` 는 그 Blueprint 의 뷰 함수가 `abort(404)` 를 부르거나 예외를 던질 때만 불린다. 접두사 아래의 없는 주소(`/auth/nope`)로 온 요청에는 불리지 않는다 — 문서는 Blueprint 가 URL 공간을 「소유」하지 않아 어느 Blueprint 의 핸들러를 부를지 앱이 알 수 없기 때문이라고 적는다. 그런 404 · 405 는 앱 수준 핸들러에서 `request.path` 를 보고 가른다.
+- 실제 Flask 에서 `'/<int:id>'` 는 문자열이 아니라 변환 규칙이다 — `/api/products/7` 이면 뷰가 정수 `7` 을 받고, `/api/products/x` 는 404 다. 또 `'/'` 로 끝나는 규칙(`/api/products/`)에 끝 `/` 없이 요청하면 `/` 를 붙인 주소로 가는 308 응답이 온다.
+- 확장 객체 하나를 여러 앱에 묶을 수 있다는 원본 주석도 맞다 — Flask 문서는 이 꼴에서는 앱에 딸린 상태가 확장 객체에 저장되지 않아 확장 객체 하나를 여러 앱에 쓸 수 있다고 적는다. 같은 `db` 로 `create_app` 을 두 번 불러도 두 앱 모두에 묶인다(Flask-SQLAlchemy 3.1.1).
