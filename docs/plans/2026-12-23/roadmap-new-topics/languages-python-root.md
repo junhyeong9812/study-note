@@ -6,7 +6,7 @@
 
 ### 범위
 
-- `languages/python/언어-특성/README.md` 한 파일(322줄). Python 이 무엇을 사고 무엇을 내는가를 아홉 절로 적었다: 출발점 · 동적 타입 · 실행 모형 · 객체 모형 · 참조 카운트와 GIL · C 확장(접착) · 기동과 배포 · 호환성과 판 · 어디에 서나.
+- `languages/python/언어-특성/README.md` 한 파일(324줄). Python 이 무엇을 사고 무엇을 내는가를 아홉 절로 적었다: 출발점 · 동적 타입 · 실행 모형 · 객체 모형 · 참조 카운트와 GIL · C 확장(접착) · 기동과 배포 · 호환성과 판 · 어디에 서나.
 - `languages/README.md` 의 「노트 목록」 표에 Python 줄 하나를 더했다(Kotlin 과 Rust 사이). 그 밖의 줄과 문단은 그대로다 — "다섯 노트" 같은 기존 문장과 비교 표 ① ~ ③ 에는 Python 칸을 더하지 않았다.
 
 ### 꼴에서 정한 것
@@ -45,6 +45,7 @@
 - [Command line and environment](https://docs.python.org/3/using/cmdline.html) — `-S` · `-X importtime`.
 - [PEP 602](https://peps.python.org/pep-0602/) · [PEP 387](https://peps.python.org/pep-0387/) · [Status of Python versions](https://devguide.python.org/versions/) · [PEP 790](https://peps.python.org/pep-0790/) — 해마다 한 판 · 다섯 해 지원 · 폐기 예고 두 해 · 판마다의 지금 상태 · 3.15.0 공개일.
 - [Sunsetting Python 2](https://www.python.org/doc/sunset-python-2/) — 2008 · 2014 · 2020-01-01.
+- 출처 대조 때 더한 것: [Using Python as glue](https://numpy.org/doc/stable/user/c-info.python-as-glue.html)(Fortran · C 루틴을 부르기) · [Platform compatibility tags](https://packaging.python.org/en/latest/specifications/platform-compatibility-tags/)(wheel 의 플랫폼 꼬리표) · What's New 3.14 의 여러 인터프리터 절.
 - 받았으나 본문에 쓰지 않은 것: "Computer Programming for Everybody" 글 · `typing` 문서.
 
 ### 돌린 실험과 돌리지 못한 것
@@ -75,6 +76,12 @@
 
 - 3.15 의 JIT 와 GIL 없는 빌드의 수치는 공식 문서의 값이고 이 PC 에서 재지 않았다.
 - §9 의 "기다림이 대부분인 서비스에서는 인터프리터의 속도가 총 지연에서 차지하는 몫이 작다"는 §3 · §5 에서 끌어낸 추론이고 재지 않았다.
-- §6 의 "NumPy 류가 몇십 배를 되찾는다"는 NumPy 문서의 "C 에 가까운 속도"라는 서술과 §3 의 측정을 이은 것이고 직접 재지 않았다.
+- NumPy 가 순수 Python 반복문보다 몇 배 빠른지는 재지 않았다. 글에는 NumPy 문서의 "C 에 가까운 속도"만 적었다("몇십 배를 되찾는다"는 문장은 근거가 없어 지웠다).
+- 기동 시간 15ms 를 사람이 느끼는지는 근거를 찾지 않아 그 문장을 지웠다.
+- 여러 성질을 "사람의 시간이 더 비싸다"는 한 판단으로 묶은 것은 이 글의 해석이다(출처는 1996년 글의 속도 대목까지만 뒷받침한다).
 - §8 의 2 → 3 전환이 오래 걸린 까닭을 동적 타입과 이은 문장은 이 글의 해석이다(출처는 날짜만 준다).
 - `languages/ts/언어-특성` 을 쓰는 다른 가지도 `languages/README.md` 의 같은 표에 줄을 더할 수 있다 — 병합할 때 그 표에서 충돌이 날 수 있다.
+
+### 출처 대조
+
+글이 링크한 출처를 모두 새로 받아 사실 95개(절마다 13 · 10 · 18 · 9 · 14 · 11 · 8 · 12 — §1 ~ §8, 실험 값 포함)를 대조하고 §2 · §3 · §4 · §6 · §7 의 실험을 다시 돌렸다. 고친 곳은 24곳이다(같은 잘못을 표 · 핵심 문장 · 용어 풀이에서 함께 고친 것과 근거를 덧댄 것 포함). 출처보다 더 말한 것이 많았다 — ABC 의 "가장 큰 문제"(출처는 "가장 큰 문제 가운데 하나"), 확장 가능하게 만든 까닭(출처는 Amoeba 전용이 어리석다는 판단), "처음부터" 속도를 팔았다(근거는 1996년 글), Data model 장의 첫머리를 참조서 전체의 첫 문장이라 한 것, 버그 수정 두 해(3.13 부터이고 그 앞은 18개월), "Python 코드는 코어 하나"(인터프리터마다 하나이고 3.14 에 `concurrent.interpreters` 가 들어왔다), "해마다 따라 올리는 언어". 다시 돌린 값은 반복문 2.81 · 2.55 · C 0.043 · Go 0.041초, 합 1.46 · 0.57초, 기동 C 1.5 · Go 2.2 · Python 13.4 · `-S` 11.8ms 로 방향이 같다. 기동의 Go 값은 글의 3.5ms 와 달라 배수가 흔들린다고 글에 적었다. 남은 약한 곳: NumPy · JIT · GIL 없는 빌드는 돌리지 않았고, 한 판단으로 묶는 해석과 §9 의 배치는 출처가 아니라 이 글의 주장이다.
