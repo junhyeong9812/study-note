@@ -78,8 +78,10 @@ C 목록의 축이 “메모리를 직접 다루는 규칙”이었다면, C++ �
 | 53 | `noexcept` 와 이동 연산 | 문법 | `noexcept` 가 계약이자 최적화 힌트임을 설명하고, 이동 생성자가 `noexcept` 가 아니면 `vector` 재할당이 복사로 가는 이유를 말할 수 있다 | 17, 52 | — | B |
 | 54 | 오류를 값으로 — `expected`(C++23) | 관용구 | 예외와 값 기반 오류의 경계를 정하고, `optional`/`expected` 로 실패를 반환하는 인터페이스를 설계할 수 있다 | 47, 51 | — | B |
 | 55 | 모듈(C++20)·ODR·헤더 배치 | 관용구 | 단일 정의 규칙을 위반하는 코드를 찾아내고, 헤더/모듈 중 무엇을 쓸지와 이 머신의 지원 상태를 판단할 수 있다 | `C-44`, 35 | [`compiler-pipeline/`](../../../cs/foundations/compiler-pipeline/) — 컴파일·링크 일반은 거기, 여기는 **C++ 번역 단위 규칙** | B |
+| 56 | [스레드·뮤텍스·`lock_guard`](56-thread-mutex-and-lock-guard/) | 표준 라이브러리 | `std::thread` 가 `join`·`detach` 없이 사라지면 무엇이 나는지 말하고, 이름 없는 잠금·반대 차례의 두 락·두 잠금 구간으로 쪼개진 연산을 코드에서 찾아 `lock_guard`·`scoped_lock`·`unique_lock` 으로 고칠 수 있다 | 15, 17 | [`os/15-race-conditions/`](../../../cs/os/15-race-conditions/)·[`os/19-deadlock/`](../../../cs/os/19-deadlock/) — 경쟁 조건·교착의 개념은 거기, 여기는 **C++ 표준 라이브러리로 쓰는 꼴** | B |
+| 57 | [`atomic` 과 `memory_order`](57-atomic-and-memory-order/) | 표준 라이브러리 | 원자 변수의 갱신이 연산 하나인지 둘인지 코드에서 가려내고, 「확인하고 나서 고치기」를 `compare_exchange` 의 반복문으로 쓰며, `memory_order` 를 약하게 바꿨을 때 기계어·결과·TSan 보고 가운데 무엇이 달라지는지 말할 수 있다 | 15, 17, 56 | [`os/16-locks-and-spinlocks/`](../../../cs/os/16-locks-and-spinlocks/)·[`architecture/14-cache-coherence-and-memory-ordering/`](../../../cs/architecture/14-cache-coherence-and-memory-ordering/) — 원자 명령·저장 버퍼·배리어는 거기, 여기는 **`std::atomic` 으로 쓰는 꼴과 순서 인자** | B |
 
-**주제 수 55** — 문법 33 · 표준 라이브러리 14 · 관용구 8 / 우선 A 34 · B 18 · C 3.
+**주제 수 57** — 문법 33 · 표준 라이브러리 16 · 관용구 8 / 우선 A 34 · B 20 · C 3.
 
 `C-NN` 은 [`../../c/syntax/README.md`](../../c/syntax/README.md) 의 주제 번호다.
 
@@ -102,7 +104,7 @@ C 목록의 축이 “메모리를 직접 다루는 규칙”이었다면, C++ �
   가변 인자 `<stdarg.h>`(`C-36`, 여기서는 34 가변 인자 템플릿) · 전처리기·매크로(`C-41`\~`C-43`) · 헤더·링크 오류(`C-44`·`C-45`) ·
   `<stdio.h>`·`<string.h>`·`<stdlib.h>`(`C-47`\~`C-51`) · `goto cleanup`(`C-13`, 여기서는 15 RAII 가 대체) · 미정의 동작 4종(`C-54`\~`C-57`).
   **C++ 에서만 새로 생기는 수명 함정**(30 댕글링 참조·43 이터레이터 무효화)만 여기 남겼다.
-- **동시성(`<thread>`·`<mutex>`·`<atomic>`·코루틴)** — 면적이 독립 주제군이고 개념 축은 [`foundations/process-thread/`](../../../cs/foundations/process-thread/) 에 있다. 2단계에서 수요가 확인되면 별도 묶음으로 붙인다.
+- **동시성(`<thread>`·`<mutex>`·`<atomic>`·코루틴)** — 면적이 독립 주제군이고 개념 축은 [`foundations/process-thread/`](../../../cs/foundations/process-thread/) 에 있다. 2단계에서 수요가 확인되면 별도 묶음으로 붙인다. → 2026-12-31 에 56번(`<thread>`·`<mutex>`)부터 목록 끝에 붙이기 시작했고 57번(`<atomic>`)이 이었다. 코루틴은 아직 없다.
 - **다중 상속·가상 상속·CRTP·표현식 템플릿** — 읽을 일은 있어도 쓸 일이 드물다. 21·33 의 자매 주제로 미룬다.
 - **`<regex>`·로케일·와이드 문자** — 표준 구현의 품질 편차가 커서 “표준대로”가 실무 조언이 되지 않는다.
 - **빌드 시스템(CMake) 자체** — 언어가 아니라 도구다. 55에서 번역 단위 개념만 다룬다.
