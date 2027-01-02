@@ -78,7 +78,7 @@ assert_eq!(sum.amount, 3000);
                            └─ 그래도 다음 테스트로 넘어간다
 ```
 
-- `cargo test` 는 `#[test]` 가 붙은 함수를 하나씩 돌리고, 패닉한 함수를 실패로 센다.
+- `cargo test` 는 `#[test]` 가 붙은 함수를 저마다 따로 돌리고, 패닉한 함수를 실패로 센다.
 - 예제의 `run_tests` 는 이 동작을 `main` 안에서 흉내 낸다(원본 주석: 「cargo test의 동작 모방」).
 - 흉내의 핵심은 `test!` 매크로다.
 - 매크로는 본문을 클로저로 감싸 `std::panic::catch_unwind` 에 넘긴다.
@@ -207,8 +207,8 @@ tests/payment.rs           ← 통합 테스트 (crate 를 바깥에서 쓰듯�
 - 통합 테스트는 프로젝트의 `tests/` 디렉토리에 둔다.
 - `#[should_panic]` 을 붙인 테스트는 패닉해야 통과한다.
 - `#[ignore]` 를 붙인 테스트는 기본으로 빠지고, `cargo test -- --ignored` 로 돌린다.
-- `cargo test` 는 테스트 안의 `println!` 출력을 기본으로 가린다.
-- 보려면 `cargo test -- --nocapture` 로 돌린다.
+- `cargo test` 는 통과한 테스트 안의 `println!` 출력을 기본으로 가린다(실패한 테스트의 출력은 실패 내용과 함께 보여 준다).
+- 통과한 테스트의 출력까지 보려면 `cargo test -- --nocapture` 로 돌린다.
 - 예제의 `test!` 한 블록은 `#[test]` 함수 하나에 해당한다.
 
 ## 문법 — 형태와 규칙
@@ -276,7 +276,7 @@ mod tests {
 
 ### 4. 테스트 안 `println!` 이 안 보인다고 당황한다
 
-`cargo test` 는 출력을 가린다.
+`cargo test` 는 통과한 테스트의 출력을 가린다.
 `cargo test -- --nocapture` 로 돌린다.
 
 ### 5. 의존 대상을 구체 타입으로 박아 버린다
@@ -321,9 +321,9 @@ Rust 의 정수 나눗셈 `/` 는 0 쪽으로 버리고, `%` 는 왼쪽 피연�
 | `String` 과 `&str` 을 `==` · `assert_eq!` 로 비교할 수 있다 | 표준 라이브러리의 `PartialEq` 구현 |
 | `catch_unwind` 는 패닉을 잡아 `Err` 로 돌려준다 | 표준 라이브러리 — 단 패닉 전략이 `abort` 로 설정된 빌드에서는 잡지 못한다 |
 | `i64` 곱셈이 넘치면 debug 는 패닉, release 는 감싸기 | 컴파일러의 빌드 설정(overflow 검사 켜짐/꺼짐), 언어가 하나로 정하지 않는다 |
-| `cargo test` 가 `println!` 을 가리고 `--nocapture` 로 보인다 | cargo 와 테스트 실행기 — 언어가 아니라 도구의 동작 |
+| `cargo test` 가 `println!` 을 가리고 `--nocapture` 로 보인다 | cargo 와 테스트 실행기 — 언어가 아니라 도구의 동작. rustc 1.92 의 실행기 도움말은 이 옵션을 `--no-capture` 로 적고, `--nocapture` 도 그대로 받는다 |
 | `#[cfg(test)]` 코드는 테스트 빌드에서만 컴파일된다 | 컴파일러가 테스트 빌드에서 `test` 설정을 켜는 규칙 |
-| `charge_call_count` 가 「mockall 의 `.times()` 와 유사」 | 원본 주석의 비교 — 바깥 크레이트의 API 다 (확인 필요) |
+| `charge_call_count` 가 「mockall 의 `.times()` 와 유사」 | 원본 주석의 비교 — 바깥 크레이트의 API 다. mockall 은 기대(expectation)에 `.times(1)` 을 붙여 「한 번 불려야 한다」를 건다 |
 | 통화 코드 3자리가 ISO 4217 이다 | 원본 주석의 주장 — 언어와 무관한 바깥 표준 |
 
 ## 언제 쓰고 언제 안 쓰나
@@ -380,11 +380,11 @@ Rust 의 정수 나눗셈 `/` 는 0 쪽으로 버리고, `%` 는 왼쪽 피연�
 
 ## 더 들어가면
 
-- 단위 테스트는 같은 모듈 트리 안에 있으므로 `pub` 이 아닌 비공개 함수도 시험할 수 있고, 통합 테스트는 `pub` 항목만 쓸 수 있다 (확인 필요).
-- `#[should_panic(expected = "3자리")]` 처럼 패닉 메시지 일부를 함께 확인하는 꼴이 있다 (확인 필요).
-- 테스트 함수가 `Result<(), E>` 를 돌려주게 짜면 `?` 를 쓸 수 있고, `Err` 를 돌려주면 실패로 센다 (확인 필요).
-- `cargo test` 는 기본으로 테스트를 여러 스레드에서 나란히 돌리며, `-- --test-threads=1` 로 하나씩 돌릴 수 있다 (확인 필요).
-- `catch_unwind` 로 패닉을 잡아도 기본 패닉 훅은 패닉 메시지를 표준 에러로 찍는다 — 그래서 `test!` 의 `✗` 줄 근처에 패닉 메시지가 함께 나올 수 있다 (확인 필요).
-- `test!` 의 클로저는 본문 안에서 지역 변수를 새로 만들 뿐 바깥 값을 거의 잡지 않아, `AssertUnwindSafe` 없이도 컴파일될 수 있다 — 본문이 `RefCell` 같은 값을 바깥에서 잡을 때를 대비한 감싸개로 보인다 (확인 필요).
-- `StripeGateway` 는 예제에서 만들어지지 않고 `amount` · `transaction_id` 매개변수도 쓰이지 않아, 컴파일러가 쓰이지 않는 코드 경고를 낼 수 있다 (확인 필요).
-- Mock 을 손으로 짜지 않고 트레이트에서 자동 생성해 주는 `mockall` 같은 크레이트가 있다 (확인 필요).
+- 단위 테스트는 같은 모듈 트리 안에 있으므로 `pub` 이 아닌 비공개 함수도 시험할 수 있고, 통합 테스트는 `pub` 항목만 쓸 수 있다(The Rust Programming Language 11.3 절). 또 `src/main.rs` 뿐인 바이너리 crate 의 함수는 `tests/` 에서 `use` 로 가져올 수 없다 — 그런 crate 의 통합 테스트는 지어진 실행 파일을 돌려 보는 꼴로 쓰고, 함수를 직접 부르려면 라이브러리 crate(`src/lib.rs`)로 옮긴다.
+- `#[should_panic(expected = "3자리")]` 처럼 패닉 메시지 일부를 함께 확인하는 꼴이 있다.
+- 테스트 함수가 `Result<(), E>` 를 돌려주게 짜면 `?` 를 쓸 수 있고, `Err` 를 돌려주면 실패로 센다. 이런 테스트에는 `#[should_panic]` 을 붙일 수 없다.
+- `cargo test` 는 기본으로 테스트를 여러 스레드에서 나란히 돌리며, `-- --test-threads=1` 로 하나씩 돌릴 수 있다.
+- `catch_unwind` 로 패닉을 잡아도 기본 패닉 훅은 패닉 메시지를 표준 에러로 찍는다 — 그래서 `test!` 의 본문이 패닉하면 `✗` 줄 앞에 `thread 'main' panicked at …` 으로 시작하는 패닉 메시지가 함께 나온다.
+- `test!` 의 클로저는 본문 안에서 지역 변수를 새로 만들 뿐 바깥 값을 거의 잡지 않아, `AssertUnwindSafe` 없이도 컴파일된다(이 예제의 열두 블록은 감싸개를 떼어도 rustc 1.92 에서 그대로 돈다) — 본문이 `RefCell` 같은 값을 바깥에서 잡을 때를 대비한 감싸개로 보인다.
+- `StripeGateway` 는 예제에서 만들어지지 않고 그 `amount` · `transaction_id` 매개변수도 쓰이지 않는다. `refund` 메서드와 Mock 의 `refund_result` 필드도 쓰이지 않아, 컴파일러가 경고를 다섯 개 낸다(rustc 1.92 — 실행에는 지장이 없다).
+- Mock 을 손으로 짜지 않고 트레이트에서 자동 생성해 주는 `mockall` 같은 크레이트가 있다(트레이트 위에 `#[automock]` 을 붙인다).

@@ -1,7 +1,7 @@
 # cse/20-computer-vision — Ch.20 — 컴퓨터 비전 (Computer Vision) — 정리 (힌트)
 
 > 출처 — study-site 항목 `cse/cse-cv`(항목 데이터 `data/cse/applications.json`) · 장 원본 `cse-fundamentals/20-computer-vision/README.md`\
-> 아래 본문은 장 원본을 글자 그대로 옮긴 것이다(상대 링크만 글자로 풀고, 언어 표 없는 펜스에 `text` 를 달았다).
+> 아래 본문은 장 원본을 글자 그대로 옮긴 것이다(상대 링크만 글자로 풀고, 언어 표 없는 펜스에 `text` 를 달았다). 그 뒤 2026-12-24 에 사실이 틀리거나 가리킴이 어긋난 줄만 고쳤다 — 고친 줄은 `docs/plans/2026-12-23/note-verification-fable/playground-cse.md` 에 있다.
 
 ---
 
@@ -100,7 +100,7 @@
   └───┴───┴───┴───┘    └───┴───┴───┘
 
   왼쪽 위 3×3 영역과 필터의 연산:
-  1×1 + 2×0 + 3×(-1) + 0×1 + 1×0 + 2×(-1) + 1×1 + 0×0 + 1×(-1) = -2
+  1×1 + 2×0 + 3×(-1) + 0×1 + 1×0 + 2×(-1) + 1×1 + 0×0 + 1×(-1) = -4
 
 왜 이것이 패턴 감지인가:
   위 필터 [1,0,-1; 1,0,-1; 1,0,-1]은 "수직 엣지 검출기"이다.
@@ -124,9 +124,9 @@
 
   Max Pooling (2×2, stride 2):
   ┌───┬───┬───┬───┐        ┌───┬───┐
-  │ 1 │ 3 │ 2 │ 1 │        │ 3 │ 2 │
+  │ 1 │ 3 │ 2 │ 1 │        │ 3 │ 4 │
   ├───┼───┼───┼───┤   →    ├───┼───┤
-  │ 2 │ 1 │ 0 │ 4 │        │ 2 │ 4 │
+  │ 2 │ 1 │ 0 │ 4 │        │ 2 │ 3 │
   ├───┼───┼───┼───┤        └───┴───┘
   │ 1 │ 2 │ 3 │ 1 │
   ├───┼───┼───┼───┤
@@ -174,7 +174,8 @@
     왜 3×3만: 5×5 하나 = 3×3 두 개. 같은 수용장, 적은 파라미터, 더 많은 비선형성.
   
   🔴 ResNet (2015): "잔차 연결(skip connection)"
-    문제: 너무 깊으면 오히려 성능이 떨어진다! (기울기 소실/폭발)
+    문제: 너무 깊으면 오히려 성능이 떨어진다! (degradation 문제 — 학습 오류까지 커진다.
+          논문은 이것이 과적합도 기울기 소실도 아닌, 깊은 망의 최적화 어려움이라고 본다)
     해결: y = F(x) + x  (입력을 출력에 직접 더함)
     
     왜 이것이 작동하는가:
@@ -252,7 +253,7 @@
   대가: 생성 속도가 느림 (수십~수백 단계 반복)
   해결: DDIM, LCM 등으로 단계 수 축소
 
-🔵 DALL-E, Stable Diffusion, Midjourney = Diffusion 기반
+🔵 DALL-E(2부터 — 첫 DALL-E는 자기회귀 Transformer), Stable Diffusion, Midjourney = Diffusion 기반
 ```
 
 ---
@@ -328,7 +329,7 @@
 
 - Szeliski, *Computer Vision: Algorithms and Applications* — 무료 온라인
 - **CS231n (Stanford)** — CNN for Visual Recognition. 최고의 CV 강의.
-- **Papers With Code** — 최신 모델과 벤치마크
+- **Papers With Code** — 최신 모델과 벤치마크 (2026-12 에 열어 보니 이 사이트의 주소는 Hugging Face 의 Trending Papers 로 넘어간다)
 
 ---
 

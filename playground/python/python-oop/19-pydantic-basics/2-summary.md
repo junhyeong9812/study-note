@@ -137,7 +137,7 @@ ValidationError (오류 2건)
 - `min_length` · `max_length` 는 문자열 길이를 제한한다.
 - `gt` 는 「보다 크다(>)」, `ge` 는 「크거나 같다(>=)」다.
 - `description` 은 검증에 쓰이지 않는 문서화용 설명이다.
-- `default` 는 값이 없을 때 쓸 기본값이다.
+- `default` 는 값이 없을 때 쓸 기본값이다. 기본값 자체는 검증하지 않는다(Pydantic 문서) — `Field(ge=0, default=-5)` 로 적어도 값을 안 넣으면 오류 없이 `-5` 가 들어간다. 기본값도 검증하게 하려면 `validate_default=True` 를 준다(pydantic 2.14.4).
 - `default_factory` 는 기본값을 만들 함수다 — 객체를 만들 때마다 그 함수를 불러 새 값을 얻는다.
 
 > **default_factory** — 기본값 자체 대신, 기본값을 만들어 줄 함수를 적는 자리.\
@@ -317,6 +317,7 @@ class Order(BaseModel):
 ### 2. 「변환해 준다」를 「무엇이든 받아 준다」로 읽기
 `"25"` 는 `int` 로 바뀌지만 `"not_a_number"` 는 바뀌지 않고 오류가 된다.
 변환은 그 타입으로 읽을 수 있을 때만 일어난다.
+방향도 정해져 있다 — `age: int` 에 `25.0` 은 `25` 로 받지만 `25.5` 는 오류이고, `name: str` 에 정수 `123` 을 넣으면 문자열로 바꿔 주지 않고 오류다(pydantic 2.14.4).
 
 ### 3. 검증기에서 `ValidationError` 를 직접 던지려 하기
 검증기 안에서는 `ValueError` 를 던진다.
@@ -324,8 +325,8 @@ class Order(BaseModel):
 
 ### 4. 검증기에서 값을 돌려주지 않기
 `field_validator` 가 돌려준 값이 필드에 들어간다.
-`return v` 를 빠뜨리면 원래 값이 아닌 `None` 이 들어가거나 검증이 실패한다(원본에 근거 없음 — 추론).
-`model_validator(mode='after')` 도 `self` 를 돌려줘야 한다.
+`return v` 를 빠뜨리면 오류 없이 원래 값이 아닌 `None` 이 들어간다 — `username: str` 필드인데도 그 값이 `None` 이 된다(pydantic 2.14.4).
+`model_validator(mode='after')` 도 `self` 를 돌려줘야 한다 — 빠뜨렸을 때 벌어지는 일은 모델을 만드는 길에 따라 다르다. `모델(...)` 로 만들면 객체는 만들어지고 「검증기가 `self` 가 아닌 값을 돌려준다」는 경고(`UserWarning`)만 뜬다. `모델.model_validate(...)` 로 만들면 경고도 없이 인스턴스 대신 `None` 이 돌아온다(pydantic 2.14.4).
 
 ### 5. 필드 둘을 비교하는 규칙을 `field_validator` 에 넣기
 `field_validator` 는 값 하나만 받는다.
@@ -336,25 +337,26 @@ class Order(BaseModel):
 원본 주석은 이 문제를 피하려고 `Field(default_factory=list)` 를 쓴다고 설명한다 — 객체마다 `list()` 를 새로 부르기 때문이다.
 그런데 같은 원본의 `Employee` 는 `skills: list[str] = []` 를 그대로 쓴다.
 원본의 주장 → 「가변 기본값은 `default_factory` 로 안전하게 처리한다」.
-의심스러운 점 → Pydantic 은 `= []` 기본값을 객체마다 복사해 준다는 설명이 있어, 이 경우 `= []` 도 공유 문제가 없을 수 있다(확인 필요).
+의심스러운 점 → Pydantic 에서는 `= []` 도 공유 문제가 없다. Pydantic 문서는 기본값이 해시할 수 없는 값이면 「인스턴스를 만들 때마다 기본값을 깊은 복사한다」고 적는다 — `skills: list[str] = []` 인 모델을 둘 만들어 한쪽에 `append` 해도 다른 쪽은 빈 리스트 그대로다(pydantic 2.14.4).
 어느 쪽이든 `default_factory` 는 뜻이 분명한 쓰기다.
 
 ### 7. frozen 모델을 고쳐 쓰려 하기
 `frozen=True` 모델에 `cfg.host = "remote"` 를 하면 예외가 난다.
 값을 바꾸고 싶으면 새 객체를 만든다.
+막히는 것은 속성에 대입하거나 속성을 지우는(`del cfg.host`) 일이다 — 필드가 리스트면 `cfg.tags.append(...)` 처럼 안의 값을 고치는 것은 막지 않는다(pydantic 2.14.4).
 
 ### 8. v1 이름 쓰기
 v2 에서는 `.dict()` 대신 `.model_dump()` 다.
 설정도 `model_config = ConfigDict(...)` 로 적는다(원본 주석이 「v2 방식」이라고 밝힌다).
 
 ### 9. 「Rust 기반이라 매우 빠르다」 (원본 팁)
-원본 팁은 Pydantic v2 가 Rust 기반이라 매우 빠르다고 한다.
+원본 팁은 Pydantic v2 가 Rust 기반이라 매우 빠르다고 한다 — Pydantic 문서도 「핵심 검증 로직이 Rust 로 쓰였다」고 적는다.
 원본은 얼마나 빠른지 수치를 주지 않는다 — 속도를 근거로 설계를 정할 때는 직접 재야 한다(확인 필요).
 빠르다는 것은 검증 비용이 작다는 뜻이지, 검증을 줄여도 된다는 뜻이 아니다.
 
 ### 10. 쓸 자리 (원본 팁)
 원본 팁은 API 입력 검증 · 설정 관리 · 데이터 파이프라인에 알맞다고 한다.
-FastAPI 와 함께 쓰면 강력하다고도 한다 — 요청 본문을 Pydantic 모델로 받는 방식이다(원본에 근거 없음 — 추론).
+FastAPI 와 함께 쓰면 강력하다고도 한다 — 요청 본문을 Pydantic 모델로 받는 방식이다(FastAPI 문서: 「요청 본문을 선언하려면 Pydantic 모델을 쓴다」).
 반대로 프로그램 안에서만 오가고 이미 믿을 수 있는 값이라면 검증이 짐이 될 수 있다.
 
 ### 11. 설치되지 않은 환경
@@ -366,11 +368,11 @@ Pydantic 은 따로 설치해야 한다.
 | 이 문서의 서술 | 누가 보장하나 |
 |---|---|
 | 타입 힌트대로 값을 검사 · 변환한다 | Pydantic 라이브러리 — 파이썬 언어는 타입 힌트를 실행 중에 강제하지 않는다 |
-| `"25"` → `25` 자동 변환 | Pydantic 의 기본 변환 규칙 (설정에 따라 달라질 수 있다 — 확인 필요) |
-| v2 는 Rust 기반이다 | Pydantic v2 의 구현 (원본 팁) |
+| `"25"` → `25` 자동 변환 | Pydantic 의 기본 변환 규칙 — 엄격 모드(`ConfigDict(strict=True)`)를 켜면 같은 입력이 오류가 된다(pydantic 2.14.4) |
+| v2 는 Rust 기반이다 | Pydantic v2 의 구현 (원본 팁 · Pydantic 문서) |
 | 「매우 빠르다」 | 원본의 주장 — 수치 근거 없음 (확인 필요) |
 | `.model_dump()` 가 `.dict()` 를 대신한다 | Pydantic v2 의 API (v1 과 다르다) |
-| frozen 모델에 대입하면 예외 | Pydantic 의 동작 — 예외의 정확한 종류는 버전에 따라 확인 필요 |
+| frozen 모델에 대입하면 예외 | Pydantic 의 동작 — pydantic 2.14.4 에서는 `ValidationError` 이고, 그 안의 오류 종류가 `frozen_instance`(「Instance is frozen」)다 |
 | 함수 기본 인자의 가변 객체를 호출끼리 나눠 쓴다 | 파이썬 언어 |
 
 ## 언제 쓰고 언제 안 쓰나
@@ -429,10 +431,10 @@ Pydantic 은 따로 설치해야 한다.
 
 ## 더 들어가면
 
-- `model_validator` 에는 `mode='before'` 도 있어, 타입 변환 전에 원본 입력(dict 등)을 받아 손볼 수 있다(확인 필요).
-- 자동 변환을 끄고 타입이 정확히 맞을 때만 받는 엄격(strict) 모드가 있다(확인 필요).
-- `EmailStr` 은 쓰려면 `email-validator` 패키지가 추가로 필요하다는 설명이 있다(확인 필요).
-- v1 의 `@validator` · `@root_validator` 는 v2 에서 `@field_validator` · `@model_validator` 로 바뀌었다(확인 필요).
-- 환경 변수에서 설정을 읽는 `BaseSettings` 는 v2 에서 별도 패키지(`pydantic-settings`)로 나뉘었다(확인 필요).
-- `model_json_schema()` 로 모델의 JSON Schema 를 뽑을 수 있고, FastAPI 는 이것으로 API 문서를 만든다(확인 필요).
-- `model_copy(update={...})` 로 frozen 모델의 바뀐 사본을 만들 수 있다(확인 필요).
+- `model_validator` 에는 `mode='before'` 도 있어, 타입 변환 전에 원본 입력(dict 등)을 받아 손볼 수 있다(Pydantic 문서: before 검증기는 「Pydantic 의 내부 파싱과 검증 — 이를테면 `str` 을 `int` 로 바꾸는 일 — 보다 먼저 돈다」). `B(years='7')` 로 부르면 before 검증기가 `{'years': '7'}` 이라는 dict 를 받고, 거기서 `{'age': '7'}` 로 고쳐 돌려주면 `age=7` 인 모델이 된다(pydantic 2.14.4). `mode='after'` 와 달리 `@classmethod` 를 함께 단다.
+- 자동 변환을 거의 끄고 대개 타입이 맞을 때만 받는 엄격(strict) 모드가 있다 — `model_config = ConfigDict(strict=True)` 인 모델이나 `모델.model_validate(데이터, strict=True)` 에서는 `age="25"` 가 `ValidationError`(오류 종류 `int_type`)다(pydantic 2.14.4). 예외도 있다 — `float` 필드는 엄격 모드에서도 정수 `1` 을 `1.0` 으로 받는다.
+- `EmailStr` 은 쓰려면 `email-validator` 패키지가 추가로 필요하다 — 그 패키지가 없어도 원본처럼 import 만 하는 것은 되고, 필드 타입으로 쓴 모델을 정의하는 순간 `ImportError`(「email-validator is not installed」 — `pip install 'pydantic[email]'` 로 깔라고 알려 준다)가 난다(pydantic 2.14.4). 깔고 나면 `email: EmailStr` 필드는 `"test"` 를 `ValidationError` 로 막는다.
+- v1 의 `@validator` · `@root_validator` 는 v2 에서 `@field_validator` · `@model_validator` 로 바뀌었다(Pydantic 의 옮겨 가기 안내: 두 옛 데코레이터는 폐기 예정이고 새 것으로 바꿔 써야 한다). v1 의 `.dict()` 도 2.14.4 에서 아직 돌지만 「v3 에서 없어진다」는 폐기 경고를 낸다.
+- 환경 변수에서 설정을 읽는 `BaseSettings` 는 v2 에서 별도 패키지(`pydantic-settings`)로 나뉘었다 — `from pydantic import BaseSettings` 는 「`pydantic-settings` 패키지로 옮겨졌다」는 `PydanticImportError` 로 끝난다(pydantic 2.14.4).
+- `model_json_schema()` 로 모델의 JSON Schema 를 뽑을 수 있고(`User.model_json_schema()` 는 `properties` · `required` · `title` · `type` 키를 가진 dict 다 — pydantic 2.14.4), FastAPI 는 이것으로 API 문서를 만든다(FastAPI 문서: 「모델의 JSON Schema 가 OpenAPI 스키마에 들어가 대화형 API 문서에 보인다」).
+- `model_copy(update={...})` 로 frozen 모델의 바뀐 사본을 만들 수 있다 — 원본은 그대로고 새 객체가 돌아온다. 다만 `update` 로 넣는 값은 검증하지 않는다(Pydantic 문서) — `model_copy(update={'port': 'not-int'})` 는 오류 없이 `port` 가 문자열인 사본을 만든다(pydantic 2.14.4).

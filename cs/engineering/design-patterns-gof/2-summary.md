@@ -289,7 +289,7 @@ DECLINED               ▼                      REFUNDED
 
 - **목적**: 객체 구조를 **바꾸지 않고 새로운 연산을 추가**한다.
 - **트레이드오프가 명확하다**: ✅ **연산 추가는 쉽다**(새 Visitor 클래스만) / ❌ **타입 추가는 어렵다**(모든 Visitor를 고쳐야 함). 그래서 **타입은 안정적이고 연산이 자주 늘어나는 구조**에만 쓴다.
-- **Java의 대안**: Java 17+ 의 **sealed interface + 패턴 매칭 switch**가 훨씬 간결하다. 컴파일러가 모든 케이스를 다뤘는지 검사해줘 Visitor의 장점을 얻으면서 코드가 짧다.
+- **Java의 대안**: **sealed interface + 패턴 매칭 switch**가 훨씬 간결하다(sealed는 Java 17에서, switch의 패턴 매칭은 Java 21에서 정식 기능이 됐다 — Java 17에서는 미리보기였다). 컴파일러가 모든 케이스를 다뤘는지 검사해줘 Visitor의 장점을 얻으면서 코드가 짧다.
 
 > **sealed interface** — 허용된 구현체 목록을 `permits`로 못 박은 인터페이스. switch에서 모든 하위타입을 다뤘는지 컴파일러가 검사할 수 있게 된다.
 
@@ -393,7 +393,7 @@ DECLINED               ▼                      REFUNDED
 
 - **원 출처**: Erich Gamma · Richard Helm · Ralph Johnson · John Vlissides(GoF), 『Design Patterns: Elements of Reusable Object-Oriented Software』(1994) — 23개 패턴의 정본. *(실명 서적 — 원고의 근거)*
 - 같은 폴더의 형제 주제: [`../clean-code/`](../clean-code/) · [`../solid-principles/`](../solid-principles/) — 패턴이 실현하는 원칙(OCP·합성 우선 등)의 배경.
-- Martin Fowler, "Refactoring to Patterns"의 관점 — 패턴은 **먼저 적용**하기보다 리팩토링 끝에 **도달**하는 것이 건강하다. *(Claude 보강 — 관점 보완)*
+- Joshua Kerievsky, *Refactoring to Patterns*(2004, 마틴 파울러 시그니처 시리즈)의 관점 — 패턴은 **먼저 적용**하기보다 리팩토링 끝에 **도달**하는 것이 건강하다. *(Claude 보강 — 관점 보완)*
 
 ---
 

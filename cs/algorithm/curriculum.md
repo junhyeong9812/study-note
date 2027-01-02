@@ -2,7 +2,7 @@
 
 > **생성 문서** — `docs/plans/2026-09-27/cs-fundamentals-roadmap/curriculum.md` §3에서 `scripts/notes/gen_area_readme.py`로 만든다. 직접 고치지 말고 커리큘럼을 고친 뒤 재실행한다.
 > 번호 = 권장 학습 순서. 상태: `미작성` · `원고 있음` · `초안(Claude)` · `검수 완료`. ⚠ 깨지면·🔧·📚 세부는 커리큘럼 본문에 있다.
-> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 43 · 검수 완료 0
+> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 47 · 검수 완료 0
 
 > **번호 = 권장 학습 순서**(2026-09-28 재번호). 기존 노트 폴더(`algorithm/01~30`)는 원래 번호 그대로 — 노트 링크 칸이 대응. 🔧 칸 = "쓰이는 곳".
 
@@ -32,6 +32,7 @@
 | 10 | `non-comparison-sort` | 계수·기수 정렬 | 권장 | 초안(Claude) | [05-non-comparison-sort](05-non-comparison-sort/) |
 | 11 | `external-sort-and-k-way-merge` | 메모리보다 큰 데이터 정렬, k-way 병합 | 권장 | 초안(Claude) | [11-external-sort-and-k-way-merge](11-external-sort-and-k-way-merge/) |
 | 12 | `hash-functions` | 좋은 해시의 조건·유니버설 해싱·SipHash, 암호/비암호 구분 | 권장 | 초안(Claude) | [12-hash-functions](12-hash-functions/) |
+| 35 | `similarity-hashing-minhash-simhash` | 유사도 해시: 슁글과 자카드, MinHash 서명(최솟값이 같을 확률 = 자카드)·min-wise 독립, LSH의 띠와 버킷 `1 − (1 − s^r)^b`, SimHash(무작위 초평면의 부호·해밍 거리), 블록으로 가까운 지문 찾기(읽는 자리: hash-functions 뒤) | 심화 | 초안(Claude) | [35-similarity-hashing-minhash-simhash](35-similarity-hashing-minhash-simhash/) |
 
 ## 3.3 기법
 
@@ -46,7 +47,9 @@
 | 25 | `dp-basics` | 최적 부분 구조 + 중복 부분 문제 | 필수 | 초안(Claude) | [21-dp-basics](21-dp-basics/) |
 | 26 | `dp-advanced` | 비트마스크·구간·트리 DP | 심화 | 초안(Claude) | [22-dp-advanced](22-dp-advanced/) |
 | 27 | `backtracking` | 가지치기 전수 탐색 | 권장 | 초안(Claude) | [13-backtracking](13-backtracking/) |
+| 31 | `edit-distance-lcs-and-diff` | 최장 공통 부분수열(LCS)·편집 거리·diff의 최단 편집 스크립트(Myers O(ND))·patience(읽는 자리: dp-basics 뒤 · dp-advanced 앞) | 심화 | 초안(Claude) | [31-edit-distance-lcs-and-diff](31-edit-distance-lcs-and-diff/) |
 | 32 | `bit-manipulation` | 비트 트릭·마스크 | 권장 | 초안(Claude) | [29-bit-manipulation](29-bit-manipulation/) |
+| 32 | `parallel-algorithms-fork-join` | 병렬 알고리즘: 계산 DAG의 일(work)·스팬(span)·병렬도, 탐욕 스케줄러의 한계 `T1/P + T∞`, 작업 훔치기, 잎의 크기, 병렬 병합 정렬·병렬 누적합(읽는 자리: divide-conquer 뒤) | 심화 | 초안(Claude) | [32-parallel-algorithms-fork-join](32-parallel-algorithms-fork-join/) |
 | 38 | `sweeping` | 이벤트 정렬 후 스윕 | 심화 | 초안(Claude) | [30-sweeping](30-sweeping/) |
 
 ## 3.4 그래프
@@ -76,6 +79,7 @@
 
 | # | 주제 | 요지 | 등급 | 상태 | 노트 |
 |---|---|---|---|---|---|
+| 37 | `automata-and-chomsky-hierarchy` | 유한 오토마타 ⊂ 푸시다운 ⊂ 튜링 기계, 문법의 네 유형, 정규식으로 못 하는 것의 까닭(읽는 자리: 39 뒤 · 40 앞) | 권장 | 초안(Claude) | [37-automata-and-chomsky-hierarchy](37-automata-and-chomsky-hierarchy/) |
 | 39 | `randomized-algorithms` | 라스베이거스·몬테카를로, 기대 복잡도 | 심화 | 초안(Claude) | [39-randomized-algorithms](39-randomized-algorithms/) |
 | 40 | `complexity-p-np` | P·NP·NP완전·환원·근사 | 권장 | 초안(Claude) | [40-complexity-p-np](40-complexity-p-np/) |
 | 41 | `computability-and-halting` | 정지 문제·라이스 정리 | 심화 | 초안(Claude) | [41-computability-and-halting](41-computability-and-halting/) |
