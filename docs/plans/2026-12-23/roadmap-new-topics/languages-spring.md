@@ -194,3 +194,57 @@
 - 더 돌린 것: Boot 4.2.1 에서의 기본 프록시 종류와 `spring.aop.proxy-target-class=false` · 틀린 포인트컷 여섯(모두 조용히 지나갔다).
 
 남은 약한 곳: AspectJ 로 바이트코드에 끼우는 길과 AspectJ 가 없을 때의 Boot 설정은 돌리지 않아 문서와 소스의 문장에만 기댄다. 문서와 다른 두 동작은 7.1.1 에서만 보았다.
+
+## 04-mvc-request-lifecycle — MVC 요청의 수명 (2026-12-31)
+
+### 범위
+
+- 요청 하나가 지나는 단의 차례(필터 → 핸들러 찾기 → `preHandle` → 인자 풀기 → 컨트롤러 메서드 → 반환값 쓰기 → `postHandle` → `afterCompletion`), 핸들러를 찾다 떨어진 조건마다의 상태 코드와 겹치는 매핑, 인자를 푸는 규칙(`@RequestParam` 의 필수 · 애너테이션 없는 인자 · `@RequestBody`), 메시지 변환기가 골라지는 법과 글자 변환기의 함정, 예외 해석기의 줄(컨트롤러 안 › 어드바이스 › `@ResponseStatus` › Spring MVC 의 예외 › 컨테이너), 컨트롤러 메서드 밖에서 난 예외가 가는 길(필터 · 인터셉터 · 핸들러 찾기 · 반환값 쓰기)과 오류 본문을 만드는 쪽(컨테이너 · Spring Boot 의 `/error`), 인터셉터의 세 자리와 이미 나간 응답, 싱글턴 컨트롤러와 요청 스레드.
+- 제안에는 주제 이름만 있어 범위를 여기서 정했다. 축은 "이 요청이 어느 단까지 갔고, 떨어진 단에서 내 코드는 불리는가"다. 목록의 둘째 축(요청 하나가 지나는 길)의 첫 글이고, 이 길 위의 트랜잭션은 05번의 몫으로 남겼다.
+- 파일: `1-question.md`(9문항) · `2-summary.md`(450줄) · `3-answer.md` · `4-study.md`(절 8개 + 통합) · `metadata.md`. 갈래 목록(`languages/spring/README.md`)에 04번 줄을 더했다.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/` · `history/` · `opensource/` · `issue/` 에서 `DispatcherServlet` · `HandlerInterceptor` · `HandlerMapping` · `ControllerAdvice` · `ExceptionHandler` · `HttpMessageConverter` · `afterCompletion` 을 찾았다. 판정은 (나) — 인터셉터의 차례와 소스의 길이 이미 있어 그 부분을 가리키고, 쓰는 쪽에 보이는 것(단마다의 상태 코드 · 예외가 가는 길)으로 좁혔다.
+- `cs/software-design/34-middleware-filter-interceptor-chains` 가 필터 둘과 인터셉터 둘의 차례(`preHandle` 은 등록한 차례 · 나머지는 거꾸로), `preHandle` 이 `false` 일 때 통과한 것만 `afterCompletion` 이 불리는 것, 인터셉터를 보안 단으로 쓰지 말라는 경고를 실험과 함께 다룬다. 여기서는 인터셉터를 하나만 두고 그 글을 가리켰다.
+- `cs/software-design/15-error-handling-design` 이 예외를 경계에서 응답으로 바꾸는 설계와 `@ExceptionHandler` 의 고르는 규칙을 문장으로 적는다. 여기서는 설계를 다시 쓰지 않고, 컨트롤러 안의 것과 어드바이스의 차례 · 감싸인 예외 · 풀리지 않은 예외를 돌린 결과를 두었다.
+- `opensource/spring-framework/architecture/webmvc-request-processing` 이 `doDispatch` 부터 반환값 쓰기까지를 소스로 따라간다. 소스의 길은 가리키기만 하고 근거로 쓴 자리만 이름을 적었다.
+- `playground/java/java-project-structures/02` · `12` 가 컨트롤러 · 서비스의 계층과 글로벌 예외 처리를 Spring 없이 손으로 만든다(Spring 은 한 절의 소개). 겹치지 않아 관련 자료로만 가리켰다. 상태 코드의 뜻은 `cs/network/33-http-semantics` 를 가리켰다.
+- 여기에만 있는 것: 단마다 떨어질 때의 상태 코드와 내 메서드가 불리는가, 겹치는 매핑이 기동 때와 요청 때 터지는 차이, 애너테이션 없는 기본형 인자의 500, 글자 변환기의 ISO-8859-1 과 따옴표 없는 JSON, Jackson 이 없을 때의 406, 필터의 예외가 어드바이스에 닿지 않는 것, `afterCompletion` 의 예외 인자가 `null` 인 경우, `postHandle` 의 헤더가 본문 크기에 따라 갈리는 것, Framework 와 Boot 의 오류 본문.
+- 뷰(템플릿)로 그리는 길 · 멀티파트 · 비동기 요청 · 함수형 엔드포인트 · API 판 매핑(7.0) · 검증(`@Valid`) · XML 설정은 쓰지 않았다(검증과 비동기는 「더 들어가면」에 한 줄씩).
+
+### 연 출처
+
+원문을 받아 읽었다(받은 날의 시계는 2027-01-02).
+
+- Spring Framework 참조 문서(쪽의 `version` 이 7.1.1) — DispatcherServlet · Special Bean Types · Processing · Interception · Exceptions(해석기의 줄 · Container Error Page) · Context Hierarchy · Mapping Requests(Pattern Comparison · consumes / produces · HTTP HEAD, OPTIONS) · Method Arguments · Return Values · @RequestParam · @RequestBody · @ResponseBody · ResponseEntity · Type Conversion · Exceptions(@ExceptionHandler) · Controller Advice · Declaration · Error Responses · Enable MVC Configuration · Message Converters · Interceptors · Path Matching · Filters(끝의 `/` 맞추기가 없어진 문장) · Validation. <https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-servlet/sequence.html> 과 같은 자리의 쪽들.
+- 소스(`spring-projects/spring-framework` 태그 `v7.1.1`) — `DispatcherServlet`(`doDispatch` · `noHandlerFound` · `processHandlerException`) · `HandlerExecutionChain` · `HandlerInterceptor`(Javadoc) · `WebMvcConfigurationSupport`(해석기를 더하는 차례) · `DefaultHandlerExceptionResolver`(예외와 상태 코드의 표) · `ExceptionHandlerExceptionResolver`(예외 처리 메서드가 실패했을 때) · `AbstractHandlerMethodMapping`(겹치는 매핑의 두 오류) · `StringHttpMessageConverter`(기본 문자 집합) · `ServletServerHttpResponse`(`flush` 를 무시하는 기본값) · `AbstractJacksonHttpMessageConverter` · `RequestParamMethodArgumentResolver` · `ControllerAdvice`.
+- Spring Boot(`spring-projects/spring-boot` 태그 `v4.2.1`) — 참조 문서 원본 `web/servlet.adoc`(자동 설정과 `@EnableWebMvc` · 글자의 UTF-8 · Error Handling) · 소스 `DispatcherServletAutoConfiguration` · `ErrorMvcAutoConfiguration` · `BasicErrorController` · `WebMvcAutoConfiguration`.
+- Maven Central 의 메타데이터 — `spring-webmvc` 7.1.1 · `tomcat-embed-core` 11.0.30 · `jackson-databind` 3.3.1 · `spring-boot` 4.2.1 이 최신 판임을 확인.
+
+### 돌린 실험과 돌리지 못한 것
+
+- 환경: Spring Framework 7.1.1 · Tomcat 11.0.30(`tomcat-embed-core` · `tomcat-annotations-api`) · Jackson 3.3.1(`jackson-databind` · `jackson-core`) 와 `jackson-annotations` 2.23 · jspecify 1.0.0 · commons-logging 1.3.5 · micrometer-observation 1.18.1 · Temurin 21.0.5 · Ubuntu 24.04.5 LTS. `javac -parameters` 로 엮고 `java -cp` 로 돌렸다(빌드 도구 없음 · Spring Boot 없음). 내장 Tomcat 에 `DispatcherServlet` 하나를 `/` 로 올리고 같은 프로세스에서 JDK 의 `HttpClient` 로 루프백의 빈 포트에 요청을 보냈다. jspecify 의 jar 가 없으면 `requestMappingHandlerMapping` 빈을 만들다 `NoClassDefFoundError` 로 기동이 실패했다.
+- Spring Boot 의 실행은 Boot 4.2.1 의 `spring-boot-starter-webmvc` 가 끌어오는 jar 로 따로 돌렸다(Maven 으로 받았다 — Jackson 3.1.9 · Tomcat 11.0.30).
+- 돌린 것: 요청이 지나는 단(`E1Trace`) · 핸들러 찾기의 열다섯 요청(`E2Mapping`) · 겹치는 매핑 둘(`E2Ambiguous`) · 인자 풀기(`E3Arguments` — `-parameters` 없이 엮은 것도) · 변환기(`E4Converters` — Jackson 의 jar 를 뺀 것도) · 예외가 가는 길(`E5Exceptions`) · 인터셉터와 나간 응답(`E6PostHandle`) · 싱글턴 컨트롤러와 요청 스레드(`E7Singleton`) · Boot 의 기본값과 `spring.mvc.problemdetails.enabled`(`E8Boot`) · 질문의 소스 여덟(`Q1` ~ `Q8` — `Q4` 는 Jackson 을 뺀 것도).
+- 출력은 표준 출력만 실었다. Tomcat 의 HTML 오류 쪽은 `<h1>` 의 글자만 남겨 찍게 했다. 정리 글은 한 실행의 일부만 실은 곳이 다섯이고(명령 줄과 「실행 환경」에 적었다), 싣지 않은 부분의 결과는 글로 적었다. Boot 출력의 `timestamp` 값은 `…` 로 가려 찍게 했다. `E7Singleton` 은 스레드 이름의 끝(`exec-N`)만 찍게 했다.
+- 돌리지 않은 것: 검증(`@Valid` — 검증 구현체의 jar 가 더 든다) · 오류 쪽으로 가는 둘째 요청에서 필터와 인터셉터가 다시 도는가 · 비동기 요청 · 뷰로 그리는 길 · 필터가 던진 예외의 Boot 쪽 본문. 글에 "돌리지 않음"을 적거나 쓰지 않았다.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래는 그 영역의 검증 브랜치가 병합된 뒤 넣으면 좋은 한 줄이다.
+
+- `cs/software-design/34-middleware-filter-interceptor-chains/2-summary.md` 의 「3. 자바 웹의 두 층 — 필터와 인터셉터」 끝 — "인터셉터의 안쪽에서 일어나는 일(인자 풀기 · 반환값 쓰기 · 예외 해석)과 단마다의 상태 코드는 `languages/spring/04-mvc-request-lifecycle`".
+- `cs/software-design/15-error-handling-design/2-summary.md` 의 관련 주제 — "Spring MVC 에서 예외가 응답이 되는 차례와 `@ExceptionHandler` 가 받지 못하는 예외(필터)는 `languages/spring/04-…`".
+- `opensource/spring-framework/architecture/webmvc-request-processing/README.md` 의 관련 자료 — "쓰는 쪽에서 본 요청의 길은 `languages/spring/04-…`".
+- `playground/java/java-project-structures/12-error-handling-global/2-summary.md` 의 「(6) Spring 에서는」 끝 — "`@ControllerAdvice` 가 실제로 받는 예외와 받지 못하는 예외는 `languages/spring/04-…`".
+- `languages/spring/01-bean-lifecycle-and-scopes/2-summary.md` 의 (7)절(범위) 끝 — "싱글턴인 컨트롤러의 필드에 요청의 값을 두면 생기는 일은 04번".
+
+### 확인하지 못한 것
+
+- **문서와 이 판이 어긋난 곳**: 참조 문서 「Interception」은 `@ResponseBody` 메서드에서 응답이 `postHandle` 전에 "written and committed" 된다고 적는다. 7.1.1 과 Tomcat 11.0.30 에서는 작은 본문(28자)일 때 `postHandle` 에서 `isCommitted()` 가 `false` 였고 거기서 단 헤더가 클라이언트에 닿았다. `ServletServerHttpResponse.getBody` 가 `flush` 를 무시하는 스트림을 돌려준다(7.0.6 부터 · `spring.http.response.flush.enabled`). 글에는 둘을 나란히 적고 구현 층에 넣었다. 다른 컨테이너와 다른 버퍼 크기에서는 보지 않았다.
+- 핸들러 찾기에서 조건마다 갈리는 상태 코드(405 · 415 · 406 · 400)와 필터의 예외가 `@ExceptionHandler` 에 닿지 않는 것은 그대로의 문장을 참조 문서에서 찾지 못해 관찰 층에 넣었다(예외와 상태 코드의 짝은 `DefaultHandlerExceptionResolver` 의 Javadoc 표에 있다).
+- 모르는 JSON 필드가 버려지고 빠진 `int` 가 `0` 이 되는 것은 Jackson 3.3.1 에서 본 것이다. Jackson 의 문서는 열지 않았다.
+- Boot 문서는 `/error` 의 JSON 에 "the exception message" 가 든다고 적는데, 4.2.1 의 기본값으로 받은 본문에는 `timestamp` · `status` · `error` · `path` 뿐이었다. 글에는 받은 본문만 실었다.
+- `GET /books?page=`(빈 값)이 `MissingServletRequestParameterException` 이 아니라 `MethodArgumentTypeMismatchException` 으로 400 이 된 까닭은 따지지 않았다(글에 싣지 않았다).
+- 작업 지시의 오늘(2026-12-31)과 이 PC의 시계(2027-01-02)가 다르다. 초안 날짜는 지시대로 2026-12-31 로 적었다.
