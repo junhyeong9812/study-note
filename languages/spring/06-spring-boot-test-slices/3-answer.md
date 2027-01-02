@@ -47,7 +47,7 @@
 **왜 그런가**
 
 - (가) 목에 정해 준 대로 `CartView` 가 돌아오고 JSON 이 된다.
-- (나) (다) **목은 테스트 메서드가 끝날 때마다 비워진다.** 앞 테스트가 정해 둔 `find(1)` 의 답은 남아 있지 않다. 아무것도 정해 주지 않은 목은 객체에는 `null`, `int` 에는 `0` 을 돌려준다. 컨트롤러는 `null` 을 그대로 돌려줘 **200 에 빈 본문**이 되고, `"total " + 0` 은 `total 0` 이 된다.
+- (나) (다) **목은 테스트 메서드가 끝날 때마다 비워진다.** 앞 테스트가 정해 둔 `find(1)` 의 답은 남아 있지 않다. 아무것도 정해 주지 않은 목은 돌려줄 타입의 빈 값을 돌려준다 — `CartView` 에는 `null`, `int` 에는 `0` 이다. 컨트롤러는 `null` 을 그대로 돌려줘 **200 에 빈 본문**이 되고, `"total " + 0` 은 `total 0` 이 된다.
 - (나)에서 상태 코드만 보면 통과한다. 놓치는 것은 "본문이 비었다"는 것이고, 그것은 이 테스트가 서비스의 답을 정해 주지 않았다는 뜻이다. 본문까지 확인해야 목을 빠뜨린 것이 드러난다.
 - (라) 목이 던진 예외를 `CartAdvice` 가 받아 404 로 바꿨다. `@WebMvcTest(CartController.class)` 로 컨트롤러를 골라도 **어드바이스는 실린다**.
 - (마) 고른 컨트롤러만 실리므로 `CouponController` 는 없다. 경로가 없으니 404 다. `MockMvc` 에서는 이 404 의 본문이 비어 있다.
@@ -184,7 +184,7 @@
 - 질문의 소스는 다르게 실패한다. 없는 것이 `JdbcTemplate` 이다. `ReportService` 도 `ReportRepository` 도 **실렸고**, 리포지토리가 받을 `JdbcTemplate` 에서 막혔다. 웹 슬라이스에는 JDBC 의 자동 설정이 없다.
 - 까닭은 메인 클래스의 `@ComponentScan` 이다. `@SpringBootApplication` 이 품은 스캔에는 슬라이스가 빈을 걸러 내는 데 쓰는 제외 필터가 붙어 있는데, 직접 적은 `@ComponentScan` 이 그것을 덮는다. 필터가 꺼지면 패키지의 모든 컴포넌트가 실린다.
 - `@MockitoBean ReportService` 를 더해도 **통과하지 못한다**(셋째 줄). 서비스는 목으로 바뀌지만 `ReportRepository` 는 여전히 스캔돼 `JdbcTemplate` 을 찾는다. 스캔이 풀린 슬라이스는 목 하나로 막을 수 없다.
-- 되살리는 길 둘 — ① `@ComponentScan` 을 메인 클래스에서 떼어 **다른 `@Configuration` 클래스로 옮긴다**. 슬라이스는 `@Configuration` 을 스캔하지 않으므로 따라오지 않는다. ② 메인 클래스의 `@ComponentScan` 에 `@SpringBootApplication` 이 달던 제외 필터 둘(`TypeExcludeFilter` · `AutoConfigurationExcludeFilter`)을 다시 적는다.
+- 되살리는 길 둘 — ① `@ComponentScan` 을 메인 클래스에서 떼어 **다른 `@Configuration` 클래스로 옮긴다**. 슬라이스는 보통의 `@Configuration` 을 스캔하지 않으므로 따라오지 않는다. ② 메인 클래스의 `@ComponentScan` 에 `@SpringBootApplication` 이 달던 제외 필터 둘(`TypeExcludeFilter` · `AutoConfigurationExcludeFilter`)을 다시 적는다.
 
 ### 8. (가) 201 · `[kim]` (나) `[]` (다) 응답 없이 예외가 테스트로 (라) 404 · 본문 없음 (마) 201 · `[lee]` (바) `[lee]` (사) 500 · JSON (아) 404 · JSON
 

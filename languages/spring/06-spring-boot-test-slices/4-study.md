@@ -153,7 +153,7 @@
 - 질문의 테스트에서 `@WebMvcTest(CartController.class)` 를 `@WebMvcTest` 로 바꿨다. (마) `GET /coupons/1` 의 결과는? 이렇게 적었을 때 치르는 값은 무엇인가? — 답: 200 · `coupon 1` 이다. 컨트롤러를 적지 않으면 모든 컨트롤러가 실린다. 그만큼 다른 컨트롤러가 기대는 빈도 모두 채워야 컨텍스트가 뜬다.
 
 ### Q3
-- 응답에 헤더를 다는 인터셉터를 `@Configuration` 클래스의 `@Bean WebMvcConfigurer` 로 등록했다. `@WebMvcTest` 의 응답에 그 헤더가 있는가? 있게 하는 길 둘은? — 답: 없다. 슬라이스는 `@Configuration` 클래스를 스캔하지 않는다. 테스트에 `@Import(그 설정.class)` 를 달거나, `WebMvcConfigurer` 를 `@Component` 클래스로 적는다.
+- 응답에 헤더를 다는 인터셉터를 `@Configuration` 클래스의 `@Bean WebMvcConfigurer` 로 등록했다. `@WebMvcTest` 의 응답에 그 헤더가 있는가? 있게 하는 길 둘은? — 답: 없다. 슬라이스는 보통의 `@Configuration` 클래스를 스캔하지 않는다. 테스트에 `@Import(그 설정.class)` 를 달거나, `@Bean` 으로 만들지 않고 클래스가 `WebMvcConfigurer` 를 직접 구현하게 적는다(`@Component` 든 `@Configuration` 이든 실린다).
 
 ### Q4
 - `application.properties` 에 `spring.datasource.url=jdbc:h2:mem:shopdb` 가 있다. `@JdbcTest` 의 `DataSource` 는 그 DB 에 붙는가? 붙게 하려면? — 답: 붙지 않는다. 이름이 임의인 메모리 DB 로 바뀐다. `@AutoConfigureTestDatabase(replace = Replace.NONE)` 을 달면 설정한 DB 를 쓴다.

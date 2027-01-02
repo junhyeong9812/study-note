@@ -336,7 +336,7 @@
 
 - 테스트가 띄우는 컨텍스트에 실리는 것: `@SpringBootTest` 가 메인 설정을 찾는 법과 웹 환경(`MOCK` · `RANDOM_PORT`), 슬라이스(`@WebMvcTest` · `@JdbcTest`)가 스캔하는 종류와 자동 설정을 줄이는 것, 빠진 빈을 채우는 길(`@MockitoBean` · `@Import` · 안쪽의 `@TestConfiguration` 과 `@Configuration` 의 차이), 데이터 슬라이스의 DB 바꿔치기와 메서드마다의 롤백(`@Commit` · `NOT_SUPPORTED` · `@BeforeEach`), 테스트가 여는 트랜잭션이 가리는 것(커밋 뒤의 리스너 · `REQUIRES_NEW` · 빠뜨린 `@Transactional` · 다른 스레드), 컨텍스트 캐시의 키 · `@DirtiesContext` · 상한, 메인 클래스의 `@ComponentScan` 이 슬라이스를 깨는 것, `MockMvc` 와 띄운 서버의 차이(오류 쪽 · 트랜잭션).
 - 제안에는 주제 이름만 있어 범위를 여기서 정했다. 축은 "이 테스트의 컨텍스트에 무엇이 실렸고, 트랜잭션은 누가 어느 스레드에서 열었으며, 이 컨텍스트는 앞의 것과 같은가"다. 05번이 남긴 "테스트 안의 트랜잭션"을 맡았다. 이 갈래에서 처음으로 Spring Boot 를 띄웠다.
-- 파일: `1-question.md`(9문항) · `2-summary.md`(422줄) · `3-answer.md` · `4-study.md`(절 8개 + 통합) · `metadata.md`. 갈래 목록(`languages/spring/README.md`)에 06번 줄을 더했다.
+- 파일: `1-question.md`(9문항) · `2-summary.md`(423줄) · `3-answer.md` · `4-study.md`(절 8개 + 통합) · `metadata.md`. 갈래 목록(`languages/spring/README.md`)에 06번 줄을 더했다.
 
 ### 이미 있어 뺀 것과 가리킨 글
 
@@ -344,7 +344,7 @@
 - `playground/java/java-spring/15-spring-test` 가 단위 · 슬라이스 · 통합의 구도, `MockMvc` · `jsonPath` · `given` 의 문법, `TestRestTemplate`, `@DataJpaTest` 와 `TestEntityManager` 를 다룬다(돌리지 않은 초안이고 "확인 필요"가 여럿 달려 있다). 여기서는 그 구도와 문법을 다시 쓰지 않고 가리켰다. 그 글이 "확인 필요"로 남긴 것 가운데 셋 — `@MockBean` 을 `@MockitoBean` 이 대신하는가, 목의 조합이 다르면 컨텍스트가 새로 뜨는가, `RANDOM_PORT` 에서 서버 쪽 트랜잭션이 롤백되지 않는가 — 은 이 글이 문서와 실행으로 확인했다(넣을 링크에 적었다).
 - `cs/testing/08-integration-tests-real-dependencies` 가 진짜 DB 로 하는 통합 테스트, H2 가 가리는 차이, `@AutoConfigureTestDatabase` 의 `replace` 기본값(3.4 부터 `NON_TEST`)과 `@ServiceConnection` 을 다룬다. 여기서는 "슬라이스가 DB 를 바꾼다"와 `Replace.NONE` 한 줄만 적고 가리켰다. Testcontainers 는 쓰지 않았다.
 - `opensource/spring-framework/architecture/test-context` 가 컨텍스트 캐시와 `TestExecutionListener` 를 소스로 따라간다. 소스의 길은 가리키기만 했다. `cs/testing/03`(테스트 대역) · `cs/testing/11`(테스트 데이터)은 해당 자리에서 가리켰다. `history/spring/boot-1.x`(슬라이스가 들어온 1.4) · `boot-4.x`(테스트 모듈이 갈린 것)도 가리켰다.
-- 여기에만 있는 것: 슬라이스에 실리는 빈의 목록을 돌려 본 것, `@Configuration` 이 슬라이스에서 빠지는 것, 안쪽 `@Configuration` 과 `@TestConfiguration` 의 차이, 테스트의 트랜잭션이 가리는 세 가지, 캐시의 키(목의 필드 이름 포함)와 컨텍스트가 뜨는 횟수, 메인 클래스의 `@ComponentScan`, `MockMvc` 가 보지 못하는 오류 쪽.
+- 여기에만 있는 것: 슬라이스에 실리는 빈의 목록을 돌려 본 것, 보통의 `@Configuration` 이 슬라이스에서 빠지는 것, 안쪽 `@Configuration` 과 `@TestConfiguration` 의 차이, 테스트의 트랜잭션이 가리는 세 가지, 캐시의 키(목의 필드 이름 포함)와 컨텍스트가 뜨는 횟수, 메인 클래스의 `@ComponentScan`, `MockMvc` 가 보지 못하는 오류 쪽.
 - JPA 슬라이스(`@DataJpaTest` · `TestEntityManager` · `flush`) · `@DataJdbcTest` · `@JsonTest` · `@RestClientTest` · WebFlux · Spring Security 의 테스트 지원 · Testcontainers · `@Sql` · `@DynamicPropertySource` · `@ContextHierarchy` · AOT 테스트는 쓰지 않았다.
 
 ### 연 출처
@@ -353,7 +353,7 @@
 
 - Spring Boot 참조 문서(쪽의 `version` 이 4.2.1) — Testing Spring Boot Applications(웹 환경 · Detecting Test Configuration · Excluding Test Configuration · Testing With a Mock Environment · Testing With a Running Server · Mocking and Spying Beans · Auto-configured Tests · Spring MVC Tests · JDBC Tests · Data JPA Tests 의 `replace` · Additional Auto-configuration and Slicing · User Configuration and Slicing) <https://docs.spring.io/spring-boot/reference/testing/spring-boot-applications.html>, 부록 Test Slices(슬라이스마다 켜는 자동 설정의 목록) <https://docs.spring.io/spring-boot/appendix/test-auto-configuration/slices.html>. 같은 자리의 Test Scope Dependencies · Test Utilities · Testcontainers 쪽도 받았다(글에는 쓰지 않았다).
 - Spring Framework 참조 문서(쪽의 `version` 이 7.1.1) — Context Caching(키에 드는 것 · 상한 32 · 프로세스 · 통계 로그) · Context Pausing · Transaction Management(테스트가 관리하는 트랜잭션 · 지원하는 속성 · `@BeforeEach` · 미리 끊는 제한 시간 · `TestTransaction`) · @MockitoBean and @MockitoSpyBean(없으면 만든다 · 필드 이름 · 프록시가 아니다) · Bean Overriding in Tests · @DirtiesContext · @Commit · @Rollback · MockMvc Overview. <https://docs.spring.io/spring-framework/reference/testing/testcontext-framework/ctx-management/caching.html> 과 같은 자리의 쪽들.
-- Javadoc — `@MockitoBean`(`reset` 의 기본값) · `MockReset` · `TestTransaction` · `@DirtiesContext` · `ContextCache`(머리는 "Spring Framework 7.1.0 API"). <https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/test/context/bean/override/mockito/MockitoBean.html> 과 같은 자리.
+- Javadoc — `@MockitoBean`(`reset` 의 기본값) · `MockReset` · `TestTransaction` · `@DirtiesContext` · `ContextCache`(머리는 `@MockitoBean` 이 "Spring Framework 7.1.0 API", 나머지는 7.1.1). <https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/test/context/bean/override/mockito/MockitoBean.html> 과 같은 자리.
 - 소스(`spring-projects/spring-boot` 태그 `v4.2.1`) — `SpringBootApplication`(`@ComponentScan` 의 제외 필터 둘) · `SpringBootTest`(`webEnvironment` 의 기본값) · `SpringBootTestContextBootstrapper`(메인 설정을 찾는 자리와 오류 문구) · `TestConfiguration` · `WebMvcTest` · `WebMvcTypeExcludeFilter`(건지는 종류) · `JdbcTest`(`@Transactional` · `@AutoConfigureTestDatabase`) · `AutoConfigureTestDatabase`(`Replace` 의 기본값) · `TestSliceTestContextBootstrapper`. 소스(`spring-projects/spring-framework` 태그 `v7.1.1`) — `RestTestClient`(`@since 7.0`).
 - Maven Central 의 메타데이터 — `spring-boot` · `spring-boot-starter-test` · `spring-boot-webmvc-test` 4.2.1, `spring-test` 7.1.1 이 최신 판임을 확인. `h2` 의 최신은 2.6.260 · `junit-jupiter` 는 6.2.0-M1 · `mockito-core` 는 5.25.0 이었으나 실험은 Boot 4.2.1 이 정해 준 판(2.5.252 · 6.1.3 · 5.24.0)으로 했다.
 
@@ -362,7 +362,7 @@
 - 환경: Spring Boot 4.2.1 · Spring Framework 7.1.1 · Tomcat 11.0.30 · JUnit Jupiter 6.1.3 · Mockito 5.24.0 · AssertJ 3.27.7 · H2 2.5.252 · Temurin 21.0.5 · Ubuntu 24.04.5 LTS. jar 는 Gradle 8.14 로 Boot 의 BOM 에 맞춰 한 번 받았고(86개), 테스트는 빌드 도구로 돌리지 않았다 — `javac -parameters` 로 엮고 JUnit 의 `Launcher` 를 부르는 작은 `main`(`runner.Run`)으로 테스트 클래스를 적은 차례대로 한 JVM 에서 돌렸다. 대상은 `shop` 패키지의 작은 애플리케이션이고, 메인 클래스의 `@ComponentScan` 은 `depot` · `depotfixed` 패키지로 따로 돌렸다.
 - 돌린 것: 컨텍스트에 실리는 것(`E1…` — 전체 · `RANDOM_PORT` · 웹 슬라이스 · JDBC 슬라이스 · 하위 패키지 · 패키지 밖) · 빠진 빈과 목(`E2…`) · 채우는 길 넷(`E3…`) · `@JdbcTest` 의 롤백과 DB(`E4…`) · 테스트의 트랜잭션(`E5TransactionalTest` · `E5PlainTest` · `E5RandomPortTest`) · 컨텍스트 캐시 열셋(`E6…`)과 `maxSize=1` · 캐시 통계 로그 · 메인 클래스의 `@ComponentScan`(`E7ScanTest` 둘) · `MockMvc` 와 띄운 서버(`E8…`) · 글에 "돌려 확인"이라 적은 것(`VMoreTest` · `VMoreMockTest` — `@BeforeAll` 과 `@BeforeEach` 의 트랜잭션 · 프록시인가 · `TestTransaction` · `assertTimeoutPreemptively`) · 질문의 소스 여덟(`q1` ~ `q8`) · 바꾼 질문 둘(`q2.CartAllControllersTest` · `q8.MockEnvironmentNoTxTest`).
 - 출력은 프로그램이 찍은 줄만 실었다. `run.sh` 가 컨텍스트가 뜨기 전 logback 의 INFO 줄과, 컨텍스트가 뜨지 못했을 때 Boot 가 찍는 조건 평가 보고서를 걸러 낸다. 실패한 테스트는 `runner.Run` 이 예외의 타입과 문구(230자에서 자른다) · 뿌리 예외를 찍는다. 슬라이스의 DB 이름은 `<임의의 이름>` 으로, 오류 응답의 `timestamp` 는 `…` 로 가려 찍게 했다. 정리 글의 (1) · (2) · (4)절은 한 실행(`E1…` 여섯 클래스)의 줄을 절마다 나눠 실었다.
-- 돌리지 않은 것: `@DataJdbcTest` · `@DataJpaTest` 와 JPA 의 `flush` · 메인 클래스에 단 `@Enable…` · 컨텍스트 멈춤(7.0) · 빌드 도구가 프로세스를 나눌 때의 캐시 · `WebMvcConfigurer` 를 `@Component` 로 적은 경우(문서의 문장만) · Spring Security · Testcontainers. 글에 "돌리지 않음"을 적거나 쓰지 않았다.
+- 돌리지 않은 것: `@DataJdbcTest` · `@DataJpaTest` 와 JPA 의 `flush` · 메인 클래스에 단 `@Enable…` · 컨텍스트 멈춤(7.0) · 빌드 도구가 프로세스를 나눌 때의 캐시 · Spring Security · Testcontainers. 글에 "돌리지 않음"을 적거나 쓰지 않았다.
 
 ### 넣을 링크
 
@@ -379,8 +379,20 @@
 - 롤백되는 `@Transactional` 테스트에서 `AFTER_COMMIT` 리스너가 돌지 않는다는 것과 빠뜨린 `@Transactional` 이 가려진다는 것은 돌려 본 것이다. 문서의 두 문장(서비스의 트랜잭션은 테스트의 것에 참여한다 · 기본으로 롤백된다)에서 따라 나오지만 그렇게 적은 문장은 찾지 못해 관찰 층에 넣었다.
 - `@SpringBootTest` 만으로는 `MockMvc` 빈이 없다는 것도 관찰이다(문서는 함께 쓸 수 있다고만 적는다).
 - `@MockBean` 이 Boot 4 에서 없어졌다는 것은 4.2.1 의 jar 세 개(`spring-boot-test` · `spring-boot-test-autoconfigure` · `spring-boot-resttestclient`)에 그 클래스가 없는 것으로만 보았다. 없앤 판을 적은 릴리스 노트는 열지 않았고 글에도 판을 적지 않았다.
-- 바꾼 질문 가운데 Q3(`WebMvcConfigurer` 를 `@Component` 로)의 둘째 길은 문서의 문장에만 기댄다. 정답 6번의 끝 문장("필드 이름을 맞추고 `@DirtiesContext` 를 빼면 셋")은 돌린 규칙에서 센 것이고 그 꼴로 돌리지는 않았다.
+- 정답 6번의 끝 문장("필드 이름을 맞추고 `@DirtiesContext` 를 빼면 셋")은 돌린 규칙에서 센 것이고 그 꼴로 돌리지는 않았다.
 - 컨텍스트가 뜨는 시간은 싣지 않았다(이 PC에서 2 ~ 3초였고 실행마다 달랐다). 크기의 차례는 빈 정의의 수(197 · 116 · 57)로만 보였다.
-- Javadoc 쪽들은 머리에 "Spring Framework 7.1.0 API" 라고 적혀 있었다(참조 문서는 7.1.1). 내용의 차이는 보지 못했다.
+- `@MockitoBean` 의 Javadoc 만 머리에 "Spring Framework 7.1.0 API" 라고 적혀 있었다(참조 문서와 나머지 Javadoc 은 7.1.1). 내용의 차이는 보지 못했다.
 - 질문 글이 471줄로 이웃 주제(363줄)보다 길다. 질문마다 소스를 그 몸 안에 다 넣었기 때문이다.
 - 작업 지시의 오늘(2026-12-31)과 이 PC의 시계(2027-01-02)가 다르다. 초안 날짜는 지시대로 2026-12-31 로 적었다.
+
+### 출처 대조
+
+사실 문장 약 120개를 새로 받은 원문(Boot 참조 문서 두 쪽 · Framework 참조 문서 일곱 쪽 · Javadoc 두 쪽 · 태그 `v4.2.1` 의 소스 여섯과 `v7.1.1` 의 소스 둘 · Maven Central 의 메타데이터)과 견주고, 정리 글과 정답의 실험과 "돌려 확인"이라 적은 것을 새로 받은 jar 로 다시 돌렸다. 영문 인용과 실은 출력은 같았다(실행마다 달라지는 해시 값은 빼고 견주었다). 정리 글 열 가지를 고치고 그에 맞춰 정답 둘(2 · 7번) · 단계 학습의 바꾼 질문 하나(Q3) · 갈래 목록의 06번 줄을 고쳤다.
+
+- 가장 큰 것: "`@Configuration` 클래스는 슬라이스의 스캔에서 빠진다"에 반례가 나왔다 — 클래스가 `WebMvcConfigurer` 를 직접 구현하면 `@Configuration` 이라도 `@WebMvcTest` 에 실리고 그 안의 `@Bean` 까지 따라온다(`WebMvcTypeExcludeFilter` 의 소스 · 돌려 확인). "보통의 `@Configuration`"으로 줄이고 반례를 적었다. `@Component` 로 적은 `WebMvcConfigurer` 가 실리는 것도 돌려 보았다.
+- 정해 주지 않은 목이 `null` 을 돌려준다는 말을 타입의 빈 값으로 고쳤다(`List` 는 빈 목록 · `Optional` 은 `Optional.empty()` — 돌려 확인).
+- 테스트의 롤백이 "`REQUIRED` 만" 되돌린다는 말을 "참여한 것만"으로 고쳤다. 같은 글의 `MANDATORY` 행도 되돌려졌다.
+- 목의 필드 이름은 `@MockitoBean(name = …)` 으로 빈의 이름을 적으면 키에 들지 않는다(`BeanOverrideHandler.equals` · 돌려 확인).
+- 근거가 없는 "느려지는 가장 흔한 까닭"을 지웠다. `REQUIRES_NEW` 의 행이 보이는 범위는 같은 DB 를 쓰는 테스트로, 메인 클래스에서 따라오는 것은 내가 더 붙인 설정으로 줄였고, 서버를 띄운 테스트의 클라이언트가 `RestTestClient` 하나가 아님을 적었다. Javadoc 의 머리가 모두 7.1.0 이라는 말은 `@MockitoBean` 하나로 고쳤다.
+
+남은 약한 곳: 컨텍스트 멈춤 · `@Enable…` · JPA 의 `flush` 는 문서의 문장에만 기댄다. 데이터 슬라이스는 H2 와 `@JdbcTest` 로만 보았다. `playground/java/java-spring/15-spring-test` 는 아직 `@MockBean` 으로 적혀 있어 이 글과 어긋나 보인다(넣을 링크에 적은 자리).

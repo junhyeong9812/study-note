@@ -129,8 +129,8 @@ Ubuntu 24.04.5 LTS
 - 자동 설정도 줄어 `DataSource` 가 없다. 대신 `MockMvc` 가 스스로 실린다.
 - **빠진 빈을 쓰는 빈이 있으면 컨텍스트가 뜨지 못한다**(`E2MissingBeanTest`). 테스트 메서드는 시작도 못 하고, 뿌리 예외가 빠진 빈의 타입을 말해 준다. 채우는 길은 (3)절이다.
 - `@WebMvcTest(OrderController.class)` 처럼 컨트롤러를 적으면 **그 컨트롤러만** 싣는다. 다른 컨트롤러의 경로(`/ping`)는 404 다. 어드바이스와 필터는 그대로 실린다 — `find(9)` 가 던진 예외를 `OrderAdvice` 가 404 로 바꿨고 필터의 `X-Request-Id` 가 붙었다.
-- **`@Configuration` 클래스는 스캔에서 빠진다.** `WebConfig` 가 등록하는 인터셉터의 `X-Shop` 헤더는 어느 응답에도 없다. 문서: "Test slices exclude @Configuration classes from scanning". 같은 `WebMvcConfigurer` 를 `@Component` 클래스로 적으면 실린다(같은 문서). 인터셉터 · 메시지 변환기 · CORS 를 `@Configuration` 의 `@Bean` 으로 등록했다면 슬라이스 테스트는 **그 설정이 없는 MVC** 를 검사하고 있다. 넣으려면 `@Import(WebConfig.class)` 를 단다((3)절).
-- 정해 주지 않은 목은 `null` 을 돌려준다(`int` 를 돌려주는 메서드면 0 — 돌려 확인). 컨트롤러가 그것을 그대로 돌려주자 **200 에 빈 본문**이 됐다. 상태 코드만 보는 테스트는 이것을 통과시킨다.
+- **보통의 `@Configuration` 클래스는 스캔에서 빠진다.** `WebConfig` 가 등록하는 인터셉터의 `X-Shop` 헤더는 어느 응답에도 없다. 문서: "Test slices exclude @Configuration classes from scanning". 같은 `WebMvcConfigurer` 를 `@Component` 클래스로 적으면 실린다(같은 문서). 가르는 것은 애너테이션이 아니라 **클래스의 타입**이다 — `@Configuration` 이라도 클래스가 `WebMvcConfigurer` 를 직접 구현하면 위의 종류에 들어 실리고, 그 안의 `@Bean` 까지 따라온다(돌려 확인). 그래서 인터셉터 · 메시지 변환기 · CORS 를 보통의 `@Configuration` 의 `@Bean` 으로 등록했다면 슬라이스 테스트는 **그 설정이 없는 MVC** 를 검사하고 있다. 넣으려면 `@Import(WebConfig.class)` 를 단다((3)절).
+- 정해 주지 않은 목은 돌려줄 타입의 빈 값을 돌려준다 — `OrderView` 같은 객체와 `String` 은 `null`, `int` 는 0, `List` 는 빈 목록, `Optional` 은 `Optional.empty()` 다(돌려 확인). 컨트롤러가 `null` 을 그대로 돌려주자 **200 에 빈 본문**이 됐다. 상태 코드만 보는 테스트는 이것을 통과시킨다.
 
 ### (3) 빠진 빈을 채우는 길 — `@MockitoBean` · `@Import` · `@TestConfiguration`
 
@@ -164,7 +164,7 @@ Ubuntu 24.04.5 LTS
 - 목은 **프록시가 아니다**. 문서: "the resulting mock is a bare object: it is never wrapped in a Spring AOP proxy". 진짜 `OrderService` 는 `@Transactional` 때문에 프록시였고 `@MockitoBean` 으로 바꾼 것은 아니었다(돌려 확인). 목을 부르는 테스트는 트랜잭션 · 캐시 · 재시도의 동작을 검사하지 못한다. 진짜 빈을 감싸 부르는 `@MockitoSpyBean` 은 프록시가 남았다(돌려 확인).
 - **`@Import(진짜 클래스)`** — 진짜 빈을 하나 더 싣는다. 그 빈이 기대는 빈도 있어야 하므로 **의존의 사슬을 따라 올라간다**. `OrderService` 를 넣자 `OrderRepository` 가 없다고 실패했다. 기대는 것이 적은 빈이나 설정 클래스(`WebConfig`)를 넣을 때 쓴다 — 넷째 테스트에서 `X-Shop` 이 붙었다.
 - **안쪽의 `@TestConfiguration`** — 찾은 메인 설정에 **더한다**. 손으로 만든 가짜(`FakeOrderService`)를 빈으로 넣을 때 쓴다.
-- **안쪽의 `@Configuration` 은 메인 설정을 대신한다.** 컨텍스트에 내 빈은 `FakeOrderService` 하나뿐이었고 컨트롤러가 없어 같은 요청이 404 였다. 오류는 없다. 문서: "Unlike a nested @Configuration class, which would be used instead of your application’s primary configuration, a nested @TestConfiguration class is used in addition to your application’s primary configuration". 글자 하나 차이로 테스트가 다른 애플리케이션을 검사한다.
+- **안쪽의 `@Configuration` 은 메인 설정을 대신한다.** 컨텍스트에 내 빈은 `FakeOrderService` 하나뿐이었고 컨트롤러가 없어 같은 요청이 404 였다. 오류는 없다. 문서: "Unlike a nested @Configuration class, which would be used instead of your application’s primary configuration, a nested @TestConfiguration class is used in addition to your application’s primary configuration". 애너테이션 하나 차이로 테스트가 다른 애플리케이션을 검사한다.
 - 위에 따로 둔 `@TestConfiguration` 클래스는 스캔에 걸리지 않는다. 쓰는 테스트에서 `@Import` 한다(문서 「Excluding Test Configuration」).
 
 ### (4) 데이터 슬라이스 — `@JdbcTest` 의 DB 와 롤백
@@ -234,7 +234,7 @@ class E4JdbcTest {
 
 - 테스트가 연 트랜잭션은 **서비스의 `@Transactional` 보다 바깥**이다. 서비스의 `REQUIRED` 는 거기에 참여할 뿐이라, 서비스 메서드가 돌아와도 커밋되지 않는다. 문서: "Spring-managed and application-managed transactions typically participate in test-managed transactions". 그래서 운영과 달라지는 것이 셋이다.
 - **첫째 — 커밋 뒤의 일이 일어나지 않는다.** `place` 가 낸 이벤트의 `AFTER_COMMIT` 리스너는 돌지 않았다(① ②의 "보낸 메일 []"). 커밋이 없었기 때문이다. `@Commit` 을 단 ⑥ 도 메서드 안에서는 아직이고, 메서드가 끝난 뒤에야 돌았다(⑦). 커밋 뒤의 동작은 롤백되는 테스트로는 검사할 수 없다. 테스트 안에서 커밋시키려면 `TestTransaction.flagForCommit()` 뒤에 `TestTransaction.end()` 를 부른다 — 그 자리에서 리스너가 돌았다(돌려 확인).
-- **둘째 — `REQUIRES_NEW` 는 롤백되지 않는다.** `audit.record` 는 제 트랜잭션으로 커밋되므로 테스트가 롤백돼도 남는다(④ 의 `tried cup`). 이 행은 뒤의 모든 테스트에 보인다. 문서가 조심하라는 것이 이것이다: "you should use caution if Spring-managed or application-managed transactions are configured with any propagation type other than REQUIRED or SUPPORTS".
+- **둘째 — `REQUIRES_NEW` 는 롤백되지 않는다.** `audit.record` 는 제 트랜잭션으로 커밋되므로 테스트가 롤백돼도 남는다(④ 의 `tried cup`). 이 행은 같은 DB 를 쓰는 뒤의 테스트에 보인다. 문서가 조심하라는 것이 이것이다: "you should use caution if Spring-managed or application-managed transactions are configured with any propagation type other than REQUIRED or SUPPORTS".
 - **셋째 — 빠뜨린 `@Transactional` 이 가려진다.** `placeAndNote` 는 트랜잭션 없이 `MANDATORY` 인 메서드를 부른다. 운영에서는 `IllegalTransactionStateException` 이고 첫 `INSERT` 는 이미 확정돼 남는다(⑨). 그런데 `@Transactional` 테스트에서는 **테스트의 트랜잭션이 그 자리를 채워** 통과한다(⑤). 테스트가 초록인데 운영에서 깨진다.
 - 테스트에 `@Transactional` 이 없으면 서비스의 트랜잭션이 운영처럼 제대로 커밋되고 리스너도 돈다(⑩). 대신 **행이 남는다** — ⑧ 은 앞 클래스가 커밋한 행을 보고 시작했다. 같은 컨텍스트 · 같은 DB 를 다시 쓰기 때문이다((6)절). 치우는 일은 테스트의 몫이다([`cs/testing/11`](../../../cs/testing/11-test-data-and-fixtures/2-summary.md)).
 - 롤백은 **테스트의 스레드**에서 한 일에만 미친다. `assertTimeoutPreemptively` 는 다른 스레드에서 돌리므로 그 안에서 넣은 행은 테스트가 롤백돼도 남았다(돌려 확인). 문서: "any actions performed within the current test method will not be invoked within the test-managed transaction". 서버를 띄운 테스트도 같은 까닭으로 롤백되지 않는다((8)절).
@@ -265,7 +265,7 @@ class E4JdbcTest {
 
 - 컨텍스트는 테스트 클래스마다 새로 뜨지 않는다. 문서: "that context is cached and reused for all subsequent tests that declare the same unique context configuration within the same test suite". 설정이 같은 A 와 B 는 같은 객체를 받았다. **빈도 그 안의 상태도 DB 도 함께 쓴다.**
 - 무엇이 "같은 설정"인가가 전부다. 문서가 캐시의 키로 꼽는 것은 설정 클래스 · 활성 프로필 · 테스트 프로퍼티 · 컨텍스트 커스터마이저 들이고, 커스터마이저에는 `@MockitoBean` 같은 빈 덮어쓰기와 Boot 의 테스트 기능이 든다. 그래서 프로퍼티 하나(C) · 프로필(D) · 목 하나(E) · 다른 컨트롤러를 고른 슬라이스(I 와 J) · 웹 환경(K)이 저마다 **새 컨텍스트**를 띄웠다.
-- **목의 필드 이름까지 키에 든다.** 같은 타입을 목으로 바꾼 E 와 G 는 필드 이름(`service` · `orderService`)만 다른데 따로 떴다. 이름까지 같은 F 는 E 의 것을 다시 썼다. 문서: "Qualifiers, including the name of a field, are used to determine if a separate ApplicationContext needs to be created". 테스트마다 목의 조합이 다르면 그 수만큼 컨텍스트가 뜬다 — 테스트 묶음이 느려지는 가장 흔한 까닭이다. 공통 목을 부모 클래스나 합성 애너테이션 하나로 모으면 줄어든다.
+- **목의 필드 이름까지 키에 든다.** (`@MockitoBean(name = "…")` 으로 빈의 이름을 적으면 필드 이름은 보지 않는다 — 돌려 확인.) 같은 타입을 목으로 바꾼 E 와 G 는 필드 이름(`service` · `orderService`)만 다른데 따로 떴다. 이름까지 같은 F 는 E 의 것을 다시 썼다. 문서: "Qualifiers, including the name of a field, are used to determine if a separate ApplicationContext needs to be created". 테스트마다 목의 조합이 다르면 그 수만큼 컨텍스트가 뜨고 테스트 묶음이 느려진다. 공통 목을 부모 클래스나 합성 애너테이션 하나로 모으면 줄어든다.
 - `@DirtiesContext` 는 쓰던 컨텍스트를 캐시에서 빼고 닫는다. L 은 #1 을 다시 썼지만 끝난 뒤 닫았으므로, 같은 설정의 M 이 새로 띄웠다. 문서: "it is removed from the testing framework’s cache and closed". 상태를 더럽힌 테스트 뒤에 쓰지만 값은 컨텍스트를 한 번 더 띄우는 시간이다.
 - 캐시에는 상한이 있다. 문서: "The size of the context cache is bounded with a default maximum size of 32", 넘치면 가장 오래 안 쓴 것부터 닫는다. `-Dspring.test.context.cache.maxSize=1` 로 A → C → B 를 돌리자 B 가 A 의 것을 다시 쓰지 못하고 셋째 컨텍스트를 띄웠다(돌려 확인).
 - 캐시는 **JVM 하나 안의 정적 변수**다. 빌드 도구가 테스트 클래스마다 프로세스를 새로 띄우면 캐시는 없는 것과 같다(문서 「Test suites and forked processes」). 지금 몇 개가 떴는지는 `org.springframework.test.context.cache` 의 로그 수준을 `DEBUG` 로 올리면 찍힌다 — `size = 2, maxSize = 32, … hitCount = 38, missCount = 2` 꼴이다(돌려 확인). 캐시를 찾고 넣는 소스는 [`opensource/spring-framework` 의 테스트 컨텍스트](../../../opensource/spring-framework/architecture/test-context/README.md)에 있다.
@@ -287,10 +287,10 @@ class E4JdbcTest {
 (성공한 테스트 2개 · 실패 0건)
 ```
 
-- 슬라이스도 **메인 클래스를 설정으로 삼는다**((2)절). 메인 클래스에 붙은 것은 어느 슬라이스에나 따라온다.
+- 슬라이스도 **메인 클래스를 설정으로 삼는다**((2)절). 메인 클래스에 내가 더 붙인 설정은 어느 슬라이스에나 따라온다.
 - 메인 클래스에 `@ComponentScan` 을 직접 적으면 **슬라이스의 경계가 사라진다**. `@WebMvcTest` 인데 `@Service` 와 `@Configuration` 이 실렸다. `@SpringBootApplication` 안의 `@ComponentScan` 에 제외 필터 둘(`TypeExcludeFilter` · `AutoConfigurationExcludeFilter`)이 붙어 있고(4.2.1 의 소스) 슬라이스는 그 필터로 빈을 걸러 내는데, 내가 적은 `@ComponentScan` 이 그것을 덮기 때문이다. 문서: "If you are using an explicit @ComponentScan directive on your @SpringBootApplication-annotated class, be aware that those filters will be disabled".
 - 이때 실패는 엉뚱한 자리에서 난다. `@Service` 가 실리면 그것이 기대는 리포지토리와 `JdbcTemplate` 까지 요구해, "웹 테스트인데 DB 의 빈이 없다"는 오류가 된다. 서비스를 `@MockitoBean` 으로 바꿔도 리포지토리는 여전히 스캔돼 같은 오류였다(돌려 확인).
-- 고치는 길은 둘이다. `@ComponentScan` 을 **다른 `@Configuration` 클래스로 옮기거나**(문서가 권한다 — 슬라이스는 `@Configuration` 을 스캔하지 않으므로 따라오지 않는다), 같은 필터 둘을 내 `@ComponentScan` 에 다시 적는다. 뒤의 길로 고친 `depotfixed` 에서는 `@Service` 가 다시 빠져 목으로 채워야 했다.
+- 고치는 길은 둘이다. `@ComponentScan` 을 **다른 `@Configuration` 클래스로 옮기거나**(문서가 권한다 — 슬라이스는 보통의 `@Configuration` 을 스캔하지 않으므로 따라오지 않는다), 같은 필터 둘을 내 `@ComponentScan` 에 다시 적는다. 뒤의 길로 고친 `depotfixed` 에서는 `@Service` 가 다시 빠져 목으로 채워야 했다.
 - `@EnableScheduling` · `@EnableJdbcAuditing` 같은 `@Enable…` 도 같다. 메인 클래스에 달면 모든 슬라이스가 그것을 켜려 한다. 문서의 예: "any slice test actually tries to enable Mongo auditing, which is definitely not what you want to do". 메인 클래스에는 `@SpringBootApplication` 만 두고 나머지는 영역마다의 `@Configuration` 에 둔다(돌리지 않음 — 문서의 문장만 옮겼다).
 
 ### (8) 서버 없는 요청과 서버 있는 요청 — MockMvc 가 보지 못하는 것
@@ -320,18 +320,18 @@ class E4JdbcTest {
 - 갈리는 것은 **MVC 가 풀지 못하고 컨테이너로 넘긴 것**이다([04번](../04-mvc-request-lifecycle/2-summary.md) (6)절의 마지막 오류 쪽). 서버가 있으면 Tomcat 이 `/error` 로 다시 보내 Boot 의 오류 응답(JSON)이 나온다. `MockMvc` 에는 그 "다시 보내기"가 없어 404 의 본문이 비었고, 풀리지 않은 예외는 **응답이 되지 않고 테스트로 던져졌다**. 문서: "since mocking occurs at the Spring MVC layer, code that relies on lower-level servlet container behavior cannot be directly tested with MockMvc". 클라이언트가 실제로 받는 500 의 꼴은 서버를 띄워야 보인다.
 - 트랜잭션도 갈린다. `MockMvc` 의 요청은 **테스트의 스레드**에서 돈다. 테스트에 `@Transactional` 이 있으면 컨트롤러가 부른 서비스도 그 트랜잭션에 참여해 함께 롤백된다((5)절의 세 가지가 그대로 따라온다).
 - 서버를 띄우면 요청은 **서버의 스레드**에서 돈다. `RANDOM_PORT` 테스트에 `@Transactional` 을 달고 테스트가 직접 넣은 행과 HTTP 로 넣은 행을 견주자, 다음 테스트에는 HTTP 로 넣은 것만 남았다(`E5RandomPortTest` — 돌려 확인). 문서: "Any transaction initiated on the server does not roll back in this case". 서버를 띄운 테스트에서 `@Transactional` 은 테스트가 직접 한 일만 되돌린다.
-- 서버를 띄운 테스트의 클라이언트는 `RestTestClient` 다(Spring Framework 7 · `@AutoConfigureRestTestClient`). 상대 경로를 띄운 서버의 포트로 보낸다. Boot 4 에서 테스트 지원이 모듈로 갈린 것은 [`history/spring/boot-4.x`](../../../history/spring/boot-4.x/post.md) 에 있다.
+- 서버를 띄운 테스트의 클라이언트로 여기서는 `RestTestClient` 를 썼다(Spring Framework 7.0 부터 · `@AutoConfigureRestTestClient`). `spring-webflux` 가 있으면 `WebTestClient` 도 쓸 수 있다(문서). 상대 경로를 띄운 서버의 포트로 보낸다. Boot 4 에서 테스트 지원이 모듈로 갈린 것은 [`history/spring/boot-4.x`](../../../history/spring/boot-4.x/post.md) 에 있다.
 
 ## 문법 — 형태와 규칙
 
 | 하려는 일 | 쓰는 것 | 규칙 |
 |---|---|---|
 | 애플리케이션 전체를 띄운다 | `@SpringBootTest` | 메인 클래스를 테스트의 패키지에서 위로 찾는다. 기본은 서버 없음(`MOCK`) |
-| 웹 층만 띄운다 | `@WebMvcTest(컨트롤러.class)` | 컨트롤러 · 어드바이스 · 필터 들만. `@Service` · `@Configuration` 은 없다. `MockMvc` 가 실린다 |
+| 웹 층만 띄운다 | `@WebMvcTest(컨트롤러.class)` | 컨트롤러 · 어드바이스 · 필터 들만. `@Service` · 보통의 `@Configuration` 은 없다. `MockMvc` 가 실린다 |
 | JDBC 층만 띄운다 | `@JdbcTest` | 메모리 DB 로 바뀐다. `@Repository` 도 없다. 메서드마다 롤백 |
 | 빠진 빈을 목으로 채운다 | `@MockitoBean` | 메서드마다 비워진다. 프록시가 아니다. 필드 이름이 캐시 키에 든다 |
 | 진짜 빈 · 설정을 더 싣는다 | `@Import(X.class)` · 안쪽 `@TestConfiguration` | 안쪽 `@Configuration` 은 메인 설정을 대신한다 |
-| 테스트가 쓴 것을 되돌린다 | 테스트에 `@Transactional` | 같은 스레드의 `REQUIRED` 만. 남기려면 `@Commit` |
+| 테스트가 쓴 것을 되돌린다 | 테스트에 `@Transactional` | 같은 스레드에서 테스트의 트랜잭션에 참여한 것만(`REQUIRES_NEW` 는 남는다). 남기려면 `@Commit` |
 | 서버 없이 요청한다 | `MockMvc` · `MockMvcTester`(`@AutoConfigureMockMvc`) | 컨테이너의 오류 쪽은 없다 |
 | 서버를 띄워 요청한다 | `webEnvironment = RANDOM_PORT` + `RestTestClient` | 서버의 트랜잭션은 롤백되지 않는다 |
 | 컨텍스트를 버린다 | `@DirtiesContext` | 다음 테스트가 새로 띄운다 |
@@ -340,7 +340,7 @@ class E4JdbcTest {
 
 ### 1. ★ 슬라이스 테스트가 초록이니 그 설정으로 운영도 돈다고 믿는다
 
-- 슬라이스에는 `@Configuration` 으로 등록한 인터셉터 · 변환기가 없다((2)절). 정해 주지 않은 목은 `null` 을 돌려주고 200 이 된다. 슬라이스는 "이 컨트롤러가 이 입력을 이렇게 바꾸는가"까지만 말한다. 조립이 맞는지는 전체를 띄운 테스트 몇 개가 본다.
+- 슬라이스에는 보통의 `@Configuration` 이 `@Bean` 으로 등록한 인터셉터 · 변환기가 없다((2)절). 정해 주지 않은 목은 빈 값을 돌려주고 200 이 된다. 슬라이스는 "이 컨트롤러가 이 입력을 이렇게 바꾸는가"까지만 말한다. 조립이 맞는지는 전체를 띄운 테스트 몇 개가 본다.
 
 ### 2. ★ 테스트에 `@Transactional` 을 달아 두고 트랜잭션의 동작을 검사한다
 
@@ -361,6 +361,7 @@ class E4JdbcTest {
 | 메인 설정을 테스트의 패키지에서 위로 찾는다 · 기본으로 서버를 띄우지 않는다 | 문서의 보장 | Boot 참조 문서 「Detecting Test Configuration」 · 「Testing Spring Boot Applications」 |
 | `@SpringBootTest` 만으로는 `MockMvc` 빈이 없다 | 이 PC의 관찰 | (1)절. 문서는 `@AutoConfigureMockMvc` 와 함께 쓸 수 있다고만 적는다 |
 | 슬라이스는 스캔하는 종류와 자동 설정을 줄인다 · `@WebMvcTest` 가 건지는 종류 · `@Configuration` 은 빠진다 | 문서의 보장 | 「Auto-configured Tests」 · 「Auto-configured Spring MVC Tests」 · 「User Configuration and Slicing」 |
+| `WebMvcConfigurer` 를 구현한 `@Configuration` 클래스는 `@WebMvcTest` 에 실린다 | 구현(이 판) | 4.2.1 의 소스 `WebMvcTypeExcludeFilter`(건지는 타입의 목록) · 돌려 확인 |
 | 빠진 빈을 쓰면 컨텍스트가 뜨지 못하고 뿌리 예외가 `NoSuchBeanDefinitionException` 이다 | 이 PC의 관찰 | (2)절 |
 | `@MockitoBean` 은 없으면 만든다 · 메서드마다 비운다 · 프록시가 아니다 · 필드 이름이 컨텍스트를 가른다 | 문서의 보장 | Framework 참조 문서 「@MockitoBean and @MockitoSpyBean」 · `@MockitoBean` 의 Javadoc |
 | Boot 4.2.1 에 `@MockBean` 클래스가 없다 | 이 PC의 관찰 | jar 의 목록을 보았다 |
@@ -387,7 +388,7 @@ class E4JdbcTest {
 
 ## 핵심 문장
 
-- `@SpringBootTest` 는 테스트의 패키지에서 위로 메인 클래스를 찾아 전부 띄운다. 슬라이스는 같은 메인 클래스에서 스캔하는 종류와 자동 설정만 줄인다 — `@WebMvcTest` 에 `@Service` 와 `@Configuration` 은 없다.
+- `@SpringBootTest` 는 테스트의 패키지에서 위로 메인 클래스를 찾아 전부 띄운다. 슬라이스는 같은 메인 클래스에서 스캔하는 종류와 자동 설정만 줄인다 — `@WebMvcTest` 에 `@Service` 와 보통의 `@Configuration` 은 없다.
 - 빠진 빈은 `@MockitoBean`(목) · `@Import`(진짜) · `@TestConfiguration`(내가 만든 것)으로 채운다. 안쪽의 `@Configuration` 은 더하지 않고 메인 설정을 대신한다.
 - 테스트의 `@Transactional` 은 서비스의 트랜잭션을 제 안에 넣고 롤백한다. 그래서 커밋 뒤의 일은 일어나지 않고, `REQUIRES_NEW` 와 다른 스레드의 일은 되돌려지지 않으며, 빠뜨린 `@Transactional` 이 가려진다.
 - 컨텍스트는 설정이 같으면 다시 쓰인다. 프로퍼티 · 프로필 · 목의 조합과 필드 이름 · 웹 환경이 다르면 새로 뜬다. 다시 쓰이는 컨텍스트는 상태와 DB 도 함께 쓴다.
@@ -417,6 +418,6 @@ class E4JdbcTest {
 
 ## 실행 환경
 
-**기준 소스** — Spring Boot 참조 문서 4.2.1(쪽의 `version` 이 4.2.1 인 것을 확인했다)의 「Testing Spring Boot Applications」와 부록 「Test Slices」, Spring Framework 참조 문서 7.1.1 의 위 「관련 자료」 일곱 쪽과 `@Commit` · `@Rollback` 의 쪽, Javadoc 의 `@MockitoBean` · `MockReset` · `TestTransaction`(머리는 "Spring Framework 7.1.0 API" 였다), Spring Boot 태그 `v4.2.1` 의 소스 아홉(소스에 적힌 Javadoc 포함)과 Spring Framework 태그 `v7.1.1` 의 `RestTestClient`. 같은 날 Maven Central 의 최신 판은 `spring-boot` 4.2.1 · `spring-test` 7.1.1 이었다. H2 · JUnit · Mockito 는 최신 판이 아니라 Boot 4.2.1 이 정해 준 판이다.\
+**기준 소스** — Spring Boot 참조 문서 4.2.1(쪽의 `version` 이 4.2.1 인 것을 확인했다)의 「Testing Spring Boot Applications」와 부록 「Test Slices」, Spring Framework 참조 문서 7.1.1 의 위 「관련 자료」 일곱 쪽과 `@Commit` · `@Rollback` 의 쪽, Javadoc 의 `@MockitoBean` · `MockReset` · `TestTransaction`(머리는 `@MockitoBean` 이 "Spring Framework 7.1.0 API", 나머지가 7.1.1 이었다), Spring Boot 태그 `v4.2.1` 의 소스 아홉(소스에 적힌 Javadoc 포함)과 Spring Framework 태그 `v7.1.1` 의 `RestTestClient`. 같은 날 Maven Central 의 최신 판은 `spring-boot` 4.2.1 · `spring-test` 7.1.1 이었다. H2 · JUnit · Mockito 는 최신 판이 아니라 Boot 4.2.1 이 정해 준 판이다.\
 **실행 검증** — 출력은 전부 「이 판」에서 실제로 돌려 받은 것이고 글자는 고치지 않았다. 다만 (1) · (2) · (4)절은 한 실행의 줄을 절마다 나눠 실었고 명령 줄에 그렇게 적었다. 소스는 그 절이 쓰는 줄만 옮겼다(`…` 는 줄인 자리다). "돌려 확인"이라 적은 것은 출력을 싣지 않고 결과만 적은 실행이다. "돌리지 않음"이라 적은 것(`@DataJdbcTest` · `@DataJpaTest` · 메인 클래스의 `@Enable…` · 컨텍스트 멈춤 · JPA 의 `flush`)은 문서의 문장만 옮겼다.\
 **판** — 구현 층과 관찰 층에 넣은 것(「구현 세부사항 대 언어 보장」의 표)은 Boot 4.2.1 에서 본 것이다. 빈의 수와 오류 문구는 판마다 다르다.
