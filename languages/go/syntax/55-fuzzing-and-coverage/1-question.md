@@ -234,7 +234,7 @@ git checkout -- . && git clean -fdq
 
 ## 실행 환경
 
-`go1.27.1 linux/amd64`. 1 \~ 9번의 명령은 실제로 돌렸다(3번의 (라)는 끝나지 않는 실행이라 `-fuzztime` 과 `-timeout` 을 함께 준 꼴로 확인했다). 10번의 스크립트는 기록 파일의 경로만 바꾼 꼴로, 결함이 남은 `clip` 에 돌렸다 — 결함을 고친 뒤의 끝나지 않는 실행은 돌리지 않았다.
+`go1.27.1 linux/amd64`. 1 \~ 9번의 명령은 실제로 돌렸다(3번의 (라)는 `-timeout` 을 짧게 바꾼 꼴로 돌렸다). 10번의 스크립트는 기록 파일의 경로만 바꾼 꼴로, 결함이 남은 `clip` 에 돌렸다 — 결함을 고친 뒤의 실행은 돌리지 않았다.
 퍼징이 입력을 어떻게 찾는가, 타깃에 어떤 성질을 넣는가, 커버리지 목표를 몇 % 로 둘 것인가는 묻지 않는다 — [`cs/testing/22`](../../../../cs/testing/22-fuzzing-and-sanitizers/) · [`cs/testing/14`](../../../../cs/testing/14-property-based-testing/) · [`cs/testing/16`](../../../../cs/testing/16-coverage-and-its-limits/)이 정본이다.
 선행 — [34번](../34-context-cancellation-deadlines-and-values/) · [49번](../49-testing-table-driven-t-run-cleanup-and-parallel/).
 

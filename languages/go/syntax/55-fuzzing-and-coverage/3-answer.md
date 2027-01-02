@@ -24,9 +24,9 @@ PASS
 
 - ★ **`-fuzz` 를 주지 않으면 퍼즈 테스트는 보통 테스트처럼 돈다.** 시드마다 타깃을 한 번씩 부르고 끝난다. `f.Add` 로 넣은 시드는 차례대로 `seed#0` · `seed#1` 이라는 하위 테스트가 된다. 타깃은 두 번 불렸다.
 - **새 입력은 하나도 만들어지지 않는다.** `Clip` 에 들어간 문자열은 `TestClip` 의 `"hello"` 와 시드의 `"hello"` · `""` 뿐이다. 엔진이 입력을 바꾸는 것은 `-fuzz` 를 켰을 때의 일이다.
-- ★ **초록은 「적어 둔 세 입력에서는 실패하지 않는다」까지다.** 이 `Clip` 에는 결함이 둘 있다(음수 `n` 에서 패닉 · 여러 바이트 글자의 가운데를 자름). `go test ./...` 는 둘 다 모른 채 통과한다. 퍼징은 따로 돌려야 하고, 그 결과가 시드로 저장소에 들어와야 이 줄이 그것을 다시 확인한다.
+- ★ **초록은 「적어 둔 입력(`("hello", 3)` 과 `("", 0)`)에서는 실패하지 않는다」까지다.** 이 `Clip` 에는 결함이 둘 있다(음수 `n` 에서 패닉 · 여러 바이트 글자의 가운데를 자름). `go test ./...` 는 둘 다 모른 채 통과한다. 퍼징은 따로 돌려야 하고, 그 결과가 시드로 저장소에 들어와야 이 줄이 그것을 다시 확인한다.
 
-### 2. (가)는 `vet` 이 빌드를 막고, (나)는 실행 중에 패닉이며, (다)는 타깃을 한 번도 부르지 않고 통과한다
+### 2. (가)와 (나)는 `go test` 가 돌리는 `vet` 에 걸려 빌드 실패이고, (다)는 타깃을 한 번도 부르지 않고 통과한다
 
 **출력**
 
@@ -35,6 +35,9 @@ PASS
 ./a_test.go:6:13: mismatched type in call to (*testing.F).Add: int64, fuzz target expects int
 FAIL	example.test/t55rules [build failed]
 --- (나)
+./a_test.go:9:30: fuzzing arguments can only have the following types: string, bool, float32, float64, int, int8, int16, int32, int64, uint, uint8, uint16, uint32, uint64, []byte
+FAIL	example.test/t55rules [build failed]
+--- (나) 를 -vet=off 로
 --- FAIL: FuzzBadType (0.00s)
 panic: testing: unsupported type for fuzzing rules.pair [recovered, repanicked]
 --- (다) go test -v
@@ -42,12 +45,12 @@ panic: testing: unsupported type for fuzzing rules.pair [recovered, repanicked]
 --- PASS: FuzzNoSeed (0.00s)
 ```
 
-실험의 함수 이름은 `FuzzAddMismatch` · `FuzzBadType` · `FuzzNoSeed` 였다(질문의 `FuzzA` · `FuzzB` · `FuzzC`). (나)의 블록은 `-vet=off` 로 돌린 것이다.
+실험의 함수 이름은 `FuzzAddMismatch` · `FuzzBadType` · `FuzzNoSeed` 였다(질문의 `FuzzA` · `FuzzB` · `FuzzC`).
 
 **왜 그런가**
 
 - ★ **(가) 시드의 타입은 타깃의 인자와 글자까지 같아야 한다.** `int64(3)` 은 `int` 자리의 시드가 되지 못한다. 컴파일러는 잡지 못한다 — `f.Add` 의 인자 타입은 `...any` 다. 잡은 것은 `go test` 가 테스트 전에 돌리는 `vet` 검사이고, 그래서 「build failed」로 나온다. `vet` 을 끄면 실행 중에 `mismatched types in corpus entry: [string int64], want [string int]` 로 실패한다.
-- **(나) 타깃의 인자로 쓸 수 있는 타입은 문자열 · `[]byte` · 불 값 · 정수와 실수뿐이다.** 구조체는 `go vet` 이 `fuzzing arguments can only have the following types: …` 로 알리고, 그것을 끄면 `f.Fuzz` 가 패닉을 낸다. 구조가 있는 입력은 바이트로 받아 타깃 안에서 풀어 읽는다.
+- **(나) 타깃의 인자로 쓸 수 있는 타입은 문자열 · `[]byte` · 불 값 · 정수와 실수뿐이다.** 구조체도 컴파일러는 잡지 못하고(`f.Fuzz` 의 인자 타입은 `any` 다) 같은 `vet` 검사가 빌드를 막는다. `-vet=off` 로 끄면 실행 중에 `f.Fuzz` 가 패닉을 낸다. 구조가 있는 입력은 바이트로 받아 타깃 안에서 풀어 읽는다.
 - ★ **(다) 아무도 알리지 않는다.** 시드가 없고 `testdata` 도 없으면 돌릴 입력이 없어, 타깃을 한 번도 부르지 않은 채 `PASS` 다. `t.Logf` 의 줄은 찍히지 않았다. 규칙 위반은 아니다(문서는 시드를 「optional」이라고 적는다). 그 「통과」가 확인한 것은 `f.Fuzz` 에 넘긴 함수의 꼴이 맞다는 것뿐이다. 평소의 `go test` 에서 무엇이라도 확인하게 하려면 시드를 하나 이상 넣는다.
 
 ### 3. 퍼징이 도는 것은 (다)와 (라) — (가)는 퍼즈 테스트 둘에 맞아서, (나)는 패키지가 둘이라서 멈춘다. (라)는 스스로 끝나지 않는다
@@ -67,8 +70,8 @@ panic: testing: unsupported type for fuzzing rules.pair [recovered, repanicked]
 
 - ★ **`-fuzz` 의 정규식은 패키지 하나 안의 퍼즈 테스트 하나에 맞아야 한다.** `Fuzz` 는 두 이름에 다 맞는다 — 퍼징하지 않고 실패로 끝난다(가). 패키지가 둘 이상이면 `go` 명령이 테스트를 짓기도 전에 거절한다(나).
 - **(다)는 정확히 300번 타깃을 부르고 끝났다.** `-fuzztime` 의 `Nx` 는 횟수다.
-- ★ **(라)는 실패를 찾거나 사람이 끊을 때까지 돈다.** `-fuzztime` 의 기본은 「run forever」이고 이 타깃은 실패하지 않는다. `-timeout` 은 끊어 주지 않는다 — `-fuzztime=3s -timeout=1s` 로 돌리니 3초를 다 채우고 `PASS` 였다.
-- **작업은 이렇게 짠다.** 패키지마다, 그 안의 퍼즈 테스트마다 `go test` 를 한 번씩 부른다. 이름은 `'^FuzzOther$'` 처럼 양끝을 묶어 한 개에만 맞게 하고, `-fuzztime=10m` 을 꼭 주고, 퍼징만 하려면 `-run='^$'` 를 붙인다. 퍼즈 테스트의 이름은 `go test -list='^Fuzz' ./패키지` 로 얻을 수 있다(`-list` 는 이 글에서 돌리지 않았다 — `go help testflag` 의 설명이다).
+- ★ **(라)는 실패를 찾거나 사람이 끊을 때까지 돈다.** `-fuzztime` 의 기본은 「run forever」이고 이 타깃은 실패하지 않는다. `-timeout` 은 끊어 주지 않는다 — `-fuzztime=3s -timeout=1s` 로 돌리니 3초를 다 채우고 `PASS` 였고, (라)에 `-timeout=2s` 를 붙인 실행은 2분이 지나도 돌고 있어 손으로 끊었다.
+- **작업은 이렇게 짠다.** 패키지마다, 그 안의 퍼즈 테스트마다 `go test` 를 한 번씩 부른다. 이름은 `'^FuzzOther$'` 처럼 양끝을 묶어 한 개에만 맞게 하고, `-fuzztime=10m` 을 꼭 주고, 퍼징만 하려면 `-run='^$'` 를 붙인다. 퍼즈 테스트의 이름은 `go test -list='^Fuzz' ./패키지` 로 얻을 수 있다(이 패키지에서는 `FuzzNoSeed` 와 `FuzzOther` 두 줄이 나왔다).
 
 ### 4. `testdata/fuzz/FuzzClip/b0164390e1c7bff8` 가 남고, 그 파일은 그때부터 시드다 — `-fuzz` 없는 `go test` 도 실패하고 다시 켠 퍼징은 퍼징까지 가지 못한다
 

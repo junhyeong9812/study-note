@@ -94,6 +94,9 @@ func FuzzClip(f *testing.F) {
 ./a_test.go:6:13: mismatched type in call to (*testing.F).Add: int64, fuzz target expects int
 FAIL	example.test/t55rules [build failed]
 --- (나) 타깃의 인자가 구조체 pair
+./a_test.go:9:30: fuzzing arguments can only have the following types: string, bool, float32, float64, int, int8, int16, int32, int64, uint, uint8, uint16, uint32, uint64, []byte
+FAIL	example.test/t55rules [build failed]
+--- (나) 를 -vet=off 로
 --- FAIL: FuzzBadType (0.00s)
 panic: testing: unsupported type for fuzzing rules.pair [recovered, repanicked]
 --- (다) f.Add 가 하나도 없고 testdata 도 없다 (go test -v)
@@ -102,7 +105,7 @@ panic: testing: unsupported type for fuzzing rules.pair [recovered, repanicked]
 ```
 
 - ★ **시드의 타입은 타깃의 인자와 글자까지 같아야 한다.** `int64(3)` 은 `int` 자리에 들어가지 못한다. (가)는 `go test` 가 테스트 전에 돌리는 `vet` 검사가 잡아 빌드 실패가 됐다(1.24 의 릴리스 노트가 `tests` 분석기를 `go test` 가 돌리는 묶음에 넣었다고 적는다). `-vet=off` 로 끄고 돌리면 실행 중에 `mismatched types in corpus entry: [string int64], want [string int]` 로 실패한다.
-- **받지 못하는 타입은 `go vet` 이 알리고, 끄면 실행 중에 패닉이다**(나). `go vet` 의 문구는 `fuzzing arguments can only have the following types: string, bool, float32, …` 였다.
+- **받지 못하는 타입도 같은 `vet` 검사가 잡아 빌드 실패이고, `-vet=off` 로 끄면 실행 중에 패닉이다**(나).
 - ★ **시드가 하나도 없는 퍼즈 테스트는 타깃을 한 번도 부르지 않고 `PASS` 다**(다). 타깃 안의 `t.Logf` 는 한 줄도 찍히지 않았다. 규칙을 어긴 것은 아니다 — 문서는 시드를 「optional」이라고 적는다. 다만 그 테스트는 `-fuzz` 를 켜기 전에는 아무것도 확인하지 않는다.
 
 ### (2) `-fuzz` 없는 `go test` — 시드만 하위 테스트로 돈다
@@ -159,7 +162,7 @@ cannot use -fuzz flag with multiple packages
 ```
 
 - **그래서 퍼징을 묶어 돌리는 스크립트는 패키지와 퍼즈 테스트를 하나씩 돌며 `go test` 를 부른다.** 이름이 다른 이름의 앞부분일 수 있으므로 `-fuzz='^FuzzClip$'` 처럼 양끝을 묶는다.
-- ★ **`-fuzztime` 을 주지 않으면 실패를 찾거나 사람이 끊을 때까지 돈다**(「The default is to run forever」). 시간(`-fuzztime=30s`)이나 횟수(`-fuzztime=5000x`)로 준다. `go test` 의 `-timeout`(기본 10분)은 퍼징 단계를 끊지 않는다 — `-fuzztime=4s -timeout=1s` 로 돌리니 5초 뒤 `PASS` 였다. 이 판의 소스도 퍼징과 벤치마크에는 강제 종료 시한을 걸지 않는다고 주석에 적는다.
+- ★ **`-fuzztime` 을 주지 않으면 실패를 찾거나 사람이 끊을 때까지 돈다**(「The default is to run forever」). 시간(`-fuzztime=30s`)이나 횟수(`-fuzztime=5000x`)로 준다. `go test` 의 `-timeout`(기본 10분)은 퍼징 단계를 끊지 않는다 — `-fuzztime=4s -timeout=1s` 로 돌리니 4초를 다 채우고 `PASS` 였고, `-fuzztime` 없이 `-timeout=2s` 만 준 실행은 2분이 지나도 돌고 있어 손으로 끊었다. 이 판의 소스도 퍼징과 벤치마크에는 강제 종료 시한을 걸지 않는다고 주석에 적는다.
 - **퍼징 앞에 그 패키지의 다른 테스트가 먼저 돈다.** 보통 테스트와 다른 퍼즈 테스트의 시드가 통과해야 퍼징으로 넘어간다. 퍼징만 하려면 `-run='^$'` 를 함께 준다(문서: 「The -fuzz and -run flags can both be set, in order to fuzz a target but skip the execution of all other tests」).
 
 - **로그 줄의 `execs` 는 타깃을 부른 수, `new interesting` 은 이번 실행에서 커버리지를 넓혀 말뭉치에 더한 입력의 수, `total` 은 말뭉치 전체의 크기다.** 결함을 다 고친 뒤 12초를 돌린 로그의 끝 줄은 `fuzz: elapsed: 12s, execs: 1752020 (28142/sec), new interesting: 26 (total: 47)` 이었다. `new interesting` 은 처음에 빨리 늘다가 느려진다고 문서가 적는다. 오래 돌려도 0 에서 움직이지 않으면 엔진이 새 길을 찾지 못하는 것이다 — 그때 볼 것은 `cs/testing/22` 의 「"아무것도 못 찾았다"를 읽는 법」이다.
@@ -213,7 +216,7 @@ $ go test -v .                                # 70바이트짜리 시드 파일 
 - ★ **워커는 고루틴이 아니라 프로세스다.** `-parallel` 은 퍼징 중에 「maximum number of subprocesses that may call the fuzz function simultaneously」를 뜻한다(기본 `GOMAXPROCS`). `-parallel=4` 에서 준비 코드는 다섯 번, 서로 다른 PID 로 돌았다 — 지휘하는 프로세스 하나와 워커 넷이다. `f.Fuzz` 앞의 코드는 프로세스마다 돈다. 타깃은 27만 번 불렸지만 준비 코드는 다섯 번이다.
 - **받아들이지 않을 입력은 `t.Skip` 으로 넘긴다.** 실패로 세지 않고, 시드로 돌 때는 `SKIP` 으로 찍힌다. 문서의 예가 JSON 으로 읽히지 않는 바이트를 `t.Skip()` 하는 타깃이다.
 - ★ **타깃이 패키지 변수에 기대면 실패가 다시 나오지 않는다.** 본 입력을 맵에 적어 두고 「두 번 오면 실패」라고 쓴 타깃은 퍼징에서 0.11초 만에 `" " came twice` 로 실패했고 그 입력이 파일로 남았다. 그러나 `go test -run=FuzzOnce/8643a79bab153d1b` 는 `PASS` 였다 — 새 프로세스의 맵은 비어 있다. 문서는 타깃이 「fast and deterministic」이어야 하고 전역 상태에 기대지 말라고 적는다. 같은 문서는 엔진이 넘긴 `[]byte` 의 내용을 타깃이 고치지 말라고도 적는다(「ff must not modify the underlying data of the arguments provided by the fuzzing engine」).
-- **타깃 안에서는 `*testing.T` 의 메서드만 쓴다**(문서: 「*F methods can only be called before F.Fuzz」). 입력 하나가 오래 걸리는 타깃은 퍼징을 막는다 — 공식 문서는 타깃 한 번의 제한을 1초라고 적지만 `cs/testing/22` 의 실험에서 이 판은 60초에야 실패로 알렸다.
+- **타깃 안에서는 `*testing.T` 의 메서드를 쓴다**(문서: 「*F methods can only be called before F.Fuzz」 — `F.Failed` 와 `F.Name` 만 예외다). 입력 하나가 오래 걸리는 타깃은 퍼징을 막는다 — 공식 문서는 타깃 한 번의 제한을 1초라고 적지만 `cs/testing/22` 의 실험에서 이 판은 60초에야 실패로 알렸다.
 
 ### (6) `go test -cover` 가 세는 것 — 문장 · 블록 · 프로파일
 
@@ -304,7 +307,7 @@ total:						(statements)	42.1%
 ```
 
 - ★ **`-cover` 의 수치는 패키지마다 따로이고, 기본으로는 「그 패키지의 테스트가 그 패키지의 문장을」 센 것이다.** `grade` 의 100% 는 저장소의 100% 가 아니다. 테스트 파일이 없는 패키지는 1.22 부터 `0.0%` 로 나온다(그 전에는 `[no test files]` — 릴리스 노트: 「functions in the package are treated as uncovered」).
-- **`-coverpkg` 는 셈할 패키지를 넓힌다.** `-coverpkg=./...` 로 세 패키지의 문장 19개를 분모로 두니 42.1%(8 ÷ 19)가 됐다. 다른 패키지의 테스트가 지나간 문장도 세어지므로, 수치는 오르지만 「그 문장을 확인하는 단언이 있는가」와는 더 멀어진다.
+- **`-coverpkg` 는 셈할 패키지를 넓힌다.** `-coverpkg=./...` 로 세 패키지의 문장 19개를 분모로 두니 42.1%(8 ÷ 19)가 됐다. 다른 패키지의 테스트가 지나간 문장도 세어지므로, 지나간 것으로 적힌 문장에 그것을 확인하는 단언이 없을 수 있다.
 
 ```text
 $ go build -cover -o gradecli.cov ./cmd/gradecli
@@ -358,7 +361,7 @@ go build -cover -o app.cov ./cmd/app && GOCOVERDIR=covdir ./app.cov && go tool c
 | 쓴 꼴 | 이 판에서 본 것 | 누가 잡나 | 절 |
 |---|---|---|---|
 | `f.Add("x", int64(3))` 인데 타깃은 `(s string, n int)` | 빌드 실패 | `go test` 가 돌리는 `vet` | (1) |
-| 타깃의 인자가 구조체 | `vet` 진단 · 끄면 패닉 | `go vet` · 실행 | (1) |
+| 타깃의 인자가 구조체 | 빌드 실패 · `-vet=off` 면 패닉 | `go test` 가 돌리는 `vet` · 실행 | (1) |
 | 시드 없는 퍼즈 테스트를 CI 의 `go test` 에만 맡기기 | 타깃이 0 번 불리고 `PASS` | 아무도 | (1) · (2) |
 | `go test -fuzz=Fuzz ./...` | `cannot use -fuzz flag with multiple packages` | `go` 명령 | (3) |
 | `-fuzztime` 없이 CI 에 넣기 | 실패를 찾을 때까지 끝나지 않는다(`-timeout` 도 끊지 않았다) | 아무도 | (3) |
@@ -445,6 +448,6 @@ go build -cover -o app.cov ./cmd/app && GOCOVERDIR=covdir ./app.cov && go tool c
 
 **기준 소스** — 이 툴체인의 `go doc testing` · `go help testflag` · `go help test` · `go help cache` · `go help build` · `go tool cover -help` · `go tool covdata`(1.27.1), 같은 판의 소스 `src/testing/fuzz.go` · `src/internal/fuzz/` · `src/cmd/go/internal/test/test.go` · `src/cmd/cover/cover.go`, 공식 문서 [Go Fuzzing](https://go.dev/doc/security/fuzz/) · [Coverage profiling support for integration tests](https://go.dev/doc/build-cover), Go 블로그 [The cover story](https://go.dev/blog/cover)(2013-12-02) · [Code coverage for Go integration tests](https://go.dev/blog/integration-test-coverage)(2023-03-08), 릴리스 노트 [1.2](https://go.dev/doc/go1.2) · [1.18](https://go.dev/doc/go1.18) · [1.20](https://go.dev/doc/go1.20) · [1.22](https://go.dev/doc/go1.22) · [1.24](https://go.dev/doc/go1.24) · [1.27](https://go.dev/doc/go1.27), [릴리스 기록](https://go.dev/doc/devel/release) · [Go Toolchains](https://go.dev/doc/toolchain), 그리고 `golang/go` 저장소의 커밋 둘(`cba008453e` — 주석 줄을 덩이에서 빼기, `ce0ff94df1` — 나눈 덩이의 문장 수)과 `go1.27.5` 태그의 `cmd/cover/cover.go`. 웹 문서는 2026-12-31 기준일에 받은 판이다.
 **실행 검증** — 출력 블록은 모두 `go1.27.1 linux/amd64`(논리 코어 24)에서 패키지 여섯(`t55clip` · `t55rules` · `t55setup` · `t55state` · `t55cover` · `t55gap`)에 명령을 실제로 돌려 받은 것이다. 빌드 캐시는 실험용 폴더로 따로 두었다. 블록은 그 절에 필요한 줄만 골랐고 스택 추적 · 임시 경로 · `ok` 줄의 일부를 뺐으며, (4)절과 (5)절의 블록은 여러 명령의 줄을 모은 것이다. (6)절의 둘째 판은 `GOTOOLCHAIN=go1.27.5` 로 받은 툴체인으로 돌렸고, 그 판으로 (2) · (6) · (7)의 수치와 (1)의 오류 문구도 다시 확인했다(같음). 「문법 — 형태」의 조각은 돌리지 않았다.
-**돌리지 않은 것** — 오래 도는 퍼징(가장 길게 20초) · `-fuzzminimizetime` 의 값 바꾸기 · `file2fuzz` · `runtime/coverage` · `covdata merge` · `-race` 와 함께 하는 퍼징 · `amd64` 밖의 플랫폼(문서는 커버리지 계측을 「currently AMD64 and ARM64」로 적는다) · OSS-Fuzz 같은 이어 돌리는 서비스 · 1.27.0.
+**돌리지 않은 것** — 오래 도는 퍼징(가장 길게 2분 남짓) · `-fuzzminimizetime` 의 값 바꾸기 · `file2fuzz` · `runtime/coverage` · `covdata merge` · `-race` 와 함께 하는 퍼징 · `amd64` 밖의 플랫폼(문서는 커버리지 계측을 「currently AMD64 and ARM64」로 적는다) · OSS-Fuzz 같은 이어 돌리는 서비스 · 1.27.0.
 **경계** — 퍼징의 원리와 타깃을 짜는 법은 [`cs/testing/22`](../../../../cs/testing/22-fuzzing-and-sanitizers/), 커버리지 수치의 뜻과 목표 수치에 대한 논의는 [`cs/testing/16`](../../../../cs/testing/16-coverage-and-its-limits/), 퍼징을 CI 의 어느 단계에 둘지는 [`cs/testing/23`](../../../../cs/testing/23-ci-test-strategy-selection-and-parallelism/)이 정본이다.
 선행 — [34번](../34-context-cancellation-deadlines-and-values/) · [49번](../49-testing-table-driven-t-run-cleanup-and-parallel/).
