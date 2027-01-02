@@ -73,3 +73,67 @@
 - 쓴 쪽과 따로 원문 열둘을 새로 받아 정리 글의 사실 문장 약 130개(동작 방식 · 문법 · 어디서 틀리나 · 구현 대 보장 · 더 들어가면)와 정답 글의 인용을 대조했다. 영문 인용은 글자가 모두 같았고, 여덟 실험과 `v-more.sh` 를 다시 돌려 글에 실은 출력 블록이 모두 글자까지 같았다.
 - 고친 곳: 정리 글 10 · 정답 글 6 · 단계 학습의 힌트 3 · 갈래 목록 1. 큰 것은 넷이다 — Python 의 `int` 가 "자릿수 제한 없음"이라 적은 것(3.11 부터 기본 4300자리 상한), 2^53 위의 정수가 모두 "하나 건너 하나"이고 늘 바뀐다고 읽히던 것(2^54 위로는 간격이 더 벌어지고, 표현되는 정수는 그대로다), jq 가 숫자의 글자를 그대로 내보낸다고 적은 것(`1e2` 는 `1E+2` 가 된다), Python 이 UTF-16 을 받는 까닭을 근거 없이 단정한 것(지우고 RFC 4627 3절의 문장으로 바꿨다). 힌트 셋은 답을 미리 말하고 있었다.
 - 남은 약한 곳: jq 1.7.1 이 `01` · `NaN` 을 받는 것과 Python 이 바이트의 BOM 을 받는 것은 여전히 실행 결과뿐이다. 글의 "네 파서"는 적어 둔 판에서만 본 것이다.
+
+## 02-yaml-scalars-and-implicit-typing — YAML 의 스칼라와 암묵적 타입 (2026-12-31)
+
+### 범위
+
+- 스칼라를 적는 다섯 꼴(플레인 · 작은따옴표 · 큰따옴표 · `|` · `>`)과 블록 끝의 줄바꿈, 플레인 스칼라가 담지 못하는 글자, 태그 해소와 스키마(페일세이프 · JSON · 코어), 참거짓과 null, 숫자(8진 · 60진 · 지수 · 버전 번호), 날짜와 키, 타입이 정해진 그릇에 받을 때, 쓰는 쪽의 따옴표.
+- 제안에는 주제 이름만 있어 범위를 여기서 정했다. 축은 01번과 같이 "명세가 정한 것 / 파서가 고른 것"이고, 파서는 PyYAML · js-yaml · go-yaml v3 · `sigs.k8s.io/yaml` 넷으로 잡았다(YAML 1.1 쪽 · 1.2 쪽 · 그 사이 · JSON 으로 바꾸는 길).
+- 들여쓰기로 짜는 매핑과 시퀀스의 구조, 앵커 · 병합 키 · 여러 문서는 뺐다(뒤의 것은 03번의 범위다).
+- 파일: `1-question.md`(9문항) · `2-summary.md`(449줄) · `3-answer.md` · `4-study.md`(절 8개 + 통합) · `metadata.md`. 갈래 목록(`README.md`)에 02번 줄을 더했다.
+
+### 꼴에서 정한 것
+
+- 절 골격 · 세 층의 이름 · 질문 글의 꼴은 01번을 그대로 따랐다.
+- 정리 글의 출력은 실험 스크립트의 실행 결과를 그대로 끼워 넣었다. 분량(450줄 아래)에 맞추려고 스크립트의 줄 수를 줄여 다시 돌렸고, 본문에서 스크립트 이름만 적은 확인은 `v-more.sh` 에 모았다.
+- 질문 1 · 2 · 4 는 정리 글의 표와 글자가 조금 다른 입력을 쓴다. 그 입력을 그대로 돌린 출력(`q-checks.sh`)을 정답 글에 실었다. 질문 9 의 파일은 `e9-config.sh` 로 돌렸다.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/` · `history/` · `issue/` 에서 노르웨이 · Norway · 암묵적 타입 · implicit typing · Core Schema · `safe_load` · YAML 1.1 을 찾았다. 판정은 (나)에 가깝다 — YAML 의 문법을 다룬 글은 없고, 닿는 글이 둘 있어 가리켰다.
+- `cs/security/23-deserialization-and-parser-attacks` 가 태그로 임의의 객체를 만드는 로더의 위험(`yaml.load` · SnakeYAML)을 다룬다. 여기서는 다시 쓰지 않고 「더 들어가면」에서 한 줄로 가리켰다.
+- `01-json-grammar-numbers-and-duplicates` 가 숫자의 정밀도 · 중복 키 · "파서가 읽었으니 맞다"를 다룬다. 20자리 정수와 `.inf` 는 한 줄로 두고 가리켰다.
+- `cs/language/03-parsing-grammars-ast`(두 파서의 불일치) · `cs/reliability/56-configuration-change-safety`(설정 변경의 검사)는 「관련 자료」에서 가리켰다.
+
+### 연 출처
+
+원문을 받아 읽었다(받은 날의 시계는 2027-01-02).
+
+- YAML 1.2.2 — 1.2절(YAML History) · 3.3.2 Resolved Tags · 5.3 · 5.7 Escaped Characters · 6.1 · 6.5 Line Folding · 6.8.1 · 6.8.2.1 · 7.3.1 ~ 7.3.3 · 8.1.1.2 · 8.1.2 · 8.1.3 · 10장(세 스키마와 정규식의 표). <https://yaml.org/spec/1.2.2/>
+- YAML 1.1 의 유형 문서(Language-Independent Types, 2005-01-18) — 목록과 bool · int · float · null · timestamp 의 정규식. <https://yaml.org/type/>
+- YAML 1.1 명세 — 받아 두었고 인용하지는 않았다. <https://yaml.org/spec/1.1/>
+- PyYAML 의 첫 쪽("a complete YAML 1.1 parser")과 문서(태그와 파이썬 타입의 표 · `yaml.load` 의 경고). <https://pyyaml.org/wiki/PyYAML> · <https://pyyaml.org/wiki/PyYAMLDocumentation>
+- PyYAML 6.0.1 의 `lib/yaml/resolver.py`(참거짓 · 실수 · 정수 · null · 날짜의 정규식) · `constructor.py`. 공식 저장소의 태그에서 받았다.
+- js-yaml 4.1.0 의 README(스키마 네 가지 · "does not support schema-specific tag resolution restrictions" · `noCompatMode`).
+- go-yaml v3.0.1 의 README(Compatibility)와 `resolve.go`. go-yaml v2.4.2 의 `resolve.go`(참거짓의 표).
+- `sigs.k8s.io/yaml` 의 README 와 v1.6.0 의 `yaml.go`(문자열 칸으로 바꿔 넣는 주석).
+- 쿠버네티스 문서 Configuration Best Practices 의 "Write configs in YAML not JSON". <https://kubernetes.io/docs/concepts/configuration/overview/>
+- Compose 명세 `spec.md` 의 ports(60진 실수와 따옴표). 공식 저장소에서 받았다.
+- yamllint 문서의 `truthy` · `octal-values`. <https://yamllint.readthedocs.io/en/stable/rules.html>
+
+### 돌린 실험과 돌리지 못한 것
+
+- 환경: Python 3.12.3 · Node v18.19.1 · Go 1.27.1 · PyYAML 6.0.1(순수 파이썬 `SafeLoader`) · js-yaml 4.1.0 · `gopkg.in/yaml.v3` v3.0.1 · `sigs.k8s.io/yaml` v1.6.0(`go.yaml.in/yaml/v2` v2.4.2) · Ubuntu 24.04.5 LTS. `env -i` 에 `PATH` · `HOME` · `LC_ALL=C.UTF-8` · `TZ=UTC`.
+- 돌린 것: 다섯 꼴과 청핑(`e1`) · 플레인의 한계(`e2`) · 스키마와 지시문과 태그(`e3`) · 참거짓과 null(`e4`) · 숫자(`e5`) · 날짜와 키(`e6`) · 구조체에 받는 세 길(`e7`) · 세 생성기가 쓴 글의 왕복(`e8`) · 손으로 쓴 설정 파일(`e9` — 질문 9) · 질문 1 · 2 · 4 의 입력(`q-checks`) · 작은 확인 스무 가지(`v-more`).
+- 출력은 고친 글자가 없다.
+- 돌리지 않은 것: 루비의 Psych, 자바의 SnakeYAML, PyYAML 의 C 로더, ruamel.yaml, js-yaml 3, npm 의 `yaml`, go-yaml v4, `kubectl` · `docker compose` · yamllint(문서의 문장만 인용했다). Docker 는 쓰지 않았다.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래는 그 영역의 검증 브랜치가 병합된 뒤 넣으면 좋은 한 줄이다.
+
+- `cs/security/23-deserialization-and-parser-attacks/2-summary.md` 의 SnakeYAML · `yaml.load` 를 다룬 표 아래 또는 관련 자료 — "안전한 로더 안에서도 따옴표 없는 글자의 타입이 파서마다 달라지는 자리는 `languages/config-formats/02-yaml-scalars-and-implicit-typing`".
+- `cs/reliability/56-configuration-change-safety/2-summary.md` 의 관련 자료 — 설정 파일의 검사에 "문자열은 따옴표로 · 참거짓은 `true` / `false` 만"을 두는 근거로 같은 주제.
+- `cs/reliability/54-container-orchestration-and-reconciliation/2-summary.md` 의 관련 자료 — 매니페스트의 YAML 에서 값이 바뀌는 자리로 같은 주제.
+- `languages/config-formats/01-json-grammar-numbers-and-duplicates/2-summary.md` 의 들머리("뒤로는 YAML 로 넘어간다")에 02번으로 가는 링크.
+
+### 확인하지 못한 것
+
+- 아래는 실행 결과뿐이고 문서에서 근거를 찾지 못해 글에 「이 PC의 관찰」로 적었다 — go-yaml v3 와 `sigs.k8s.io/yaml` 이 `%YAML 1.2` 지시문이 붙은 문서를 거절하는 것(소스에 `found incompatible YAML document` 문자열이 있는 것까지만 봤다), js-yaml 이 `{{ name }}` 을 키가 `"[object Object]"` 인 객체로 받는 것, `yaml.v3` 가 `0888` · `08` 을 `float64` 로 읽는 것, js-yaml 과 `yaml.v3` 가 `1_000` 을 1000 으로 읽는 것, `2001-13-45` 를 세 파서가 다르게 다루는 것, `yaml.v3` 가 `string` 칸에 `1.10` 을 글자 그대로 넣는 것.
+- `sigs.k8s.io/yaml` 의 결과는 그 라이브러리를 직접 부른 것이다. `kubectl` 이나 API 서버가 매니페스트를 읽는 전체 경로는 돌리지 않았고, 글에도 그렇게 적었다.
+- `yaml.go` 의 주석 인용("If yamlObj is a number or a boolean, check if jsonTarget is a string - if so, coerce")은 원문에서 두 줄에 걸쳐 있고 줄머리의 `//` 를 빼고 이었다.
+- 쿠버네티스 문서와 Compose 명세는 판이 없는 살아 있는 문서라 받은 날의 글이다.
+- PyYAML 은 순수 파이썬 로더만 돌렸다. libyaml 을 쓰는 `CSafeLoader` 가 같은 값을 내는지는 보지 않았다.
+- `languages/` 는 검사기의 `check_notes.py --all` 이 보지 않는다. 번호 일치(질문 9 = 정답 9) · 단계 학습의 꼴(검사기의 `study_errors` 를 직접 불러 오류 0) · 언어 태그 없는 울타리 0 · 상대 링크의 실재 · 영문 인용과 받은 원문의 글자 대조(서른 남짓)는 따로 했다. 질문 글의 꼴 검사(`check_question_form.py`)는 이 폴더를 본다.
+- 초안 날짜는 작업의 기준일(2026-12-31)로 적었고, 실험을 돌리고 출처를 받은 날의 시계는 2027-01-02 였다.
