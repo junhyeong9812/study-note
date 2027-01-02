@@ -66,3 +66,69 @@
 ### 출처 대조
 
 정리 글의 사실 문장과 표의 줄 약 220개를 `go doc`(1.27.1) · 같은 판의 소스 · `api/go1.N.txt` · 새로 받은 Go 공식 문서 다섯 쪽과 릴리스 기록으로 대조했고, 인용은 모두 글자가 같았다. 프로그램 일곱을 다시 지어 돌려 출력 블록이 모두 같았고(결정적인 다섯은 스물다섯 번씩), 가짜 드라이버로 시험 하나를 더 했다. 고친 것은 정리 글 여섯 곳과 질문 · 정답 · 단계 학습의 세 곳이다 — ① `defer cancel()` 뒤 돌려준 `Rows` 를 "읽지 못한다"고 단정한 것(곧바로 읽으면 2000번 가운데 1999번이 읽혔다) ② 끝내지 않은 트랜잭션을 패키지가 롤백하지 않는다는 말에 취소되는 context 의 예외가 빠진 것(취소하니 `InUse` 3 이 0 이 됐다. 질문 6의 조건에도 `context.Background()` 를 적었다) ③ 핵심 문장 2의 같은 예외 ④ 늦게 돌아온 `Rows` 의 결과에 셋째 꼴(행 하나를 읽고도 에러)이 있는 것 ⑤ 끊긴 연결의 재시도에서 둘째 시도가 새 연결을 연 까닭 ⑥ 47번을 "읽거나 닫아야"로 옮긴 것 ⑦ 정답 10이 행이 없는 404 갈래도 연결이 샌다고 한 것(첫 `Next` 가 `false` 면 저절로 닫힌다) ⑧ 정답 10에서 `db` 로 읽은 값과 `INSERT` 실패 뒤의 커밋을 DB 와 상관없이 단정한 것. 1.27.1 과 1.27.5 의 `sql.go` · `ctxutil.go` · `convert.go` · `driver/driver.go` · `driver/types.go` 를 받아 견주니 같아서, 그 항목을 "확인하지 못한 것"에서 뺐다. 남은 약한 곳은 진짜 DB 와 드라이버를 돌리지 않은 것, 질문 10의 핸들러가 읽어서 푼 조각이라는 것이다.
+
+## 54-log-slog-structured-logging — `log/slog` 구조 로그 (2026-12-31)
+
+### 범위
+
+- 로그 한 줄이 `Logger` → `Record` → `Handler` 로 가는 길과 내장 핸들러 셋(기본 · `TextHandler` · `JSONHandler`)의 출력, 값의 종류마다의 표기와 줄바꿈이 든 메시지, 키-값 인자의 짝(`!BADKEY`)과 `go vet` 의 검사, 레벨(정수 · 최소 레벨 · `LevelVar` · 꺼진 줄에서도 계산되는 인자와 `LogValuer`), `With` 와 `WithGroup`(새 로거 · 그룹에 들어가는 범위 · 겹친 키), context 와 래퍼 핸들러(`Handle` 만 다시 쓴 꼴이 `With` 뒤에 사라지는 것), 출력을 바꾸는 자리(`LogValuer` 가 불리는 범위 · `ReplaceAttr` · `AddSource` 와 감싼 도우미), 기본 로거와 `log` 패키지의 다리(`SetDefault` · `SetLogLoggerLevel` · `NewLogLogger` · 먼저 꺼내 둔 로거), 로그를 남기는 함수의 시험(`bytes.Buffer` · `DiscardHandler` · `testing/slogtest` 가 보는 범위).
+- 파일: `1-question.md`(10문항 — 소스는 질문마다 그 몸 안에) · `2-summary.md`(450줄) · `3-answer.md` · `4-study.md`(절 7개 + 통합 · 새 질문 없음) · `metadata.md`.
+
+### 꼴에서 정한 것
+
+- 절의 골격 · 제목의 꼴 · 질문 수 · 별표의 쓰임은 같은 브랜치의 53번을 따랐다. 「세 층」 표의 넷째 줄은 53번의 「드라이버」 자리에 「핸들러」를 두었다.
+- 「이 판」 「실행마다 달라지는 항목」 같은 절 이름은 이 갈래의 기존 글이 쓰는 이름 그대로 두었다.
+- 영역 목록(`languages/go/syntax/README.md`)에 54번 줄을 더했다. 선행 칸은 작업 목록대로 34 · 49 다(34 는 context 의 값, 49 는 하위 시험과 병렬 시험에 실제로 기댄다). 같은 글의 「버전 기준」 표는 `log/slog` 를 1.21 의 줄에서 38번 주제에 붙여 두었다 — 목록의 줄만 더하는 것이 이 작업의 범위라 고치지 않았다.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `languages/` · `cs/` · `playground/` · `issue/` · `opensource/` 에서 `slog` · `구조 로그` · `구조화 로그` · `structured log` 를 찾았다. `log/slog` 를 주제로 다룬 글은 없었다(걸린 것은 `syslog` · `translog` 같은 다른 낱말과, `go vet` 분석기 목록의 한 줄 · 다른 도구의 소스에 나온 `slog.Debug` 한 줄이다).
+- `cs/reliability/15-logging` 이 구조 로그를 쓰는 까닭 · 상관 ID · 레벨 · 샘플링 · 비동기 쓰기를 언어와 상관없이 다룬다(예는 Java 의 SLF4J · Logback). 다시 쓰지 않고 가리켰다. 「메시지는 고정하고 바뀌는 값은 필드로」는 그 글 2절을 가리키는 한 문장만 두었다.
+- `cs/software-design/17-error-messages-and-log-level-policy` 가 레벨의 정책과 로그 주입(실험 C)을 다룬다. 로그 주입이라는 문제는 가리키기만 하고, 이 편은 내장 핸들러 셋이 줄바꿈을 어떻게 적는지만 돌렸다.
+- `cs/reliability/17`(분산 추적) · `55`(로그를 모으고 쌓는 쪽) · `cs/security/26`(보안 로그와 감사)은 관련 자료와 경계에서 가리켰다.
+- `languages/go/syntax/34` (4)절이 context 의 값과 키의 타입을, `18` 이 임베딩의 승격을, `45` 가 `encoding/json` 의 수 · 겹친 키(v1 은 뒤의 것 · v2 는 에러)를 정의한다. 다시 정의하지 않고 가리켰다. 겹친 키는 `slog` 가 낸 줄을 두 판으로 읽은 결과만 실었다.
+- 핸들러를 처음부터 쓰는 법 · `MultiHandler` · 속도와 할당은 범위를 좁혀 「더 들어가면」에 한 줄씩만 두었다.
+
+### 연 출처
+
+기준일 2026-12-31 에 받은 것이다.
+
+- `go doc -all log/slog` 와 `go doc testing/slogtest`(툴체인 1.27.1) — 패키지 문서 전체(레벨 · 그룹 · context · `Attr` 과 `Value` · `LogValuer` · 감싼 출력 메서드 · `Record` 다루기 · 성능의 절), `Handler` 인터페이스의 규칙, `HandlerOptions`, `Logger.Log` 의 인자 규칙, `SetDefault` · `SetLogLoggerLevel` · `NewLogLogger` · `DiscardHandler` · `LevelVar` · `slogtest.Run`.
+- 같은 판의 소스 `src/log/slog/` — `record.go`(`badKey` 와 `argsToAttr`) · `logger.go`(`SetDefault` 가 `log` 의 출력과 플래그를 바꾸는 것 · `handlerWriter.Write` 가 `Enabled` 가 거짓이면 쓰지 않는 것 · `Logger.With`) · `handler.go`(`defaultHandler` 가 줄을 `log` 에 넘기는 것 · `Enabled` 가 다리의 레벨을 보는 것 · `HandlerOptions`) · `json_handler.go` 와 `text_handler.go` 의 `Handle` 문서(값의 표기 · 따옴표) · `level.go`(레벨의 수와 `String`) · `value.go`(`Resolve`).
+- `go tool vet help slog` — 분석기가 보는 두 가지.
+- 툴체인의 `api/go1.N.txt` — 패키지 1.21 · `SetLogLoggerLevel` 1.22 · `DiscardHandler` 1.24 · `GroupAttrs` 1.25 · `NewMultiHandler` 1.26.
+- Go 릴리스 노트 1.21(새 패키지 `log/slog` · `testing/slogtest`) · 1.22(`vet` 의 새 경고 · `SetLogLoggerLevel` · `slogtest.Run`) · 1.24 · 1.25 · 1.26 의 `log/slog` 절, 1.23 · 1.27 은 받아서 `log/slog` 절이 없음을 확인했다. <https://go.dev/doc/go1.21> 등
+- Go 블로그 "Structured Logging with slog"(2023-08-22) — 표준 라이브러리에 넣은 까닭과 레벨이 정수라는 설명. <https://go.dev/blog/slog>
+- 공식 핸들러 안내서 "A Guide to Writing slog Handlers" — "Handlers are free to reorder or de-duplicate the attributes". <https://github.com/golang/example/blob/master/slog-handler-guide/README.md>
+- Go 릴리스 기록 — 최신 판 `go1.27.5`(`go.dev/VERSION`)와 1.27.1 ~ 1.27.5 의 고친 패키지 목록(`log/slog` 없음). 1.27.5 태그의 `src/log/slog` 열 파일을 받아 1.27.1 과 견줬다(같음). <https://go.dev/doc/devel/release>
+- 툴체인의 Go 명세(`doc/go_spec.html`) 「Calls」 — 인자가 호출 전에 계산된다는 문장.
+
+### 돌린 실험과 돌리지 못한 것
+
+- 환경: `go1.27.1 linux/amd64`. 새 의존성은 없다(표준 라이브러리만).
+- 돌린 것: `t54path`(같은 호출의 세 핸들러 · 값의 종류 일곱 · 줄바꿈이 든 값과 메시지) · `t54args`(인자의 짝 일곱 꼴과 `go vet`) · `t54level`(레벨의 수 · 옵션 `nil` · `LevelVar` · 꺼진 줄의 인자 세 꼴) · `t54with`(`With` · `Group` · `WithGroup` · 겹친 키) · `t54dup`(겹친 키의 줄을 `encoding/json` 과 `encoding/json/v2` 로 읽기) · `t54ctx`(내장 핸들러 · `Handle` 만 다시 쓴 래퍼 · 네 메서드 래퍼 · 취소된 context) · `t54redact`(`LogValuer` 의 여덟 꼴 · `ReplaceAttr` 의 호출 · `AddSource` 와 감싼 도우미) · `t54bridge`(`SetDefault` 전후의 `log.Printf` · `SetLogLoggerLevel` 셋 · `NewLogLogger`) · `t54early`(패키지 변수로 먼저 꺼낸 로거) · 시험 패키지 `t54test`(버퍼로 받는 시험 · `DiscardHandler` · `slogtest.Run` 을 두 래퍼에 · `With` 뒤에도 요청 번호가 붙는지 보는 시험) · 질문의 꼴대로 쓴 `t54q`(1 · 2 · 9번) · `t54q8`(8번과 키 이름으로 가리는 `ReplaceAttr`) · `t54q10`(10번을 HTTP 없이 줄인 꼴) · 단계 학습의 바꾼 질문 Q3 의 컴파일 에러.
+- 되풀이: 프로그램 아홉은 스물다섯 번씩 돌려 출력이 같았다(`t54path` 는 시각이 든 세 줄을 빼고 견줬다). 시험 패키지는 여섯 번 돌려 결과가 같았다(`TestRequestIDSurvivesWith/Embedded` 의 실패는 글이 보이려는 것이다).
+- 출력에서 바꾼 것: 시각 칸은 `ReplaceAttr` 로 뺐고 `log` 의 시각은 플래그로 껐다. `AddSource` 의 경로는 파일 이름만 남겼다. 절마다 필요한 줄만 골라 실었고 시험 출력은 하위 시험의 `PASS` 줄을 빼고 시각을 `…` 로 줄였다.
+- 글에 싣지 않은 것: 시각이 든 실제 출력 줄(시각의 꼴은 패키지 문서의 예로 보였다) · 할당 수 재기(`testing.AllocsPerRun` 으로 네 꼴이 모두 0 이 나와 견줄 것이 없어 실험에서 뺐다).
+- 돌리지 않은 것: 여러 고루틴이 함께 쓰는 로거의 줄 섞임 · 속도 · `MultiHandler` · `GroupAttrs` · 남이 쓴 핸들러 · 로그 수집기가 겹친 키를 읽는 법 · 정리 글 「문법 — 형태」의 조각 · 질문 10번의 조각 그대로(HTTP 서버)와 고친 꼴 전체 · 최신 판 1.27.5(이 PC 의 툴체인은 1.27.1).
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래는 그 영역의 검증 브랜치가 병합된 뒤 넣으면 좋은 한 줄이다.
+
+- `languages/go/syntax/34-context-cancellation-deadlines-and-values/2-summary.md` 「관련 자료」 — "context 의 값이 로그 줄에 실리는 자리(그리고 저절로는 실리지 않는 것)는 `../54-log-slog-structured-logging/` (5)절".
+- `languages/go/syntax/49-testing-table-driven-t-run-cleanup-and-parallel/2-summary.md` 「관련 자료」 — "로그를 남기는 함수의 시험과 `testing/slogtest` 는 54번 (7)절".
+- `languages/go/syntax/46-net-http-server-servemux-patterns-handler-and-middleware/2-summary.md` 의 미들웨어 로그 절이나 「관련 자료」 — "요청마다의 로거와 `Server.ErrorLog` 에 주는 `slog.NewLogLogger` 는 54번".
+- `languages/go/syntax/53-database-sql-pool-tx-and-context/2-summary.md` 맨 끝의 선행 줄 위나 「관련 자료」 — "다음 편 54번(`log/slog`)".
+- `cs/reliability/15-logging/2-summary.md` 2절(구조화 로그)의 Spring Boot 줄 뒤나 「관련 주제·근거」 — "Go 의 표준 구조 로그 `log/slog` 에서의 같은 이야기(인자의 짝 · 겹친 키 · context)는 `languages/go/syntax/54-log-slog-structured-logging`".
+- `cs/software-design/17-error-messages-and-log-level-policy/2-summary.md` 실험 C(로그 주입)의 "JSON 같은 구조화 로그는 인코더가 개행을 이스케이프하므로" 옆 — "Go 의 `slog` 는 기본 핸들러가 메시지의 줄바꿈을 그대로 낸다 — `languages/go/syntax/54-…` (1)절".
+- `languages/go/syntax/README.md` 「버전 기준」 표의 1.21 줄(`log/slog` 의 주제 칸이 38) — `log/slog` 는 54번으로 썼다고 고친다.
+
+### 확인하지 못한 것
+
+- 겹친 키를 그대로 내는 것 · 기본 핸들러가 메시지의 줄바꿈을 그대로 내는 것 · 먼저 꺼낸 기본 로거가 `SetDefault` 뒤에 `log` 의 다리로 가는 것 · 다리의 레벨이 낮으면 줄이 사라지는 것은 1.27.1 의 소스와 관찰이다. 문서가 약속한 것은 "기본 핸들러는 줄을 `log` 패키지에 넘긴다" · "`SetDefault` 뒤 `log` 의 출력은 `SetLogLoggerLevel` 의 레벨로 그 핸들러에 간다"까지다.
+- 내장 핸들러가 레코드 하나를 잠금 안에서 한 번에 쓴다는 것은 문서의 문장으로만 적었고 여러 고루틴으로 돌려 보지 않았다.
+- `go test` 가 스스로 돌리는 `vet` 검사에 `slog` 분석기가 드는지는 확인하지 않았고 글에도 적지 않았다. 글의 진단은 `go vet` 을 직접 돌린 것이다.
+- `LogAttrs` 가 더 빠르다는 것은 문서의 말로만 적었다(할당 수는 이 PC 의 작은 실험에서 차이가 보이지 않았다).
+- 로그 수집기가 겹친 키 · 나노초 정수 · `!BADKEY` 를 어떻게 다루는지는 어느 수집기로도 확인하지 않았다.
+- `languages/` 는 검사기 `check_notes.py --all` 이 보지 않는다. 번호 일치(질문 10 = 정답 10) · 단계 학습의 꼴(검사기의 `study_errors` 를 직접 불러 오류 0 — 절 이름이 정리 글의 제목과 같은지도 이 함수가 본다) · 언어 이름 없는 울타리 0 · 상대 링크의 실재 · 정답 글로 가는 링크 0 · 출력 블록의 줄이 돌린 출력에 있는지는 따로 대조했다. `check_question_form.py --all` 은 이 폴더를 본다(PASS).
