@@ -330,6 +330,7 @@ signal.signal(signal.SIGUSR1, old)
 
 ### 7. 파이프 체이닝에서 부모 쪽 파이프를 안 닫는다
 `p1.stdout.close()` 를 빠뜨리면 뒷 단계가 먼저 끝났을 때 앞 단계가 `SIGPIPE` 를 받지 못해 남을 수 있다((5) 참고).
+끝없이 `y` 를 찍는 `yes` 를 한 줄만 읽고 끝나는 `head -1` 에 이어 보면 차이가 보인다 — 부모가 `p1.stdout.close()` 를 부른 쪽은 `yes` 가 `SIGPIPE` 로 끝나 `p1.wait()` 가 `-13` 을 돌려주고, 안 부른 쪽은 `head` 가 끝난 지 2초 뒤에도 `yes` 가 살아 있다(리눅스 · Python 3.12.3).
 
 ### 8. `SIGKILL` 핸들러를 만들려 한다
 `SIGKILL` 은 처리할 수 없는 시그널이라 핸들러를 걸 수 없다.
@@ -349,12 +350,12 @@ signal.signal(signal.SIGUSR1, old)
 | 이 문서의 서술 | 누가 보장하나 |
 |---|---|
 | `run` · `Popen` · `check` · `timeout` · `communicate` 의 동작 | 파이썬 표준 라이브러리 `subprocess` 의 규약 (언어 문법이 아니다) |
-| `timeout` 초과 시 자식이 `SIGKILL` 로 죽는다 (원본 주석) | 유닉스 계열에서 `kill()` 이 `SIGKILL` 을 보내기 때문 — 윈도우에는 `SIGKILL` 이 없다 (확인 필요) |
-| `false` 는 「항상 returncode 1」로 끝난다 (원본 주석) | 원본의 주장 → 명령 구현이 정한다. 0 이 아닌 값이라는 것까지만 믿는 편이 안전하다 (확인 필요) |
-| `SIGUSR1` 의 번호 · 목록에 찍히는 번호 | 운영체제가 정한다. 같은 이름이라도 OS 마다 번호가 다를 수 있어 `getattr` 로 읽는다 (확인 필요) |
+| `timeout` 초과 시 자식이 `SIGKILL` 로 죽는다 (원본 주석) | `subprocess` 의 규약 — 문서는 「시간이 넘으면 자식을 죽이고 기다린다」고 적고, `run` 의 코드는 `process.kill()` 을 부른다. `kill()` 은 POSIX 에서 `SIGKILL` 을 보내고, 윈도우에서는 `terminate()` 의 다른 이름이다(Python 문서). `SIGTERM` 핸들러를 건 자식을 `timeout=1` 로 돌리면 핸들러가 불리지 않은 채 끝난다(리눅스 · Python 3.12.3) |
+| `false` 는 「항상 returncode 1」로 끝난다 (원본 주석) | 원본의 주장 → 명령 구현이 정한다. POSIX 규격은 「`false` 는 언제나 0 이 아닌 값으로 끝난다」까지만 정한다 — 1 은 이 글을 돌린 리눅스(GNU coreutils)의 값이다. 0 이 아닌 값이라는 것까지만 믿는다 |
+| `SIGUSR1` 의 번호 · 목록에 찍히는 번호 | 운영체제와 CPU 구조가 정한다. 리눅스의 `signal(7)` 에 따르면 `SIGUSR1` 은 x86 · ARM 에서 10, Alpha 에서 30, MIPS 에서 16 이다 — 그래서 `getattr` 로 읽는다 |
 | `SIGKILL` 은 잡을 수 없다 | 운영체제(POSIX) 규약 |
 | `SIGUSR1` 이 윈도우에 없다 | 운영체제 차이 — `signal` 모듈은 그 OS 에 있는 것만 제공한다 |
-| `echo` · `tr` · `sort` 의 출력 형태 | 각 명령의 구현 · 로케일 (`sort` 순서는 로케일에 따라 달라질 수 있다 — 확인 필요) |
+| `echo` · `tr` · `sort` 의 출력 형태 | 각 명령의 구현 · 로케일 (`sort` 순서는 로케일에 따라 달라진다 — GNU `sort(1)`: 「환경의 로케일이 정렬 순서에 영향을 준다. 바이트 값 그대로의 옛 순서를 얻으려면 `LC_ALL=C` 로 둔다」) |
 
 ## 언제 쓰고 언제 안 쓰나
 
@@ -407,11 +408,11 @@ signal.signal(signal.SIGUSR1, old)
 
 ## 더 들어가면
 
-- `Popen` 자체도 컨텍스트 매니저라서 `with subprocess.Popen(...) as p:` 로 쓸 수 있다. 다만 블록을 나갈 때 파이프를 닫고 기다릴 뿐 `terminate` 를 해 주지는 않는다 (확인 필요).
-- 파이썬의 시그널 핸들러는 운영체제의 저수준 핸들러 안에서 곧바로 돌지 않는다. 저수준 쪽은 표시만 해 두고, 인터프리터가 다음 바이트코드 사이에서 파이썬 핸들러를 부른다 (확인 필요).
-- `signal.signal()` 은 메인 스레드에서만 부를 수 있다 (확인 필요).
-- 윈도우에서는 `terminate()` 와 `kill()` 이 같은 일을 한다고 알려져 있다 (확인 필요).
-- 파이썬 자식의 표준 출력이 파이프로 이어지면 줄 단위가 아니라 덩어리 단위로 버퍼링될 수 있다. 그래서 예제의 자식은 `flush=True` 를 쓴다 (확인 필요).
-- 예제가 `'\n'` 대신 `chr(10)` 을 쓴 것은 파이썬 3.12 이전에는 f-string 의 `{}` 안에 백슬래시를 쓸 수 없었기 때문으로 보인다 (확인 필요).
-- `stdout=PIPE` 와 `stderr=PIPE` 를 함께 걸고 `wait()` 만 부르면, 자식이 파이프를 가득 채워 서로 기다리는 교착이 날 수 있어 `communicate()` 를 권한다 (확인 필요).
-- 자식을 통째로(손자 프로세스까지) 끝내려면 `start_new_session=True` 와 `os.killpg` 로 프로세스 그룹에 시그널을 보내는 방법이 있다 (확인 필요).
+- `Popen` 자체도 컨텍스트 매니저라서 `with subprocess.Popen(...) as p:` 로 쓸 수 있다. 다만 블록을 나갈 때 파이프를 닫고 기다릴 뿐 `terminate` 를 해 주지는 않는다(Python 문서: 「나갈 때 표준 파일 디스크립터를 닫고 프로세스를 기다린다」) — `with subprocess.Popen(['sleep', '1.5']) as p: pass` 는 1.5초를 다 기다린 뒤에 블록을 나오고 `returncode` 는 0 이다(Python 3.12.3).
+- 파이썬의 시그널 핸들러는 운영체제의 저수준 핸들러 안에서 곧바로 돌지 않는다. 저수준 쪽은 표시만 해 두고, 인터프리터가 나중에(이를테면 다음 바이트코드 명령에서) 파이썬 핸들러를 부른다(Python 문서 `signal`).
+- `signal.signal()` 은 메인 인터프리터의 메인 스레드에서만 부를 수 있다 — 다른 스레드에서 부르면 `ValueError: signal only works in main thread of the main interpreter` 다(Python 3.12.3).
+- 윈도우에서는 `terminate()` 와 `kill()` 이 같은 일을 한다(Python 문서: 「윈도우에서 `kill()` 은 `terminate()` 의 다른 이름이다」).
+- 파이썬 자식의 표준 출력이 파이프로 이어지면 줄 단위가 아니라 덩어리 단위로 버퍼링된다(Python 문서: 「대화형이면 `stdout` 은 줄 단위로, 아니면 보통 텍스트 파일처럼 덩어리 단위로 버퍼링된다」). 그래서 예제의 자식은 `flush=True` 를 쓴다 — 0.3초마다 한 줄씩 세 줄을 찍는 자식을 파이프로 읽으면, `flush=True` 가 없을 때는 세 줄이 자식이 끝나는 0.9초에 한꺼번에 오고, 있을 때는 0.0 · 0.3 · 0.6초에 한 줄씩 온다. 자식을 `python3 -u` 로 띄워도 한 줄씩 온다(Python 3.12.3).
+- 예제가 `'\n'` 대신 `chr(10)` 을 쓴 것은 파이썬 3.12 이전에는 f-string 의 `{}` 안에 백슬래시를 쓸 수 없었기 때문으로 보인다(Python 3.12 의 바뀐 점: 「3.12 이전에는 f-string 의 표현식에 `\` 문자를 넣을 수 없었다」 — 원본이 그래서 썼는지는 원본에 없다).
+- `stdout=PIPE` 나 `stderr=PIPE` 를 걸고 읽지 않은 채 `wait()` 만 부르면, 자식이 파이프를 가득 채우고 멈춰 서로 기다리는 교착이 난다 — Python 문서가 `communicate()` 를 쓰라고 적는다. 리눅스에서 자식이 60,000바이트를 쓰면 `wait()` 가 돌아오지만 70,000바이트를 쓰면 돌아오지 않고(`wait(timeout=2)` 가 `TimeoutExpired`), 그 뒤 `communicate()` 를 부르면 70,000바이트가 다 읽힌다(Python 3.12.3 — 파이프가 담는 양은 OS 설정에 달렸다).
+- 자식을 통째로(손자 프로세스까지) 끝내려면 `start_new_session=True` 와 `os.killpg` 로 프로세스 그룹에 시그널을 보내는 방법이 있다 — `sleep` 을 뒤에 띄워 둔 `sh` 를 `terminate()` 만 하면 손자인 `sleep` 이 살아남고, `start_new_session=True` 로 띄운 뒤 `os.killpg(p.pid, signal.SIGTERM)` 을 보내면 손자도 함께 끝난다(리눅스 · Python 3.12.3).

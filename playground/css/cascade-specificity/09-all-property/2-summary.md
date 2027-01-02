@@ -187,7 +187,7 @@ all: unset               →   상속 속성       →   부모 요소의 값   
 왜 의심스러운가 — 그 `h3` 은 `display: flex` 인 `.all-demo` 의 자식, 곧 flex 아이템이다.
 flex 아이템은 지정된 `display` 가 `inline` 이어도 블록 수준으로 바뀌어(blockify) 배치된다.
 그래서 이 데모에서는 제목이 버튼과 한 줄로 붙지 않고 따로 한 줄을 차지할 것으로 읽힌다.
-`inline` 이 되는 것은 사실이지만, 화면에서 그것이 드러나는 것은 보통 블록 흐름 안에 놓였을 때다.
+지정된 값이 `inline` 이 되는 것은 사실이지만, 화면에서 그것이 드러나는 것은 보통 블록 흐름 안에 놓였을 때다.
 
 > **blockify(블록화)** — flex · grid 아이템의 `display` 를 블록 수준 값으로 바꿔 계산하는 규칙이다.\
 > 예: flex 컨테이너 안의 `span` 은 `display: inline` 이어도 블록처럼 놓인다.
@@ -270,8 +270,9 @@ flex 아이템은 지정된 `display` 가 `inline` 이어도 블록 수준으로
 
 ## 더 들어가면
 
-- `direction` · `unicode-bidi` 가 빠진 까닭은 문서의 글 방향(오른쪽에서 왼쪽으로 쓰는 언어)을 스타일 초기화가 망가뜨리지 않게 하려는 것으로 보인다 (확인 필요).
-- `all` 은 CSS 속성만 건드린다 — HTML 속성(`disabled` · `hidden` 등)이나 요소의 동작(버튼 누르기 · 폼 제출)은 그대로다 (확인 필요).
-- `all: unset` 을 준 버튼은 키보드 포커스 표시까지 사라질 수 있어 접근성을 위해 `:focus-visible` 스타일을 다시 주는 경우가 많다 (확인 필요).
-- 웹 컴포넌트 안쪽에서 바깥의 상속 스타일을 끊을 때 `:host { all: initial; }` 꼴을 쓰기도 한다 (확인 필요).
-- 브라우저마다 `revert` · `revert-layer` 를 지원하기 시작한 시점은 다르다 (확인 필요).
+- `direction` · `unicode-bidi` 가 빠진 까닭을 명세는 이렇게 적는다 — 두 속성은 사실 마크업 수준의 기능이라, 글 방향(오른쪽에서 왼쪽으로 쓰는 언어)은 작성자의 스타일시트가 아니라 HTML 의 `dir` 속성 같은 마크업으로 정해야 한다.
+- `all` 은 CSS 속성만 건드린다 — HTML 속성(`disabled` · `hidden` 등)이나 요소의 동작(버튼 누르기 · 폼 제출)은 그대로다.
+- `all: unset` 을 준 버튼은 키보드 포커스 표시까지 사라진다 — 브라우저 기본 스타일의 `:focus-visible { outline: auto; }` 도 작성자 선언인 `all: unset` 에 진다. 그래서 접근성을 위해 `:focus-visible` 스타일을 다시 주는 경우가 많다.
+- 명세는 `all: initial` 의 쓰임으로 「바깥 페이지의 스타일을 물려받고 싶지 않은 위젯의 루트 요소」를 든다 — 웹 컴포넌트 안쪽에서 바깥의 상속 스타일을 끊을 때 `:host { all: initial; }` 꼴을 쓰기도 한다.
+- 브라우저마다 지원하기 시작한 시점은 다르다 — `all` 은 Chrome 37 · Firefox 27 · Safari 9.1, `revert` 는 Chrome 84 · Firefox 67 · Safari 9.1, `revert-layer` 는 Chrome 99 · Firefox 97 · Safari 15.4 부터다.
+- 명세의 편집자 초안은 `all` 이 받는 키워드에 `revert-rule` 을 더했다 — 지금 규칙 하나만 없던 셈 치고 물러나는 키워드이고, Chrome 148 · Firefox 150 · Safari 27 부터 지원한다.

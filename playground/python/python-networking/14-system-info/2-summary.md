@@ -315,14 +315,14 @@ print(mini_report())
 
 | 이 문서의 서술 | 누가 보장하나 |
 |---|---|
-| 재귀 제한 기본값 1000 | CPython 구현의 기본값 — 언어 보장 아님 (원본 주석) |
+| 재귀 제한 기본값 1000 | CPython 구현의 기본값 — 언어 보장 아님 (원본 주석 · CPython 3.12.3 · 3.13 · 3.14 에서 `sys.getrecursionlimit()` 이 1000) |
 | `platform.python_implementation()` 이 `'CPython'` | 지금 돌리는 인터프리터에 따라 다르다 — PyPy 면 `'PyPy'` |
-| `ru_maxrss` 단위 Linux=kB, macOS=바이트 | 각 OS 의 `getrusage` 구현 (원본 주석) |
+| `ru_maxrss` 단위 Linux=kB, macOS=바이트 | 각 OS 의 `getrusage` 구현 (원본 주석 · 리눅스 `getrusage(2)`: 「KiB 단위」 · macOS 커널(XNU)의 `getrusage(2)`: 「바이트 단위」) |
 | `resource` · `os.getuid` · `os.getloadavg` 는 Unix 전용 | 플랫폼(OS)이 그 기능을 주느냐에 달렸다 |
-| `/proc/meminfo` 의 줄 꼴과 `MemAvailable` 키 | Linux 커널 — 커널 버전에 따라 키가 없을 수 있다 (확인 필요) |
+| `/proc/meminfo` 의 줄 꼴과 `MemAvailable` 키 | Linux 커널 — `MemAvailable` 은 리눅스 3.14 부터 있다(`proc_meminfo(5)`: 「새 프로그램을 스왑 없이 띄우는 데 쓸 수 있는 메모리의 어림값」). 그보다 옛 커널에는 이 키가 없다 |
 | `sys.maxsize` 의 실제 값 | 빌드의 비트 수(32/64) |
 | `sys.byteorder` 의 값 | CPU 하드웨어 |
-| 기본 인코딩이 「보통 utf-8」 | 원본 주석 — Python 3 에서 언제나 그런지는 (확인 필요) |
+| 기본 인코딩이 「보통 utf-8」 | 원본 주석 — Python 3 에서는 언제나 `'utf-8'` 이다(Python 문서의 `sys.getdefaultencoding()`: 「`'utf-8'` 을 돌려준다」). |
 | `os.cpu_count()` 는 논리 코어 수 | Python 표준 라이브러리 문서의 정의 (원본 주석) |
 | 튜플이 JSON 배열이 된다 | Python 표준 라이브러리 `json` 모듈의 동작 |
 
@@ -374,10 +374,10 @@ print(mini_report())
 
 ## 더 들어가면
 
-- `os.cpu_count()` 는 값을 알 수 없을 때 `None` 을 돌려줄 수 있다 — 계산에 쓰기 전에 `or 1` 같은 기본값을 두는 편이 안전하다 (확인 필요).
-- 컨테이너(Docker 등)나 CPU 친화도가 걸린 프로세스에서는 `os.cpu_count()` 가 실제로 쓸 수 있는 코어보다 큰 값을 줄 수 있다 — Linux 의 `os.sched_getaffinity(0)` 가 더 정확할 수 있다 (확인 필요).
-- 최근 Python 에는 프로세스가 쓸 수 있는 코어 수를 주는 `os.process_cpu_count()` 가 추가되었다는 말이 있다 (확인 필요 — 버전 포함).
-- `platform.processor()` 는 Linux 에서 빈 문자열이나 `machine()` 과 같은 값을 줄 때가 있다 (확인 필요).
-- `psutil.cpu_percent()` 를 `interval` 없이 처음 부르면 비교할 이전 값이 없어 의미 없는 값(0.0 등)을 줄 수 있다 — 원본이 `interval=1` 을 준 까닭으로 보인다 (확인 필요).
+- `os.cpu_count()` 는 값을 알 수 없을 때 `None` 을 돌려줄 수 있다(Python 문서: 「시스템의 논리 CPU 수를 돌려준다. 알 수 없으면 `None`」) — 계산에 쓰기 전에 `or 1` 같은 기본값을 두는 편이 안전하다.
+- CPU 친화도가 걸린 프로세스에서는 `os.cpu_count()` 가 실제로 쓸 수 있는 코어보다 큰 값을 준다 — 24코어 리눅스에서 `taskset -c 0,1` 로 두 코어만 쓰게 묶어 띄우면 `os.cpu_count()` 는 그대로 24 이고 `len(os.sched_getaffinity(0))` 은 2 다(Python 3.12.3). 컨테이너의 CPU 제한이 어떻게 보이는지는 돌려 보지 않았다 (확인 필요).
+- Python 3.13 부터는 지금 프로세스가 쓸 수 있는 코어 수를 주는 `os.process_cpu_count()` 가 있다(Python 문서: 「CPU 친화도에 따라 `cpu_count()` 보다 작을 수 있다」) — 위와 같이 두 코어로 묶으면 2 를 돌려준다(Python 3.13). 3.12 의 `os` 에는 이 이름이 없다.
+- `platform.processor()` 는 빈 문자열이나 `machine()` 과 같은 값을 줄 때가 있다(Python 문서: 「값을 알 수 없으면 빈 문자열을 돌려준다. 이 정보를 주지 않거나 `machine()` 과 같은 값을 돌려주는 플랫폼이 많다」) — 이 글을 확인한 우분투에서는 둘 다 `'x86_64'` 였다(Python 3.12.3 · 3.14).
+- `psutil.cpu_percent()` 를 `interval` 없이 처음 부르면 믿을 수 없는 값이 나온다 — psutil 문서는 「지난 호출이나 모듈 import 뒤로의 사용률을 곧바로 돌려주므로 처음 부른 값은 의미 없는 `0.0` 이라 버려야 한다」고 적는다. psutil 7.2.2 로 import 직후에 네 번 불러 보면 세 번은 `0.0`, 한 번은 `33.3` 이 나왔다 — `0.0` 이 아닌 값도 import 뒤로 지난 아주 짧은 틈을 잰 것이라 버려야 하기는 마찬가지다. 원본이 `interval=1` 을 준 까닭으로 보인다.
 - `shutil.disk_usage('/')` 를 Windows 에서 부르면 현재 드라이브의 루트를 가리키는 것으로 동작할 수 있다 (확인 필요).
-- `ru_maxrss` 는 「최대」 값이라 메모리를 풀어도 줄지 않는다 — 지금 RSS 가 필요하면 Linux 의 `/proc/self/status` 의 `VmRSS` 를 읽는 방법이 있다 (확인 필요).
+- `ru_maxrss` 는 「최대」 값이라 메모리를 풀어도 줄지 않는다 — 지금 RSS 가 필요하면 Linux 의 `/proc/self/status` 의 `VmRSS` 를 읽는 방법이 있다. 200MB 를 잡았다가 놓아 보면 `ru_maxrss` 는 12MB → 212MB → 212MB 로 그대로 남고, `VmRSS` 는 212MB 에서 12MB 로 돌아온다(리눅스 · Python 3.12.3).

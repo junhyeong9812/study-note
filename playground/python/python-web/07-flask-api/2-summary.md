@@ -103,6 +103,7 @@ api.add_resource(PostResource, '/api/posts/<int:post_id>')
 - `required=True` 는 그 필드가 빠지면 검증 실패다.
 - `validate=validate.Length(min=…, max=…)` 는 길이 규칙, `fields.Email` 은 이메일 꼴 검사다.
 - `@validates('username')` 메서드는 그 필드에 규칙을 더 건다 — 여기서는 DB 를 조회해 같은 사용자명이 있으면 `ValidationError` 를 낸다.
+  이 메서드의 꼴 `(self, value)` 는 marshmallow 3 의 것이다. 4.0.0 부터는 `data_key` 라는 키워드 인자가 함께 넘어와, 원본 그대로는 `username` 이 길이 규칙을 통과한 가입 요청마다 `TypeError` 로 500 이 된다(「더 들어가면」).
 - `fields.Method('get_author_name')` 은 dump 할 때 그 메서드를 불러 값을 계산한다 — 글 객체의 `author.username` 을 넣고, 작성자가 없으면 `None` 이다.
 - `PostSchema(many=True)` 는 리스트 전체를 dump 하는 인스턴스다(`posts_schema`).
 
@@ -178,7 +179,7 @@ api.add_resource(PostResource, '/api/posts/<int:post_id>')
 - 문 2 는 「이 글을 건드려도 되는가(인가)」이고 메서드 안의 비교가 맡는다.
 - 로그인 실패는 401(인증 실패), 남의 글은 403(권한 없음)으로 상태 코드가 갈린다.
 - 글 작성(`PostListResource.post`)은 작성자를 요청 본문에서 받지 않고 토큰에서 꺼내 `author_id` 에 넣는다.
-- `author_id` 는 스키마에서 `dump_only` 라 요청으로 정할 수 없다.
+- `author_id` 는 스키마에서 `dump_only` 라 요청으로 정할 수 없다. 요청에 넣으면 조용히 무시되는 것이 아니라 `{"errors": {"author_id": ["Unknown field."]}}` 와 400 이 돌아온다.
 - 목록 조회 · 단건 조회(`get`)에는 데코레이터가 없어 누구나 볼 수 있다.
 - `get_or_404` 는 Flask-SQLAlchemy 가 주는 편의 메서드로, 없으면 404 응답으로 끝낸다.
 
@@ -234,7 +235,7 @@ api.add_resource(PostResource, '/api/posts/<int:post_id>')
  {'posts': [...], 'total': …, 'pages': …, 'current_page': 2}
 ```
 
-- `request.args.get('page', 1, type=int)` 는 쿼리 문자열 값을 정수로 바꾸고, 없으면 기본값을 쓴다.
+- `request.args.get('page', 1, type=int)` 는 쿼리 문자열 값을 정수로 바꾸고, 없으면 기본값을 쓴다. `?page=abc` 처럼 정수로 바꿀 수 없을 때도 기본값이다.
 - `ilike` 는 대소문자를 무시하는 LIKE 이다.
 - `paginate` 결과의 `items` 를 `posts_schema`(many=True)로 dump 한다.
 - `total` 은 조건에 맞는 전체 개수, `pages` 는 전체 쪽 수다.
@@ -316,26 +317,27 @@ refresh 토큰을 오래 살려 두는 대신 그것으로는 글을 쓸 수 없
 `username` 은 `@validates` 로 DB 를 먼저 조회하므로 중복이면 400 과 오류 메시지가 나간다.
 `email` 도 모델에 `unique=True` 가 있지만 스키마에는 중복 검사가 없다.
 그래서 같은 이메일로 가입하면 검증은 통과하고, `db.session.commit()` 에서 DB 의 유일 제약에 걸려 예외가 난다.
-코드가 그 예외를 잡지 않으므로 400 이 아닌 서버 오류(500)가 된다. (원본에 근거 없음 — 추론)
+코드가 그 예외(`IntegrityError`)를 잡지 않으므로 400 이 아닌 서버 오류(500)가 된다 — `debug` 를 끄고 돌려 보면 응답은 `{"message": "Internal Server Error"}` 이고, 원본처럼 `debug=True` 면 상태는 같은 500 이지만 본문이 디버거 화면이다.
 
 ### 7. 비밀 키를 코드에 박아 둔다
 
 `JWT_SECRET_KEY = 'super-secret-key'` 는 학습용이다.
 이 키를 아는 사람은 아무 identity 로 유효한 토큰을 만들 수 있다.
+길이도 모자라다 — 16바이트인 이 키로 토큰을 만들면 PyJWT 2.15.1 이 `InsecureKeyLengthWarning`(SHA256 에 권장하는 최소 32바이트보다 짧다)을 낸다.
 실제 서비스에서는 코드 밖(환경 변수 등)에 두고 절대 노출하지 않는다.
 
 ### 8. 로그인 요청에 JSON 본문이 없으면
 
 `LoginResource` 는 `data = request.get_json()` 뒤에 바로 `data.get(...)` 을 부른다.
-JSON 이 아니라 `data` 가 `None` 으로 오는 경우라면 `None.get` 에서 `AttributeError` 가 나 서버 오류가 된다.
-요청이 JSON 이 아닐 때 Flask 가 `None` 을 주는지 오류 응답을 바로 주는지는 버전에 따라 다르다. (확인 필요)
+`data` 가 `None` 으로 오는 경우라면 `None.get` 에서 `AttributeError` 가 나 서버 오류가 된다.
+다만 Flask 3.1.3 에서 돌려 보면 `Content-Type` 이 `application/json` 이 아닌 요청은 `get_json()` 이 415 로 바로 끝내서 그 줄에 닿지 않는다. `None` 이 오는 것은 본문이 JSON `null` 일 때다. 이 동작은 판마다 달랐다 — Werkzeug 는 2.1.0 부터 400 을, 2.3.0 부터 415 를 낸다.
 
 ### 9. 파일 끝의 `print` 가 언제 실행되나
 
 `print` 줄들은 `if __name__ == '__main__':` 블록 **밖**, 모듈 맨 끝에 있다.
 다른 모듈이 이 파일을 import 하면 import 하는 순간 바로 찍힌다.
 직접 실행하면 그 앞의 `app.run(debug=True)` 가 서버를 띄운 채 돌아오지 않으므로, 서버가 끝나야 그 뒤 줄에 닿는다.
-`debug=True` 의 자동 리로드가 모듈을 한 번 더 읽는 방식 때문에 찍히는 횟수는 상황마다 다를 수 있다. (확인 필요)
+`debug=True` 의 자동 리로드는 모듈을 한 번 더 읽지만, 두 번 실행되는 것은 `app.run` 앞의 줄들이다. 끝의 `print` 는 두 프로세스 모두 `app.run` 에서 멈춰 있어 서버가 도는 동안 한 번도 찍히지 않는다.
 
 ### 10. 쓰지 않는 import
 
@@ -351,10 +353,10 @@ Flask-RESTful 은 dict 반환을 JSON 으로 바꿔 주므로 `jsonify` 가 필�
 | `get_or_404` 가 없으면 404 로 끝낸다 | Flask-SQLAlchemy (원본 팁) |
 | `dump_only` · `load_only` · `partial` 의 의미 | marshmallow |
 | `@jwt_required(refresh=True)` 는 refresh 토큰만 받는다 | Flask-JWT-Extended |
-| 토큰 검사 실패 때의 상태 코드 · 메시지 | Flask-JWT-Extended 기본 오류 처리 — 버전에 따라 다를 수 있음 (확인 필요) |
-| `ilike` 가 대소문자를 무시한다 | SQLAlchemy 가 DB 별 SQL 로 바꿔 구현 |
+| 토큰 검사 실패 때의 상태 코드 · 메시지 | Flask-JWT-Extended 4.7.4 의 기본 오류 처리 — 토큰이 없으면 401(`Missing Authorization Header`), 종류가 다르거나 깨진 토큰이면 422. `debug` 가 꺼진 앱에서는 Flask-RESTful 이 이 응답을 500 으로 바꾼다(「더 들어가면」) |
+| `ilike` 가 대소문자를 무시한다 | SQLAlchemy 가 DB 별 SQL 로 바꿔 구현 — SQLite 에는 `lower(title) LIKE lower(?)`, PostgreSQL 에는 `ILIKE` 로 나간다 |
 | `default=db.func.now()` 가 DB 시각 함수로 채워진다 | SQLAlchemy + 쓰는 DB |
-| 해시 문자열의 형식 · 알고리즘 | werkzeug 버전 (확인 필요) |
+| 해시 문자열의 형식 · 알고리즘 | werkzeug 버전 — 3.1.9 의 기본은 scrypt 이고 저장되는 문자열은 `scrypt:32768:8:1$솔트$해시` 꼴이다 |
 | 응답 dict 의 키 순서가 넣은 순서대로다 | 파이썬 언어 (3.7 이상 dict 삽입 순서 보장) |
 
 ## 언제 쓰고 언제 안 쓰나
@@ -418,12 +420,13 @@ Flask-RESTful 은 dict 반환을 JSON 으로 바꿔 주므로 `jsonify` 가 필�
 
 ## 더 들어가면
 
-- SQLAlchemy 2.x 에서 `Query.get` 계열은 낡은(legacy) API 로 분류되고, Flask-SQLAlchemy 3.x 는 `db.get_or_404(Post, post_id)` 꼴을 권한다. (확인 필요)
-- marshmallow 3 은 기본적으로 스키마에 없는 키(`unknown`)를 만나면 오류를 낸다. `dump_only` 필드를 요청에 넣는 것도 알 수 없는 키로 취급되어 오류가 될 수 있다. (확인 필요)
-- `fields.Method` 에 역직렬화 메서드를 주지 않으면 load 때 그 필드는 사실상 무시되거나 dump 전용처럼 다뤄진다. (확인 필요)
-- marshmallow 4 에서는 `@validates` 메서드가 받는 인자 꼴이 바뀌었다는 변경이 있다. (확인 필요)
-- Flask-JWT-Extended 최신 판은 `identity`(JWT 의 `sub`)를 문자열로 요구하는 쪽으로 바뀌었다 — 이 코드가 `str(user.id)` 로 넣는 것과 맞물린다. (확인 필요)
-- 기본 설정에서 토큰이 없으면 401, refresh 토큰을 access 자리에 내면 422 같은 다른 코드가 나온다고 알려져 있다. (확인 필요)
-- `paginate` 는 기본값으로 범위를 벗어난 쪽 번호에 404 를 낸다(`error_out=True`). (확인 필요)
-- Flask-RESTful 은 오래 업데이트가 뜸해, 최근에는 Flask 의 `MethodView` 나 다른 확장(예: flask-smorest)을 쓰는 경우도 많다. (확인 필요)
-- 로그아웃 · 토큰 폐기는 이 코드에 없다 — Flask-JWT-Extended 는 차단 목록(blocklist) 콜백으로 폐기한 토큰을 거절하는 방법을 제공한다. (확인 필요)
+- SQLAlchemy 2.x 에서 `Query.get` 계열은 낡은(legacy) API 로 분류되고, Flask-SQLAlchemy 3.x 는 `db.get_or_404(Post, post_id)` 꼴을 권한다. 원본의 `Post.query.get_or_404` 는 SQLAlchemy 2.1.10 에서 돌아가지만 `LegacyAPIWarning` 을 낸다.
+- marshmallow 3 부터는 기본적으로 스키마에 없는 키(`unknown`)를 만나면 오류를 낸다. `dump_only` 필드를 요청에 넣는 것도 알 수 없는 키로 취급된다 — 가입 요청에 `"id": 9` 를 넣으면 `{"id": ["Unknown field."]}` 와 400 이다.
+- `fields.Method` 에 역직렬화 메서드를 주지 않으면 load 때 그 필드는 dump 전용으로 다뤄진다 — 글 작성 요청에 `author_name` 을 넣으면 `Unknown field.` 로 400 이다.
+- marshmallow 4.0.0(2025-04-16)부터 `@validates` 메서드는 `data_key` 를 키워드 인자로 함께 받는다(바뀐 내용 기록이 「Backwards-incompatible」 로 적었다). 준비물의 `pip install marshmallow` 는 지금 4.x 를 깔고, marshmallow 4.4.0 에서 원본을 그대로 돌리면 규칙에 맞는 가입 요청이 모두 `TypeError: UserSchema.validate_username() got an unexpected keyword argument 'data_key'` 로 500 이 된다. 메서드를 `def validate_username(self, value, **kwargs)` 꼴로 고치거나 `marshmallow<4` 를 깐다. 이 글의 「결과」는 3.26.2 로 돌린 것이다.
+- `identity`(JWT 의 `sub`)는 문자열이어야 한다 — 이 코드가 `str(user.id)` 로 넣는 것과 맞물린다. Flask-JWT-Extended 4.7.4 와 PyJWT 2.15.1 에서 `identity=1` 처럼 정수를 넣으면 토큰은 만들어지지만 그 토큰을 내밀 때 422(`Subject must be a string`)로 거절된다.
+- 기본 설정에서 토큰이 없으면 401, refresh 토큰을 access 자리에 내면 422(`Only non-refresh tokens are allowed`), access 토큰을 `/api/refresh` 에 내면 422(`Only refresh tokens are allowed`)다.
+- 그 401 · 422 는 `debug` 가 켜져 있을 때의 응답이다. Flask-RESTful 0.3.10 은 `PROPAGATE_EXCEPTIONS` 가 꺼져 있으면(디버그도 테스트 모드도 아닐 때의 기본) HTTP 예외가 아닌 예외를 스스로 500 으로 바꾼다. 그래서 `debug` 를 끈 앱에서는 토큰 없는 요청도 `{"message": "Internal Server Error"}` 와 500 을 받는다. `app.config['PROPAGATE_EXCEPTIONS'] = True` 를 넣으면 Flask-JWT-Extended 의 오류 응답이 살아난다.
+- `paginate` 는 기본값으로 범위를 벗어난 쪽 번호에 404 를 낸다(`error_out=True`) — `?page=9` · `?page=0` · `?per_page=0` 이 모두 404 다. `max_per_page` 를 주지 않아 위쪽 한도는 없다. 글 30개에 `?per_page=10000` 을 보내면 한 번에 다 나온다.
+- Flask-RESTful 의 마지막 판은 2023-05-21 의 0.3.10 이다(PyPI). Flask 의 `MethodView` 로도 「메서드 이름 = HTTP 메서드」 꼴을 쓸 수 있고, flask-smorest 같은 다른 확장도 있다.
+- 로그아웃 · 토큰 폐기는 이 코드에 없다 — Flask-JWT-Extended 는 차단 목록(blocklist) 콜백(`token_in_blocklist_loader`)으로 폐기한 토큰을 거절하는 방법을 제공한다.

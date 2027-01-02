@@ -1,7 +1,7 @@
 # cse/16-plt — Ch.16 — 프로그래밍 언어론 (Programming Language Theory) — 정리 (힌트)
 
 > 출처 — study-site 항목 `cse/cse-plt`(항목 데이터 `data/cse/core.json`) · 장 원본 `cse-fundamentals/16-plt/README.md`\
-> 아래 본문은 장 원본을 글자 그대로 옮긴 것이다(상대 링크만 글자로 풀고, 언어 표 없는 펜스에 `text` 를 달았다).
+> 아래 본문은 장 원본을 글자 그대로 옮긴 것이다(상대 링크만 글자로 풀고, 언어 표 없는 펜스에 `text` 를 달았다). 그 뒤 2026-12-24 에 사실이 틀리거나 가리킴이 어긋난 줄만 고쳤다 — 고친 줄은 `docs/plans/2026-12-23/note-verification-fable/playground-cse.md` 에 있다.
 
 ---
 
@@ -155,7 +155,8 @@ PLT를 공부하면:
   (3) 합성 가능 → 작은 함수를 조합하여 복잡한 로직 구성
   (4) 지연 평가 → 무한 데이터 구조 가능 (필요할 때만 계산)
 
-  Haskell, Erlang, Clojure, F# — 순수 함수형
+  Haskell — 순수 함수형
+  Erlang, Clojure, F# — 함수형 중심 (순수하지는 않다 — 부수 효과를 막지 않는다)
   Scala, Kotlin, Swift, Rust — 다중 패러다임 (함수형 포함)
   JavaScript, Python — 함수형 기능을 점차 채용
 ```
@@ -562,7 +563,8 @@ PLT를 공부하면:
       Young 세대: 자주 수집, 빠름 (대부분 여기서 죽음)
       Old 세대: 가끔 수집, 느림 (오래 살아남은 것)
       → Young이 작으므로 GC가 빠르다!
-      → Java G1GC, ZGC, Go의 GC가 이 원리 기반.
+      → Java의 G1GC, ZGC가 이 원리 기반.
+        (Go의 GC는 세대를 나누지 않는다 — 동시(concurrent) Mark-and-Sweep)
 
 🔴 (3) 소유권 시스템 (Ownership): Rust
   GC 없이 컴파일 시점에 메모리 안전성을 보장!

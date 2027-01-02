@@ -2,7 +2,7 @@
 
 > **생성 문서** — `docs/plans/2026-09-27/cs-fundamentals-roadmap/curriculum.md` §8에서 `scripts/notes/gen_area_readme.py`로 만든다. 직접 고치지 말고 커리큘럼을 고친 뒤 재실행한다.
 > 번호 = 권장 학습 순서. 상태: `미작성` · `원고 있음` · `초안(Claude)` · `검수 완료`. ⚠ 깨지면·🔧·📚 세부는 커리큘럼 본문에 있다.
-> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 31 · 검수 완료 0
+> 현황: 미작성 0 · 원고 있음 0 · 초안(Claude) 38 · 검수 완료 0
 
 > 원리 → 암호 기초 → 인증·인가 → 웹/앱 공격 → 공급망·운영. **TLS/PKI 본문은 network/29~32에만** 둔다(단일 출처) — 여기선 암호 부품과 신뢰 모델까지.
 > 뼈대: OSTEP 53~57(Security 파트), K&R 8장, OWASP Top 10 2021·2025, Aumasson 『Serious Cryptography』 [?], RFC.
@@ -25,6 +25,7 @@
 | 07 | `key-exchange-forward-secrecy` | DH·ECDHE·전방 비밀성 | 권장 | 초안(Claude) | [07-key-exchange-forward-secrecy](07-key-exchange-forward-secrecy/) |
 | 08 | `password-storage-and-kdf` | salt·느린 KDF(bcrypt·scrypt·Argon2)·pepper | 필수 | 초안(Claude) | [08-password-storage-and-kdf](08-password-storage-and-kdf/) |
 | 09 | `randomness-and-key-management` | CSPRNG·키 수명·회전·KMS·시크릿 관리 | 필수 | 초안(Claude) | [09-randomness-and-key-management](09-randomness-and-key-management/) |
+| 35 | `post-quantum-and-crypto-agility` | 양자 내성 암호와 암호 민첩성 — 양자 컴퓨터가 깨는 것(공개키)과 남는 것(대칭), 지금 모으고 나중에 푸는 공격, ML-KEM·ML-DSA·SLH-DSA(FIPS 203~205), KEM의 꼴, 혼합 키 교환(X25519MLKEM768), 알고리즘을 갈아 끼울 수 있게 두기(식별자·협상·구현의 분리·측정)(읽는 자리: 07 뒤) | 권장 | 초안(Claude) | [35-post-quantum-and-crypto-agility](35-post-quantum-and-crypto-agility/) |
 
 ## 8.3 인증·인가
 
@@ -38,6 +39,8 @@
 | 15 | `access-control-models` | ACL·RBAC·ABAC·ReBAC, 객체 수준 인가 | 필수 | 초안(Claude) | [15-access-control-models](15-access-control-models/) |
 | 16 | `identifiers-and-enumeration` | 순차 ID vs 랜덤·불투명 식별자 | 권장 | 초안(Claude) | [16-identifiers-and-enumeration](16-identifiers-and-enumeration/) · [../foundations/security/identity-and-ids.md](../foundations/security/identity-and-ids.md) |
 | 17 | `refresh-token-rotation-and-revocation` | access·refresh 수명 설계, refresh 회전과 재사용 탐지, 동시 갱신 경합, 전체 로그아웃·강제 만료, 브라우저 저장 위치와 BFF | 필수 | 초안(Claude) | [17-refresh-token-rotation-and-revocation](17-refresh-token-rotation-and-revocation/) |
+| 34 | `property-level-authorization-and-mass-assignment` | 필드 수준 인가와 대량 할당 — 객체는 볼 수 있어도 필드는 따로 판정한다, 과다 노출(직렬화기가 가진 것을 전부 내보냄)과 대량 할당(바인더가 이름이 맞는 것을 전부 채움), 차단 목록과 허용 목록, 요청 모델·응답 모델 나누기, 필드마다의 읽기·쓰기 규칙(읽는 자리: 15 뒤) | 권장 | 초안(Claude) | [34-property-level-authorization-and-mass-assignment](34-property-level-authorization-and-mass-assignment/) |
+| 36 | `federation-sso-and-workload-identity` | 연합 · SSO · 워크로드 신원 — 신원을 확인한 곳과 쓰는 곳이 다를 때의 세 걸음(미리 맞추기·서명한 주장·받는 쪽의 검사), SAML 어서션과 서명 포장, SAML과 OIDC 견주기, SP 세션과 로그아웃, 서비스 계정 토큰과 워크로드 연합, SPIFFE(ID·SVID·Workload API·번들), 제로 트러스트(PDP·PEP)(읽는 자리: 14 뒤) | 권장 | 초안(Claude) | [36-federation-sso-and-workload-identity](36-federation-sso-and-workload-identity/) |
 
 ## 8.4 웹·애플리케이션 공격
 
@@ -50,6 +53,7 @@
 | 22 | `ssrf` | 서버가 대신 요청하게 만들기 | 필수 | 초안(Claude) | [22-ssrf](22-ssrf/) |
 | 23 | `deserialization-and-parser-attacks` | 안전하지 않은 역직렬화·XXE·문자열 lookup 기능 | 권장 | 초안(Claude) | [23-deserialization-and-parser-attacks](23-deserialization-and-parser-attacks/) |
 | 24 | `memory-safety-exploits` | 버퍼 오버플로·UAF·ROP·완화책(ASLR·NX·카나리) | 권장 | 초안(Claude) | [24-memory-safety-exploits](24-memory-safety-exploits/) |
+| 33 | `file-path-and-upload-attacks` | 파일 경로와 업로드 공격 — 경로 조작(`..`·절대 경로·심볼릭 링크와 검사 뒤의 틈), zip slip과 압축 폭탄, 업로드 검증(이름·형식·크기·저장 위치), 내용 추측(sniffing)과 내려줄 때의 헤더, 오픈 리다이렉트(읽는 자리: 22 뒤) | 권장 | 초안(Claude) | [33-file-path-and-upload-attacks](33-file-path-and-upload-attacks/) |
 
 ## 8.5 공급망·운영
 
@@ -59,7 +63,10 @@
 | 26 | `security-logging-and-audit` | 보안 로그·감사 추적·단계적 강제(audit→enforce) | 권장 | 초안(Claude) | [26-security-logging-and-audit](26-security-logging-and-audit/) · [../foundations/security/audit-enforce-rollout.md](../foundations/security/audit-enforce-rollout.md) |
 | 27 | `pii-classification-masking-retention` | 데이터 분류, 마스킹·토큰화·가명화, 로그·트레이스·에러 리포트 유출 차단(redaction), 보관 기한과 파기(백업 포함), 운영 데이터를 테스트에 복제 금지 | 필수 | 초안(Claude) | [27-pii-classification-masking-retention](27-pii-classification-masking-retention/) |
 | 28 | `dos-and-abuse` | 볼륨·프로토콜·애플리케이션 계층 DoS, 봇·남용 | 권장 | 초안(Claude) | [28-dos-and-abuse](28-dos-and-abuse/) |
+| 31 | `security-misconfiguration-and-hardening` | 보안 설정 오류와 하드닝 — 기본 계정·기본 비밀번호, 열린 관리 포트(듣는 주소), 디버그 엔드포인트(Actuator·pprof), 자세한 에러 노출, 보안 헤더(HSTS·frame-ancestors·nosniff), 하드닝 베이스라인과 자동 점검(읽는 자리: 25 앞) | 권장 | 초안(Claude) | [31-security-misconfiguration-and-hardening](31-security-misconfiguration-and-hardening/) |
 | 32 | `container-and-sandbox-isolation` | 컨테이너는 보안 경계인가 — user namespace·rootless, capability 줄이기, no_new_privs, seccomp 프로필, 읽기 전용 루트, 샌드박스 런타임(gVisor·경량 VM), 이미지 검사, 탈출의 꼴(읽는 자리: 25 앞) | 권장 | 초안(Claude) | [32-container-and-sandbox-isolation](32-container-and-sandbox-isolation/) |
+| 37 | `security-incident-response-and-forensics` | 보안 사고 대응과 포렌식 — 침해를 알았을 때의 차례: 격리(끄지 않고 떼기와 그 맞바꿈), 증거 보존(휘발성 순서·해시·사본·관리 연속성), 키 회전(뚫린 곳에서 닿는 것 전부·끊고 없애고 바꾼다), 알림 의무(알게 된 때부터 세는 기한), 깨끗한 재료로 다시 짓기(읽는 자리: 28 뒤) | 권장 | 초안(Claude) | [37-security-incident-response-and-forensics](37-security-incident-response-and-forensics/) |
+| 38 | `secrets-delivery-and-rotation` | 비밀값의 전달과 회전 — 실행 환경에 넣는 세 길(환경 변수는 띄울 때 굳고 자식에게 번진다·파일은 권한이 걸리고 다시 읽힌다·비밀 저장소는 값 대신 신원을 건넨다), 끊김 없는 회전(새 값을 더하고·옮기고·옛 값을 뺀다, 겹침 구간과 마지막 사용), CI의 비밀값(포크·마스킹의 한계·OIDC), 유출 검사(커밋 전·푸시·이력, 꼴·이름·엔트로피)(읽는 자리: 09 뒤) | 권장 | 초안(Claude) | [38-secrets-delivery-and-rotation](38-secrets-delivery-and-rotation/) |
 
 ## 8.6 영역 마감
 

@@ -271,7 +271,7 @@ fn copy_upper(src: &str, dst: &str) -> io::Result<()> {
 
 | 이 문서의 서술 | 누가 보장하나 |
 |---|---|
-| `BufReader::new` · `BufWriter::new` 의 기본 버퍼가 8KB 다 | 표준 라이브러리의 현재 구현값이다. 바뀔 수 있다(확인 필요) |
+| `BufReader::new` · `BufWriter::new` 의 기본 버퍼가 8KB 다 | 표준 라이브러리의 현재 구현값이다. 표준 문서가 「지금은 8 KiB 이고 뒤에 바뀔 수 있다」고 적는다 |
 | `read` 가 `0` 을 돌려주면 EOF 다 | `Read` 트레이트의 계약(표준 라이브러리 문서) |
 | `lines()` 는 줄바꿈을 지우고 `read_line` 은 남긴다 | `BufRead` 의 문서화된 동작 |
 | `BufWriter` 는 `Drop` 때 버퍼를 비우지만 에러는 전달하지 못한다 | `BufWriter` 의 문서화된 동작 |
@@ -322,8 +322,8 @@ fn copy_upper(src: &str, dst: &str) -> io::Result<()> {
 
 ## 더 들어가면
 
-- `BufWriter::into_inner()` 는 버퍼를 비운 뒤 안쪽 `File` 을 돌려주며, 비우기 실패를 에러로 알려 준다(확인 필요).
-- `lines()` 는 `\r\n` 으로 끝나는 줄에서 `\r` 까지 지운다고 문서에 적혀 있다(확인 필요).
-- 요청한 읽기 크기가 `BufReader` 의 버퍼보다 크고 내부 버퍼가 비어 있으면, 내부 버퍼를 거치지 않고 바로 읽는다(확인 필요).
-- 표준 출력도 버퍼링된다. 많은 줄을 찍을 때 `io::stdout().lock()` 을 `BufWriter` 로 감싸는 방법이 쓰인다(확인 필요).
-- `lines()` 는 줄마다 새 `String` 을 할당한다. 할당을 아끼려면 `read_line` + `clear()` 로 하나를 재사용한다(확인 필요).
+- `BufWriter::into_inner()` 는 버퍼를 비운 뒤 안쪽 `File` 을 돌려주며, 비우기 실패를 에러로 알려 준다.
+- `lines()` 는 `\r\n` 으로 끝나는 줄에서 `\r` 까지 지운다고 문서에 적혀 있다.
+- 요청한 읽기 크기가 `BufReader` 의 버퍼 크기 이상이고 내부 버퍼가 비어 있으면, 내부 버퍼를 거치지 않고 바로 읽는다(Rust 1.92 의 구현 — 문서의 약속은 아니다).
+- 표준 출력도 버퍼링된다(줄 단위 — 개행마다 내보낸다). 많은 줄을 찍을 때 `io::stdout().lock()` 을 `BufWriter` 로 감싸는 방법이 쓰인다.
+- `lines()` 는 줄마다 새 `String` 을 할당한다. 할당을 아끼려면 `read_line` + `clear()` 로 하나를 재사용한다.

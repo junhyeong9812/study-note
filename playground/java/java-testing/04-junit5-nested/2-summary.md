@@ -302,7 +302,7 @@ class OuterTest {
 ## 더 들어가면
 
 - `@AfterEach` 는 `@BeforeEach` 와 반대로 안쪽이 먼저, 바깥이 나중에 도는 것으로 알려져 있다 (확인 필요).
-- `@Nested` 클래스 안의 `@BeforeAll` · `@AfterAll` 은 `static` 메서드 제약 때문에 예전 JUnit 5 버전에서는 `@TestInstance(Lifecycle.PER_CLASS)` 없이 쓸 수 없었고, 최근 버전에서 완화되었다고 한다 (확인 필요).
+- `@BeforeAll` · `@AfterAll` 은 기본으로 `static` 메서드여야 한다. Java 15 까지는 내부 클래스에 `static` 메서드를 둘 수 없어서, `@Nested` 클래스 안에서는 `@TestInstance(Lifecycle.PER_CLASS)` 를 붙여야만 쓸 수 있었다. Java 16 부터는 내부 클래스에도 `static` 메서드를 둘 수 있어 이 제약이 없다 — JUnit 의 버전이 아니라 Java 의 버전에 달린 일이다.
 - 기본 설정에서 JUnit 5 는 테스트 메서드마다 테스트 클래스 인스턴스를 새로 만들며, `@Nested` 테스트를 돌릴 때는 바깥 인스턴스를 먼저 만들고 그것에 묶인 안쪽 인스턴스를 만든다 (확인 필요).
 - `static` 중첩 클래스에 `@Nested` 를 붙였을 때 JUnit 이 그것을 조용히 건너뛰는지, 오류로 알리는지는 버전에 따라 다르다 (확인 필요).
 - JUnit 5 는 테스트 클래스 · 메서드가 `public` 이 아니어도(패키지 전용이어도) 찾아 실행한다 (확인 필요).

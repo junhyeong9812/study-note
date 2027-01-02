@@ -284,11 +284,11 @@ src/
 
 ### 7. `now_timestamp` 의 `unwrap`
 시스템 시계가 1970년 이전이면 `duration_since(UNIX_EPOCH)` 가 `Err` 라 패닉한다.
-또 `now + self.expiration_secs` 는 일반 `+` 라 아주 큰 만료 초를 주면 넘칠 수 있다.
+또 `now + self.expiration_secs` 는 일반 `+` 라 아주 큰 만료 초를 주면 넘친다 — 만료 초를 `u64::MAX` 로 주면 디버그 빌드의 `generate` 가 `attempt to add with overflow` 로 패닉한다(rustc 1.92 로 확인).
 
 ### 8. 쓰지 않는 `use std::collections::HashMap`
 정답 코드 주석은 「예시 데이터용」이라 하지만 코드 어디에서도 쓰지 않는다.
-컴파일러가 쓰지 않는 import 경고를 낸다(확인 필요).
+컴파일러가 쓰지 않는 import 경고(`unused import: std::collections::HashMap`)를 낸다(rustc 1.92 로 확인).
 
 ### 9. 「비밀키를 feature flag 로 환경별 분리」라는 원본 주장
 원본의 주장 → feature flag 로 dev/prod 비밀키 설정을 나눌 수 있다.
@@ -312,12 +312,12 @@ flag 로 나눌 만한 것은 「어디서 읽나」 같은 방식 쪽이다.
 | `rsplitn` 이 오른쪽 조각부터 돌려준다 | Rust 표준 라이브러리(문서화된 동작) |
 | `strip_prefix` 가 글자 그대로 맞을 때만 `Some` | Rust 표준 라이브러리 |
 | `wrapping_*` 는 넘쳐도 감아 돈다 | Rust 표준 라이브러리 |
-| 일반 `+` 의 넘침은 디버그 빌드에서 패닉, 릴리스에서 감아 돎 | 컴파일 설정(빌드 프로필)에 달림 — 언어가 한 가지로 정하지 않음 (확인 필요) |
-| `SystemTime` 은 뒤로 갈 수도 있는 벽시계다 | 표준 라이브러리 문서가 단조성을 보장하지 않는다고 적음 (확인 필요) |
+| 일반 `+` 의 넘침은 디버그 빌드에서 패닉, 릴리스에서 감아 돎 | 컴파일 설정에 달림 — Rust Reference 는 「디버그 모드로 컴파일하면 넘칠 때 패닉한다」고 적고, `-C debug-assertions` · `-C overflow-checks` 로 바꿀 수 있다고 적는다(rustc 1.92 로 확인 — 디버그는 패닉, `-O` 는 패닉 없음) |
+| `SystemTime` 은 뒤로 갈 수도 있는 벽시계다 | 표준 라이브러리 문서가 「단조롭지 않다(is not monotonic)」고 적는다 — 그래서 `duration_since` 가 `Result` 를 돌려준다 |
 | `{{` · `}}` 가 글자 중괄호로 찍힌다 | `format!` 계열 매크로 규칙(표준) |
 | `exp` · `iat` · `sub` 가 표준 클레임이다 | JWT 규격(언어가 아님) |
 | 실제 JWT 는 `Header.Payload.Signature`, HMAC-SHA256 | JWT 규격 · 고른 알고리즘 — 이 예제 코드는 흉내 |
-| `encode` · `decode` · `Header::default()` · `Validation::default()` 의 꼴 | `jsonwebtoken` 크레이트 — 버전마다 다를 수 있음 (확인 필요) |
+| `encode` · `decode` · `Header::default()` · `Validation::default()` 의 꼴 | `jsonwebtoken` 크레이트 — 버전마다 다르다. 원본이 찍는 꼴은 11 까지의 것이다. 12.0.0(2026-11-13)부터 `EncodingKey::from_secret` · `DecodingKey::from_secret` 이 `Result` 를 돌려줘(빈 HMAC 키를 거부한다) 뒤에 `?` 를 붙여야 하고, 10.0.0 부터는 `Cargo.toml` 에서 암호 구현(`aws_lc_rs` · `rust_crypto` 중 하나)을 feature 로 골라야 한다(고르지 않으면 `CryptoProvider` 를 직접 만들어 넣어야 한다). `Claims` 는 serde 의 `Serialize` · `Deserialize` 를 derive 해야 한다 |
 | `jsonwebtoken` 이 Rust 에서 가장 많이 쓰인다 | 원본의 주장 — 생태계 통계로 확인 필요 |
 | 이 예제의 `sign` 결과 값 | 이 예제 코드만의 계산 — 아무 규격도 아님 |
 
@@ -370,9 +370,9 @@ flag 로 나눌 만한 것은 「어디서 읽나」 같은 방식 쪽이다.
 
 ## 더 들어가면
 
-- 실제 JWT 의 Header · Payload 는 JSON 을 base64url 로 인코딩한 것이다 — 암호화가 아니라 누구나 디코딩해 읽는다 (확인 필요).
-- 서명 비교는 일정 시간 비교(constant-time)로 해야 시간 차로 서명을 맞혀 가는 공격을 막는다고 알려져 있다 — 이 예제의 `!=` 는 그렇지 않다 (확인 필요).
-- `jsonwebtoken` 의 `Validation::default()` 는 기본으로 `exp` 를 검사하고, 시계 오차를 위한 여유(leeway)를 둔다 (확인 필요).
-- 헤더의 `alg` 를 믿고 알고리즘을 고르면 `alg: none` 같은 공격이 생긴 역사가 있다 — 검증 쪽에서 허용 알고리즘을 정해 둔다 (확인 필요).
-- HTTP 에서는 흔히 인증 실패를 401, 인가 거부를 403 으로 돌려준다 (확인 필요).
+- 실제 JWT 의 Header · Payload 는 JSON 을 base64url 로 인코딩한 것이다 — 서명만 한 JWT(JWS)에서는 암호화가 아니라 누구나 디코딩해 읽는다(RFC 7519 3절 · 예 3.1).
+- 서명 비교는 일정 시간 비교(constant-time)로 해야 시간 차로 서명을 맞혀 가는 공격을 막는다고 알려져 있다 — 이 예제의 `!=` 는 그렇지 않다. RFC 7515 10.9절은 성공과 실패에 걸리는 시간이 달라 키에 대한 정보가 새는 일을 피해야 한다고만 적는다(「일정 시간 비교」라는 방법까지 적지는 않는다).
+- `jsonwebtoken` 의 `Validation::default()` 는 기본으로 `exp` 를 검사하고(`validate_exp: true` · `exp` 클레임이 없으면 오류), 시계 오차를 위한 여유(leeway)를 60초 둔다. 허용 알고리즘은 HS256 하나다(12.0.0 소스로 확인).
+- 헤더의 `alg` 를 믿고 알고리즘을 고르면 `alg: none` 같은 공격이 생긴 역사가 있다 — 검증 쪽에서 허용 알고리즘을 정해 둔다(RFC 8725 2.1절 · 3.1절).
+- HTTP 에서는 흔히 인증 실패를 401, 인가 거부를 403 으로 돌려준다 — RFC 9110 은 401 을 「유효한 인증 정보가 없어서」, 403 을 「요청을 이해했지만 들어주지 않는다(낸 인증 정보로는 모자라다)」로 적는다(15.5.2절 · 15.5.4절). 막힌 자원이 있다는 것 자체를 숨기려고 403 대신 404 를 돌려줘도 된다고도 적는다(15.5.4절).
 - JWT 는 발급 뒤 서버가 개별로 취소하기 어렵다 — 그래서 액세스 토큰을 짧게 두고 리프레시 토큰 쪽을 저장소에서 관리하는 설계가 쓰인다 (확인 필요).

@@ -111,7 +111,7 @@ session.get(...) / session.post(...)  ── 이 세션을 거치는 요청에 �
 - `Retry` 는 urllib3 의 클래스로, 「몇 번 · 얼마나 쉬고 · 어떤 상태 코드일 때 · 어떤 메서드만」 다시 할지를 담는다.
 - `total=3` 은 최대 재시도 횟수다.
 - `backoff_factor=1` 은 재시도 사이에 기다리는 시간을 점점 늘리는(지수 백오프) 계수다.
-- 원본 주석은 그 대기를 「1초, 2초, 4초…」로 적는다(이 주장의 의심점은 「어디서 틀리나 4」).
+- 원본 주석은 그 대기를 「1초, 2초, 4초…」로 적는다(이 주장이 틀린 까닭은 「어디서 틀리나 4」).
 - `status_forcelist` 에 든 상태 코드가 오면 재시도한다.
 - `allowed_methods` 에 든 HTTP 메서드만 재시도한다.
 - `HTTPAdapter(max_retries=...)` 가 정책을 품는다.
@@ -279,8 +279,9 @@ except requests.exceptions.RequestException as e:
 
 ### 4. 백오프 대기 시간을 주석대로 믿는다
 원본의 주장: `backoff_factor=1` 이면 대기가 「1초, 2초, 4초…」.
-왜 의심스러운가: urllib3 의 백오프 계산은 버전에 따라 다르고, 첫 재시도에는 기다리지 않는 버전이 있는 것으로 안다 (확인 필요).
-정확한 대기 시간은 쓰는 urllib3 버전의 문서로 확인해야 한다.
+왜 틀렸나: urllib3 는 첫 재시도 앞에서는 기다리지 않고, 둘째 재시도부터 `backoff_factor × 2^(이어진 실패 수 − 1)` 초를 기다린다(1.26 · 2.x 의 `Retry.get_backoff_time` 이 같다).
+그래서 `backoff_factor=1` · `total=3` 의 대기는 「0초, 2초, 4초」다 — urllib3 2.0.7 로 늘 503 을 돌려주는 서버에 보내 보니 요청 네 번에 6.0초가 걸렸다.
+문서도 계수 0.1 의 대기를 `[0.0s, 0.2s, 0.4s, 0.8s, ...]` 로 적는다. 한 번의 대기는 `backoff_max`(기본 120초)를 넘지 않는다.
 
 ### 5. `except` 순서를 거꾸로 쓴다
 `RequestException` 을 맨 앞에 쓰면 모든 `requests` 예외가 거기서 잡힌다.
@@ -288,9 +289,9 @@ except requests.exceptions.RequestException as e:
 
 ### 6. 예외 계층 그림을 완전한 것으로 믿는다
 원본의 주장: `ConnectTimeout` 은 `Timeout` 아래에만 있다.
-왜 의심스러운가: `requests` 에서 `ConnectTimeout` 은 `ConnectionError` 와 `Timeout` 을 둘 다 부모로 둔다고 알려져 있다 (확인 필요).
-그렇다면 종합 패턴처럼 `ConnectionError` 절이 `Timeout` 절보다 위에 있을 때 연결 타임아웃은 「네트워크 연결 실패」 쪽으로 잡힌다.
-원본 그림에 없는 예외 클래스도 더 있을 수 있다 (확인 필요).
+왜 틀렸나: `requests` 의 코드는 `class ConnectTimeout(ConnectionError, Timeout)` 이다 — 두 클래스를 모두 부모로 둔다.
+그래서 종합 패턴처럼 `ConnectionError` 절이 `Timeout` 절보다 위에 있으면 연결 타임아웃은 「네트워크 연결 실패」 쪽으로 잡힌다(닿지 않는 주소에 `timeout=(0.5, 1)` 로 보내 확인했다 — requests 2.31.0).
+원본 그림에 없는 예외 클래스도 더 있다 — `ProxyError` · `SSLError`(둘 다 `ConnectionError` 아래) · `RetryError` · `ChunkedEncodingError` · `InvalidURL` · `JSONDecodeError` 따위다.
 
 ### 7. 세션에 마운트하고 `requests.get` 을 부른다
 `session.mount` 로 붙인 재시도 정책은 그 `session` 으로 보낸 요청에만 붙는다.
@@ -304,18 +305,18 @@ except requests.exceptions.RequestException as e:
 
 ### 9. `requests` 의 `ConnectionError` 를 파이썬 내장 `ConnectionError` 와 헷갈린다
 원본 코드는 언제나 `requests.exceptions.ConnectionError` 로 적는다.
-그냥 `ConnectionError` 라고 쓰면 파이썬 내장 예외를 가리키니 `requests` 의 예외를 놓칠 수 있다 (확인 필요).
+그냥 `ConnectionError` 라고 쓰면 파이썬 내장 예외를 가리키니 `requests` 의 예외를 놓친다 — `requests` 의 `ConnectionError` 는 `OSError` 의 자식이지만 내장 `ConnectionError` 의 자식은 아니어서, `except ConnectionError:` 는 위의 연결 타임아웃을 잡지 못했다.
 
 ## 구현 세부사항 대 언어 보장
 
 | 이 문서의 서술 | 누가 보장하나 |
 |---|---|
 | `timeout=(3, 10)` 이 연결 3초 · 읽기 10초, 숫자 하나면 둘 다 그 값 | `requests` 라이브러리의 동작 (원본 근거) |
-| `timeout` 을 안 주면 무한 대기할 수 있다 | `requests` 라이브러리의 동작 (원본 팁) |
-| `Retry` 의 `total` · `backoff_factor` · `status_forcelist` · `allowed_methods` | urllib3 라이브러리 — 매개변수 이름과 백오프 계산은 버전마다 다를 수 있다 (확인 필요) |
+| `timeout` 을 안 주면 무한 대기할 수 있다 | `requests` 라이브러리의 동작 (원본 팁 · 문서: 「timeout 을 따로 정하지 않으면 요청은 시간 초과되지 않는다」) |
+| `Retry` 의 `total` · `backoff_factor` · `status_forcelist` · `allowed_methods` | urllib3 라이브러리 — `allowed_methods` 는 1.26.0 에서 생긴 이름이고(그 전 이름 `method_whitelist` 는 2.0.0 에서 없어졌다), 백오프 계산은 「어디서 틀리나 4」에 적었다 |
 | `auth=` 튜플이 `HTTPBasicAuth` 로 바뀐다 | `requests` 라이브러리의 동작 (원본 근거) |
 | 4xx · 5xx 에서 `raise_for_status()` 가 `HTTPError` 를 던진다 | `requests` 라이브러리의 동작 (원본 근거) |
-| 예외 계층 구조 | `requests` 라이브러리 — 원본 그림은 일부만 보인다 (확인 필요) |
+| 예외 계층 구조 | `requests` 라이브러리(`requests/exceptions.py`) — 원본 그림은 일부만 보이고 `ConnectTimeout` 의 부모 하나를 빠뜨렸다(「어디서 틀리나 6」) |
 | `patch` · `MagicMock` · `return_value` · `side_effect` | 파이썬 표준 라이브러리 `unittest.mock` |
 | `except` 절을 위에서부터 맞춰 보고 첫 번째 맞는 절만 실행 | 파이썬 언어 |
 | f-문자열 안의 딕셔너리가 `{'user': 'admin'}` 꼴로 찍힌다 | 파이썬 언어(딕셔너리의 `repr`) |
@@ -375,10 +376,10 @@ except requests.exceptions.RequestException as e:
 
 ## 더 들어가면
 
-- read timeout 은 「요청 전체의 제한 시간」이 아니라 서버에서 바이트가 오는 사이사이의 침묵 한도로 알려져 있다. 서버가 조금씩 계속 보내면 전체 시간은 훨씬 길어질 수 있다 (확인 필요).
-- urllib3 의 예전 버전에서는 `allowed_methods` 대신 `method_whitelist` 라는 이름을 썼다 (확인 필요).
-- urllib3 의 `Retry` 는 기본적으로 멱등한 메서드들만 재시도 대상으로 둔다고 알려져 있다. `POST` 를 넣는 것은 일부러 그 기본을 넓히는 셈이다 (확인 필요).
-- 429 응답에 `Retry-After` 헤더가 있으면 `Retry` 가 그 값을 존중해 기다릴 수 있다 (확인 필요).
-- 재시도를 다 써도 상태 코드가 그대로면 기본 설정에서는 예외가 난다. `raise_on_status=False` 로 마지막 응답을 그대로 받을 수 있다 (확인 필요).
-- `POST` 를 안전하게 재시도해야 한다면 서버가 지원하는 「멱등 키」 헤더로 중복 처리를 막는 방법이 있다 (확인 필요).
+- read timeout 은 「요청 전체의 제한 시간」이 아니라 서버에서 바이트가 오는 사이사이의 침묵 한도다 — `requests` 문서: 「`timeout` 은 응답 전체를 내려받는 데 거는 제한 시간이 아니다 … 소켓에 `timeout` 초 동안 바이트가 하나도 오지 않으면 예외가 난다」. 0.3초마다 한 바이트씩 여섯 바이트를 보내는 서버에 `timeout=0.5` 로 요청하니 1.8초 걸려 끝까지 받았다.
+- urllib3 의 예전 버전에서는 `allowed_methods` 대신 `method_whitelist` 라는 이름을 썼다 — 1.26.0 에서 새 이름이 생기며 옛 이름이 물러났고 2.0.0 에서 없어졌다(urllib3 변경 기록). 2.0.7 에 옛 이름을 주면 `TypeError` 다.
+- urllib3 의 `Retry` 는 기본으로 멱등하다고 보는 메서드(`HEAD` · `GET` · `PUT` · `DELETE` · `OPTIONS` · `TRACE`)만 재시도한다(`Retry.DEFAULT_ALLOWED_METHODS`). `POST` 를 넣는 것은 일부러 그 기본을 넓히는 셈이다 — `allowed_methods` 를 주지 않은 `Retry(status_forcelist=[503])` 를 단 세션으로 503 을 받는 `POST` 를 보내면 한 번만 간다.
+- 413 · 429 · 503 응답에 `Retry-After` 헤더가 있으면 `Retry` 는 재시도하기 전에 기본으로 그 값만큼 기다린다(`respect_retry_after_header` 의 기본값이 참이다 — `Retry-After: 1` 을 단 429 로 확인했다).
+- 재시도를 다 써도 상태 코드가 그대로면 기본 설정에서는 예외가 난다 — `requests` 에서는 `RetryError`(`RequestException` 의 자식)다. `raise_on_status=False` 로 마지막 응답을 그대로 받을 수 있다(둘 다 돌려 확인했다).
+- `POST` 를 안전하게 재시도해야 한다면 서버가 지원하는 「멱등 키」 헤더로 중복 처리를 막는 방법이 있다 — IETF 의 초안 「The Idempotency-Key HTTP Header Field」가 이 헤더를 다루며, 2026-12 현재 아직 초안이다(RFC 가 아니다).
 - 실제 파일은 `with open(path, "rb") as f:` 안에서 `files=` 에 넘겨, 업로드 뒤 파일이 닫히게 한다.

@@ -10,7 +10,7 @@
 평범한 `print` 가 흑백 복사기라면, Rich 의 `Console` 은 원고에 붙은 교정 기호(`[bold]`, `[red]`)를 읽고 색 · 굵기 · 표 · 테두리를 입혀 찍어 주는 인쇄소다.
 원고에 「여기는 빨갛게」라고 적어 두면 인쇄소가 알아서 빨갛게 찍는다.
 표 · 나무 그림 · 액자(테두리 상자) · 진행 막대 같은 「완성품 틀」도 미리 갖춰 두었다.
-Rich 도 똑같은 구조다 — 우리는 내용과 표시만 넘기고, 그리는 일은 `Console` 이 맡는다.
+곧 우리는 내용과 표시만 넘기고, 그리는 일은 `Console` 이 맡는다.
 
 | 비유 | 실체 |
 |---|---|
@@ -124,7 +124,7 @@ tree.add("README.md")                ← 다시 뿌리의 자식
 - `add()` 를 **어느 노드에 대고 부르느냐**가 위치를 정한다.
 - `add()` 는 방금 만든 자식 노드를 돌려준다.
 - 그 자식 밑에 또 무언가를 달려면 반환값을 변수(`src`, `models`)에 받아 둔다.
-- 받아 두지 않은 노드(파일 같은 잎)는 그 뒤로 손댈 수 없으니 변수가 필요 없다.
+- 밑에 더 달 것이 없는 노드(파일 같은 잎)는 변수에 받아 둘 필요가 없다.
 - 노드 라벨에도 마크업을 쓸 수 있다.
 
 ### (5) `Panel` — 테두리 상자
@@ -182,7 +182,7 @@ Syntax(code, "python", theme="monokai", line_numbers=True)
 
 - `Markdown` 은 마크다운 문자열을 받아 제목 · 굵게 · 기울임 · 인라인 코드 · 목록(하위 목록 포함) · 코드블록을 렌더링한다.
 - `Syntax(코드, 언어, theme=테마, line_numbers=True)` 는 코드를 색 강조하고 줄 번호를 붙인다.
-- 원본 주석에 따르면 `Syntax` 는 Pygments 기반이라 여러 언어와 테마를 지원한다.
+- `Syntax` 는 Pygments 로 색을 입힌다(Rich 의 README: 「Rich 는 구문 강조를 pygments 라이브러리로 구현한다」). 그래서 `theme` 에는 Pygments 테마 이름을 적는다.
 
 > **Pygments** — 파이썬으로 만든 코드 색 강조 라이브러리.\
 > 예: 언어 이름 `"python"` 과 테마 `"monokai"` 를 받아 토큰마다 색을 정한다.
@@ -253,14 +253,14 @@ console.print(Panel("끝", title="알림", border_style="blue"))
 내장 `print("[bold]x[/bold]")` 는 대괄호까지 글자 그대로 찍는다.
 원본은 섹션 머리(`print("=== Table ===")`)를 내장 `print` 로 찍는데, 머리에 태그가 없어서 문제가 드러나지 않을 뿐이다.
 **원본의 주장 → 왜 의심스러운가**: 정답 코드 주석은 `print("=== Rich 기본 출력 ===")` 줄에 「마크업 태그로 색상/스타일 적용」이라 적는다.
-그 줄은 내장 `print` 이고 태그도 없으므로 색이 입혀지지 않는다고 보는 것이 맞다(원본에 근거 없음 — 추론).
+그 줄은 내장 `print` 이고 태그도 없으므로 색이 입혀지지 않는다 — Rich 15.0.0 으로 돌려도 머리 줄은 꾸밈 없는 글자로 나온다.
 
 ### 2. 만들기만 하고 `console.print` 를 빠뜨린다
 `Table` · `Tree` · `Panel` · `Markdown` · `Syntax` 는 객체를 만들어도 화면에 아무것도 나오지 않는다.
 반드시 `console.print(객체)` 로 넘긴다.
 
 ### 3. `Tree.add()` 의 반환값을 버린다
-`tree.add("src/")` 만 하고 반환값을 받지 않으면 `src/` 밑에 자식을 달 길이 없다.
+`tree.add("src/")` 만 하고 반환값을 받지 않으면 `src/` 밑에 자식을 달 때 `tree.children` 목록에서 그 노드를 다시 찾아야 한다.
 하위 항목을 달 노드는 변수에 받아 둔다.
 반대로 `tree.add(...)` 로 다는 것은 언제나 뿌리 바로 밑이다 — 코드의 위치가 아니라 **어느 노드에 대고 불렀나**가 위치를 정한다.
 
@@ -285,7 +285,7 @@ console.print(Panel("끝", title="알림", border_style="blue"))
 - Rich 는 `[bold red]태그[/]` 로 스타일을 적용한다.
 - `console.print()` 는 마크업을 자동으로 해석한다.
 - `RichHandler` 를 `logging` 에 연결하면 보기 좋은 로그 출력이 된다.
-- Jupyter Notebook 에서도 잘 동작한다(원본 팁).
+- Jupyter Notebook 에서도 잘 동작한다(원본 팁). Rich 문서는 Jupyter 에서 쓸 때 `pip install "rich[jupyter]"` 로 추가 의존성을 깔라고 하고, `Progress` 는 노트북에서 자동 갱신이 꺼져 `refresh()` 를 직접 부르거나 `track` 을 써야 한다고 적는다.
 
 ## 구현 세부사항 대 언어 보장
 
@@ -294,7 +294,7 @@ console.print(Panel("끝", title="알림", border_style="blue"))
 | `console.print` 가 `[…]` 태그를 해석한다 | Rich 라이브러리(파이썬 언어가 아니다) |
 | 내장 `print` 는 태그를 해석하지 않는다 | 파이썬 내장 함수의 동작(문자열을 그대로 쓴다) |
 | `Tree.add()` 가 자식 노드를 돌려준다 | Rich 라이브러리의 API |
-| `Syntax` 가 Pygments 기반이다 | Rich 의 구현(원본 주석의 주장) |
+| `Syntax` 가 Pygments 기반이다 | Rich 의 구현(Rich 의 README 가 그렇게 적는다) |
 | `{task.percentage:>3.0f}` 의 `>3.0f` 뜻 | 파이썬 서식 문법(언어 · 표준 라이브러리) |
 | `basicConfig(handlers=[…])` 로 핸들러를 다는 것 | 파이썬 표준 라이브러리 `logging` |
 | 색이 실제로 보이는가 | 터미널(또는 Jupyter)의 표시 능력 |
@@ -346,10 +346,10 @@ console.print(Panel("끝", title="알림", border_style="blue"))
 
 ## 더 들어가면
 
-- `[/]` 는 가장 최근에 연 스타일을 닫는다고 알려져 있다(확인 필요).
-- 대괄호를 글자 그대로 찍고 싶으면 `rich.markup.escape` 나 `\[` 로 이스케이프한다(확인 필요).
-- `Console` 은 출력 대상이 터미널이 아니면(파일로 넘기기 등) 색 코드를 빼고 찍는다고 알려져 있다(확인 필요).
-- `Progress` 의 작업은 `total` 을 넘겨 `advance` 해도 오류 없이 끝난 것으로 본다고 알려져 있다(확인 필요).
-- `Columns` 는 여러 렌더 대상을 화면 폭에 맞춰 여러 열로 늘어놓고, `Text` 는 `stylize` 등으로 구간 스타일을 코드로 다는 객체다(확인 필요).
-- `rich.traceback.install()` 로 로깅 없이도 예외 traceback 을 꾸밀 수 있다(확인 필요).
-- `track(iterable)` 은 `Progress` 를 간단히 쓰는 지름길이다(확인 필요).
+- `[/]` 는 가장 최근에 연 스타일을 닫는다(Rich 문서: 「닫는 태그에서 스타일 이름을 빼면 마지막 스타일을 닫는다」). `"[bold][red]a[/]b[/]c"` 를 찍으면 `a` 는 굵은 빨강, `b` 는 굵게만, `c` 는 꾸밈 없이 나온다. 닫을 태그가 없는데 `[/]` 를 쓰면 `MarkupError` 다.
+- 대괄호를 글자 그대로 찍고 싶으면 `rich.markup.escape` 나 `\[` 로 이스케이프한다 — `escape("[bold]y[/bold]")` 와 `r"\[bold]z"` 를 찍으면 `[bold]y[/bold]` · `[bold]z` 가 그대로 나온다(15.0.0). 사용자가 넣은 글자를 마크업 문자열에 끼울 때 쓴다.
+- `Console` 은 출력 대상이 터미널이 아니면(파일로 넘기기 등) 색 코드를 빼고 찍는다(Rich 문서: 「터미널에 쓰는 것이 아니라고 판단하면 제어 코드를 떼어 낸다」). 파일에도 색 코드를 남기려면 `Console(force_terminal=True)` 로 만든다.
+- `Progress` 의 작업은 `total` 을 넘겨 `advance` 해도 오류 없이 끝난 것으로 본다 — `total=10` 인 작업에 `advance=25` 를 주면 `completed` 는 25 가 되지만 `percentage` 는 100.0 에서 멈추고 `finished` 는 참이다(15.0.0).
+- `Columns` 는 여러 렌더 대상을 화면 폭에 맞춰 여러 열로 늘어놓고, `Text` 는 `stylize` 등으로 구간 스타일을 코드로 다는 객체다(Rich 문서의 예: `text.stylize("bold magenta", 0, 6)` — 오프셋 0 부터 6 앞까지의 구간에 스타일을 단다).
+- `rich.traceback.install()` 로 로깅 없이도 예외 traceback 을 꾸밀 수 있다 — 잡히지 않은 예외를 모두 Rich 가 그리게 하는 기본 처리기로 등록한다(Rich 문서의 예: `install(show_locals=True)`).
+- `track(iterable)` 은 `Progress` 를 간단히 쓰는 지름길이다 — `for i in track(range(20), description="Processing..."):` 처럼 순회 대상을 감싸면 돌 때마다 진행 막대가 갱신된다(Rich 문서의 「기본 사용」 예).
