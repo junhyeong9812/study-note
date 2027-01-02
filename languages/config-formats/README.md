@@ -1,0 +1,27 @@
+# 설정 형식 — 문법 주제 목록
+
+## 이 갈래에서 무엇을 자르는 축
+
+설정 파일과 응답 본문에 쓰는 글 형식(JSON · YAML · TOML · 정규식 · `.env`)은 프로그래밍 언어보다 문법이 작다. 작아서 다 안다고 여기기 쉽고, **문법에 맞는 같은 글을 프로그램마다 다르게 읽는 자리**에서 사고가 난다.
+그래서 이 목록은 세 축으로 자른다.
+
+1. **어떤 글자가 그 형식인가** — 문법에 있는 것과, 있다고 여기지만 없는 것.
+2. **그 글자가 어떤 값이 되는가** — 숫자 · 문자열 · 참거짓의 종류를 형식이 정하는가, 읽는 쪽이 정하는가.
+3. **표준과 구현의 틈** — 표준이 정한 것과 파서가 하는 것. 층을 밝히지 않은 사실은 쓰지 않는다.
+
+여기는 **문법과 함정**만 다룬다. 형식이 왜 그렇게 생겼는가(변천)는 [`history/`](../../history/) 쪽이고,
+언어의 값과 글자 사이를 오가는 라이브러리는 그 언어의 갈래에 있다([`js/syntax/31-json`](../js/syntax/31-json/) · [`python/syntax/47-json`](../python/syntax/47-json/) · [`go/syntax/45`](../go/syntax/45-encoding-json-tags-omitempty-pointers-numbers-and-streaming/)).
+
+## 주제 목록
+
+주제는 쓰인 차례로 줄이 더해진다.
+
+| # | 주제 | 분류 | 무엇을 인출하게 되나 | 선행 | 기존 주제 | 우선 |
+|---|------|------|----------------------|------|-----------|------|
+| 01 | [JSON 의 문법 — 숫자와 중복 키](01-json-grammar-numbers-and-duplicates/) | 문법 | JSON 의 값 일곱 가지와 문법에 없는 것(주석 · 끝 쉼표 · 작은따옴표 · 앞의 0 · `NaN`)을 가리고, 파서는 더 받아도 되지만 생성기는 문법대로만 써야 한다는 것으로 "내 도구가 읽었다"가 근거가 못 됨을 설명하며, 숫자의 문법에 타입과 정밀도가 없어 같은 글자가 파서마다 다른 값이 되는 것(2^53 위의 정수가 오류 없이 바뀐다)과 표준이 적은 안전한 범위를 말하고, 같은 이름이 두 번 나온 객체가 문법에 맞으며 표준은 SHOULD 와 "예측할 수 없다"까지만 적었고 흔한 파서가 마지막 값을 말없이 고르는 것 · 잡는 법 셋을 대며, 짝 없는 서로게이트 · BOM · UTF-8 이 아닌 바이트에서 파서가 갈리는 자리를 구분할 수 있다 | — | [`../../cs/api-design/08-schema-and-serialization/`](../../cs/api-design/08-schema-and-serialization/) — 2^53 을 넘은 ID 의 사례와 서버 쪽 대처는 거기, 여기는 문법과 파서의 차이. 두 파서가 다르게 읽을 때의 위험은 [`../../cs/language/03-parsing-grammars-ast/`](../../cs/language/03-parsing-grammars-ast/), 언어의 값과 JSON 글자의 왕복은 [`../js/syntax/31-json/`](../js/syntax/31-json/) · [`../python/syntax/47-json/`](../python/syntax/47-json/) · [`../go/syntax/45-encoding-json-tags-omitempty-pointers-numbers-and-streaming/`](../go/syntax/45-encoding-json-tags-omitempty-pointers-numbers-and-streaming/) | B |
+
+## 이 갈래의 파일 꼴
+
+- 주제 폴더는 `NN-<주제>/` 이고 `1-question.md` · `2-summary.md` · `3-answer.md` · `4-study.md` · `metadata.md` 를 둔다. 다른 언어 갈래와 달리 `syntax/` 단을 두지 않는다. 정리 글의 절 골격은 [`../go/syntax/`](../go/syntax/) 와 [`../shell/syntax/`](../shell/syntax/) 의 것을 따른다(세 층 · 이 판 · 동작 방식 · 문법 · 어디서 틀리나 · 구현 대 보장 …). 세 층의 이름은 「표준 보장 / 구현(파서) / 이 PC의 관찰」이다.
+- 질문 글은 `## 질문` 아래 **번호 줄 하나에 질문 하나**(`1. (유형) …`)로 적고, 그 질문이 쓰는 글자(입력 · 파일의 내용)는 그 질문의 몸 안에 코드 블록으로 둔다. 사이트의 퀴즈가 질문을 하나씩 보여 주기 때문이다. 정답 글은 `### N. …` 머리로 번호를 맞춘다.
+- 출력은 실제로 돌려 받은 것만 싣고, 파서의 이름과 판을 「이 판」 절에 적는다.
