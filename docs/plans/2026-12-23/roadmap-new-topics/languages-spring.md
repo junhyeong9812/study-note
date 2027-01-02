@@ -261,3 +261,58 @@
 - 더 돌린 것: Boot 의 `/error` 둘째 요청에서 인터셉터는 다시 돌고 평범한 `Filter` 빈은 돌지 않는 것 · 필터가 던진 예외가 Boot 에서 `/error` 의 JSON 이 되는 것.
 
 남은 약한 곳: `afterCompletion` 이 던진 예외는 소스만 읽고 돌리지 않았다. `postHandle` 의 헤더가 본문 크기에 따라 갈리는 것은 Tomcat 11.0.30 의 기본 버퍼에서만 보았다. 검증(`@Valid`)은 문서의 문장에만 기댄다.
+
+## 05-transaction-management-in-practice — 트랜잭션 관리의 실제 (2026-12-31)
+
+### 범위
+
+- `@Transactional` 이 실제로 트랜잭션을 열려면 갖춰져야 하는 것(`@EnableTransactionManagement` · 트랜잭션 매니저 빈 · 매니저가 없거나 둘일 때), 애너테이션을 다는 자리(클래스와 메서드 · 부모가 선언한 메서드 · 인터페이스 · `protected` · `private` · `final`), 롤백 규칙(기본 규칙 · `rollbackFor` · `noRollbackFor` · 규칙이 여럿일 때 · 이름 규칙 · 잡은 예외 · `setRollbackOnly` · 예외로 끝난 `Future` · 6.2 의 `rollbackOn`), 전파마다 남는 행(안쪽이 실패하고 바깥이 잡을 때 · 바깥이 나중에 실패할 때의 `REQUIRED` · `REQUIRES_NEW` · `NESTED`, `MANDATORY` · `NEVER` · `SUPPORTS` · `NOT_SUPPORTED`, 참여하는 쪽의 속성이 무시되는 것), `readOnly` · `timeout` · `isolation` 이 실제로 하는 일, `TransactionTemplate`, `@TransactionalEventListener` 의 단계와 커밋 뒤 리스너의 쓰기 · 예외, 요청의 길 위에서 트랜잭션이 닫히는 자리.
+- 제안에는 주제 이름만 있어 범위를 여기서 정했다. 축은 "이 호출에서 트랜잭션이 몇 개이고 누가 열었으며 어떤 모양으로 끝나는가"다. 03번이 남긴 "`@Transactional` 도 같은 프록시 위에 선다"와 04번이 남긴 "이 길 위에서 트랜잭션이 열리고 닫히는 자리"를 맡았다. 테스트 안의 트랜잭션은 06번의 몫으로 남겼다.
+- 파일: `1-question.md`(9문항) · `2-summary.md`(462줄) · `3-answer.md` · `4-study.md`(절 8개 + 통합) · `metadata.md`. 갈래 목록(`languages/spring/README.md`)에 05번 줄을 더했다.
+
+### 이미 있어 뺀 것과 가리킨 글
+
+- 쓰기 전에 `cs/` · `languages/` · `playground/` · `history/` · `opensource/` · `issue/` 에서 `@Transactional` · `REQUIRES_NEW` · `rollbackFor` · `TransactionTemplate` · `TransactionSynchronization` · `UnexpectedRollbackException` · `readOnly` 를 찾았다. 판정은 (나) — 원리 쪽이 깊게 다뤄져 있어 범위를 쓰는 법으로 좁혔다.
+- `cs/database/24-transaction-boundaries-in-app-code` 가 트랜잭션 경계의 원리를 PostgreSQL 로 돌려 다룬다 — 프록시가 경계를 여는 것, 자기 호출, 스레드에 묶인 자원, 전파 일곱의 표, `REQUIRED` 의 `UnexpectedRollbackException`, `REQUIRES_NEW` 의 자기 교착과 풀 교착, 기본 롤백 규칙 셋(checked · `rollbackFor` · unchecked), PostgreSQL 에서 막히는 `readOnly`, `afterCommit` 콜백, 트랜잭션 안의 외부 호출. 여기서는 이것들을 다시 돌리지 않고 절마다 가리켰다. 겹치는 곳은 짧게만 적었다 — 전파의 표는 싣지 않고 "두 가지 실패에서 남는 행"만, 롤백 규칙은 그 글에 없는 것(규칙이 여럿일 때 · 이름 규칙 · `noRollbackFor` · `setRollbackOnly` · `Future` · `rollbackOn`)을 중심으로, `readOnly` 는 H2 의 결과와 `enforceReadOnly` 만.
+- 여기에만 있는 것: 켜는 설정이 없을 때와 매니저가 없거나 둘일 때의 동작, 클래스와 메서드의 애너테이션이 합쳐지지 않는 것 · 부모가 선언한 메서드, 롤백 규칙의 우선순위, `REQUIRES_NEW` 와 `NESTED` 가 갈리는 경우(바깥이 나중에 실패), `timeout` 이 검사되는 때, `TransactionTemplate`, `@TransactionalEventListener` 의 단계 · 제약 · 예외, MVC 요청의 길 위의 자리.
+- 자기 호출은 `languages/spring/03` (5)절이 내 애스펙트 · `@Async` · `@Cacheable` 로 돌렸고 그 글의 기록이 `@Transactional` 쪽을 돌리지 않은 것으로 남겼다. 여기서 같은 클래스 안의 호출로 행이 남는 것을 돌려 한 줄로 적고 03번을 가리켰다. 프록시의 종류와 `final` 은 `cs/software-design/33` 과 03번 (8)절을 가리켰다.
+- `opensource/spring-framework/architecture/transaction` 이 인터셉터에서 커밋 · 롤백까지를 소스로 따라간다. 소스의 길은 가리키기만 하고 근거로 쓴 자리만 이름을 적었다. `issue/cross-cutting/database/transaction-boundary-scope` 는 사례로 가리켰다. 커밋과 발행을 묶는 법은 `cs/distributed/16-outbox-and-dual-write` 를 가리켰다.
+- JPA(`JpaTransactionManager` · 영속성 컨텍스트 · OSIV) · 반응형 트랜잭션(`TransactionalOperator`) · JTA · XML 설정 · AspectJ 방식 · `@Retryable` 과의 차례 · 테스트의 트랜잭션은 쓰지 않았다.
+
+### 연 출처
+
+원문을 받아 읽었다(받은 날의 시계는 2027-01-02).
+
+- Spring Framework 참조 문서(쪽의 `version` 이 7.1.1) — Understanding the Declarative Transaction Implementation · Using @Transactional(켜는 설정 · 가시성 · 클래스와 메서드 · 설정 표 · `rollbackOn` · 트랜잭션의 이름 · 매니저 여럿 · 같은 컨텍스트의 빈만 본다는 문장) · Rolling Back a Declarative Transaction(기본 규칙 · 타입 규칙과 이름 규칙 · 가장 센 규칙 · `Future` · `setRollbackOnly`) · Transaction Propagation · Programmatic Transaction Management · Choosing Between Programmatic and Declarative · Transaction-bound Events. <https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html> 과 같은 자리의 쪽들.
+- Javadoc — `@Transactional`(`readOnly` · `timeout` · `isolation`) · `@EnableTransactionManagement` · `RollbackOn` · `Propagation` · `TransactionTemplate` · `TransactionSynchronization`(`afterCommit` · `afterCompletion`) · `@TransactionalEventListener` · `DataSourceTransactionManager`(`setEnforceReadOnly` · 세이브포인트) · `AbstractPlatformTransactionManager`(`setValidateExistingTransaction` · `setGlobalRollbackOnParticipationFailure`) · `TransactionDefinition`. <https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/transaction/annotation/Transactional.html> 과 같은 자리.
+- 소스(`spring-projects/spring-framework` 태그 `v7.1.1`) — `TransactionAspectSupport.determineTransactionManager`(매니저를 호출 때 찾는다) · `RuleBasedTransactionAttribute.rollbackOn`(상속 단계가 가까운 규칙) · `AbstractFallbackTransactionAttributeSource.computeTransactionAttribute`(메서드 먼저, 다음에 선언한 클래스) · `ResourceHolderSupport` 와 `DataSourceUtils.applyTimeout` · `JdbcTemplate.applyStatementSettings`(기한을 검사하는 자리) · `DataSourceTransactionManager.doCleanupAfterCompletion`(`setAutoCommit(true)`) · `TransactionalApplicationListenerSynchronization`(리스너가 도는 콜백) · `RestrictedTransactionalEventListenerFactory` · `TransactionTemplate`.
+- Spring Boot(`spring-projects/spring-boot` 태그 `v4.2.1`) — 소스 `TransactionAutoConfiguration` · `DataSourceTransactionManagerAutoConfiguration` · `TransactionProperties`.
+- JDK 21 의 `java.sql.Connection` Javadoc(`setAutoCommit` 이 진행 중인 트랜잭션을 커밋한다는 문장) · H2 의 `JdbcConnection` Javadoc(`setReadOnly` 가 쓰기를 막지 않는다는 문장).
+- Maven Central 의 메타데이터 — `spring-tx` · `spring-jdbc` · `spring-webmvc` 7.1.1, `h2` 2.6.260, `spring-boot` 4.2.1 이 최신 판임을 확인.
+
+### 돌린 실험과 돌리지 못한 것
+
+- 환경: Spring Framework 7.1.1 · H2 2.6.260 · commons-logging 1.3.5 · micrometer-observation 1.18.1 · jspecify 1.0.0 · jakarta.annotation-api 3.0.0 · Temurin 21.0.5 · Ubuntu 24.04.5 LTS. `javac -parameters` 로 엮고 `java -cp` 로 돌렸다(빌드 도구 없음 · Spring Boot 없음 · 커넥션 풀 없음). 트랜잭션 매니저는 `DataSourceTransactionManager`, 데이터 접근은 `JdbcTemplate` 이다. 요청의 길은 Tomcat 11.0.30 에 `DispatcherServlet` 하나를 올리고 같은 프로세스에서 JDK 의 `HttpClient` 로 루프백의 빈 포트에 요청을 보냈다.
+- 돌린 것: 켜는 설정과 매니저(`E1Enable`) · 애너테이션을 다는 자리(`E2Where`) · 롤백 규칙 열 가지와 `rollbackOn`(`E3Rollback`) · 전파(`E4Propagation`) · `readOnly` · `timeout` · `isolation` · `enforceReadOnly`(`E5Attributes`) · `TransactionTemplate`(`E6Template`) · 이벤트 리스너의 단계(`E7Events`) · 커밋 뒤 리스너의 쓰기와 예외(`E7AfterCommit`) · 요청의 길(`E8Request`) · 질문의 소스 여덟(`Q1` ~ `Q8`) · 글에 "돌려 확인"이라 적은 것(`VMore` — 매니저 둘을 고르는 두 길 · `publicMethodsOnly` · `validateExistingTransaction` · `@Transactional` 의 자기 호출과 템플릿 · 새 스레드) · 바꾼 질문 둘(`Q4Variant` · `Q6Variant`).
+- 출력은 표준 출력만 실었다. 정리 글은 한 실행의 일부만 실은 곳이 여섯이고(명령 줄과 「실행 환경」에 적었다), 싣지 않은 부분의 결과는 글로 적었다. `E5Attributes` 는 예외의 문구를 60 ~ 70자에서 자르고 기한의 날짜를 `…` 로 가려 찍게 했다. `E8Request` 는 필터와 인터셉터의 줄을 첫 요청에서만 찍게 했고 Tomcat 의 HTML 오류 쪽은 글자로 바꿔 찍게 했다. `E2Where` · `E7AfterCommit` 은 표준 오류도 보았다(`final` 메서드의 경고 · 커밋 뒤 리스너의 예외 로그).
+- 돌리지 않은 것: Spring Boot 의 자동 설정(소스만 읽었다) · JPA · PostgreSQL 같은 다른 DB · 커넥션 풀 · `globalRollbackOnParticipationFailure` 를 끈 경우 · AspectJ 방식. 글에 "돌리지 않음"을 적거나 쓰지 않았다.
+
+### 넣을 링크
+
+기존 글은 고치지 않았다. 아래는 그 영역의 검증 브랜치가 병합된 뒤 넣으면 좋은 한 줄이다.
+
+- `cs/database/24-transaction-boundaries-in-app-code/2-summary.md` 의 「4. 전파 속성」 끝 — "`REQUIRES_NEW` 와 `NESTED` 가 갈리는 경우(바깥이 나중에 실패)와 롤백 규칙이 여럿일 때 · `timeout` 이 검사되는 때는 `languages/spring/05-transaction-management-in-practice`". 같은 글 「7. 커밋 후 훅」 끝 — "`@TransactionalEventListener` 의 제약과 리스너의 예외가 가는 곳은 `languages/spring/05-…`".
+- `languages/spring/03-proxy-based-aop-and-self-invocation/2-summary.md` 의 들머리 "뒤의 05번(트랜잭션 관리의 실제)"과 (5)절의 "05번이 다룬다"의 "05번" 글자에 이 주제로 가는 링크. `languages/spring/04-mvc-request-lifecycle/2-summary.md` 에서 05번을 가리키는 자리도 같다.
+- `opensource/spring-framework/architecture/transaction/README.md` 의 관련 자료 — "쓰는 쪽에서 본 트랜잭션(설정 · 롤백 규칙 · 전파마다 남는 행)은 `languages/spring/05-…`".
+- `issue/cross-cutting/database/transaction-boundary-scope/2-summary.md` 의 관련 자료 — "부수효과를 커밋 뒤로 옮기는 `@TransactionalEventListener` 를 쓰는 법은 `languages/spring/05-…`".
+- `cs/software-design/33-aop-and-proxies/2-summary.md` 의 애스펙트 사이의 차례(재시도와 트랜잭션) 절 끝 — "`@Transactional` 을 쓰는 법은 `languages/spring/05-…`".
+
+### 확인하지 못한 것
+
+- **문서와 이 PC의 관찰이 어긋난 곳**: `@TransactionalEventListener` 와 `TransactionSynchronization` 의 Javadoc 은 커밋 뒤의 콜백에서 한 데이터 접근이 커밋되지 않는다고 적는다. 7.1.1 의 `DataSourceTransactionManager` 와 H2 2.6.260 에서는 `AFTER_COMMIT` 리스너가 `JdbcTemplate` 으로 쓴 행이 남았다. 매니저가 정리하며 부르는 `setAutoCommit(true)` 가 진행 중인 트랜잭션을 커밋한다(JDBC 의 문장)는 것으로 풀이했다. 글에는 둘을 나란히 적고 기대지 말라고 적었다. 다른 매니저(JPA) · 다른 드라이버 · 커넥션 풀에서 어떤지는 보지 않았다.
+- `timeout` 이 다음 SQL 을 만들 때만 검사되고 기한 뒤에 SQL 이 없으면 커밋된다는 것은 소스(`DataSourceUtils.applyTimeout`)와 실행으로 본 것이다. 문서의 문장은 찾지 못해 구현 층에 넣었다. 커밋하는 길에 기한 검사가 없다는 것은 실행 결과로만 보았다.
+- `private` 메서드에만 `@Transactional` 을 단 빈이 프록시가 되는 것은 까닭을 따지지 않고 관찰 층에 넣었다.
+- Javadoc 쪽들은 머리에 "Spring Framework 7.1.0 API" 라고 적혀 있었다(참조 문서는 7.1.1). 내용의 차이는 보지 못했다.
+- Spring Boot 의 자동 설정은 소스만 읽었다. Boot 에서 띄운 결과는 없다.
+- 정리 글이 462줄로, 정한 길이(300 ~ 450줄)를 조금 넘는다. 출력 여섯을 부분만 싣는 데까지 줄였다.
+- 작업 지시의 오늘(2026-12-31)과 이 PC의 시계(2027-01-02)가 다르다. 초안 날짜는 지시대로 2026-12-31 로 적었다.
