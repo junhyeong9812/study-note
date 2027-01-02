@@ -112,7 +112,7 @@ six==1.17.0
 
 **왜 그런가**
 
-- `dependencies` 의 `idna>=3` 은 조건 없는 `Requires-Dist` 가 된다. 이 패키지를 까는 사람은 모두 받는다.
+- `dependencies` 의 `idna>=3` 은 조건 없는 `Requires-Dist` 가 된다(환경 조건을 달지 않았으므로). 이 패키지를 까는 사람은 모두 받는다.
 - `optional-dependencies` 의 `dates` 는 `Provides-Extra: dates` 와 `extra == "dates"` 라는 조건이 붙은 `Requires-Dist` 가 된다. `demo54[dates]` 로 부른 사람만 `python-dateutil` 과 그 전이 의존성 `six` 를 받는다.
 - `[dependency-groups]` 의 `iniconfig` 는 메타데이터에 없다. 명세가 빌드 도구에게 의존성 그룹을 배포 파일의 메타데이터에 넣지 말라고 정한다. 이 저장소에서 개발하는 사람만 받는다(예: `uv sync`).
 - 테스트 도구를 `dependencies` 에 적으면 조건 없는 `Requires-Dist` 가 되어 이 패키지를 쓰는 모든 환경에 따라 깔린다.
@@ -168,7 +168,7 @@ ModuleNotFoundError: No module named 'six'
 - 잠금 파일이 없는 새 폴더에서는 기댈 잠긴 판이 없으므로 오늘의 가장 새 판 `4.0.0` 과 그 전이 의존성 `tzdata` 가 적힌다(정리 글 (5)절의 둘째 출력). **같은 선언이 푼 날에 따라 다른 결과가 된다.**
 - ㉰ 는 잠긴 판을 버리고 다시 푼다. `python-dateutil` 이 4.0.0 으로 오르고 `six` 가 잠금 파일에서 빠진다. `uv sync` 가 환경에서 `six` 를 지우므로 `uses_six.py` 는 `ModuleNotFoundError` 로 끝난다.
 - 규칙: **직접 `import` 하는 패키지는 직접 선언한다.** `six` 는 이 프로젝트가 적은 적 없는 전이 의존성이었고, 남의 패키지가 판을 올리며 버리자 함께 사라졌다.
-- 잠금 파일을 git 에 넣지 않으면 동료는 선언만 받아 자기가 까는 날의 최신 판(오늘이면 4.0.0)을 받는다.
+- 잠금 파일을 git 에 넣지 않으면 동료는 선언만 받아 자기가 까는 날, 범위 안의 최신 판(오늘이면 4.0.0)을 받는다.
 
 ### 6. `--check` 와 `--locked` 는 실패, `--frozen` 은 성공하되 `idna` 를 깔지 않고, `uv sync` 에서 처음 깔린다
 
@@ -249,9 +249,9 @@ ERROR: THESE PACKAGES DO NOT MATCH THE HASHES FROM THE REQUIREMENTS FILE. If you
 **왜 그런가**
 
 - `pip freeze` 의 모자란 점 하나: 환경에 깔린 것을 전부 `==` 로 적으므로 내가 바란 것과 데려온 것(전이 의존성), 손으로 깐 것이 한 파일에 섞여 구분되지 않는다. 둘: 판 번호만 적히고 파일의 해시가 없어, 같은 판 번호로 내용이 다른 파일이 와도 모른다.
-- `partial.txt` 는 실패한다. 한 줄에라도 `--hash` 가 있으면 pip 은 해시 검사를 켜고 **모든 줄**에 해시를 요구한다. 해시 없는 줄 하나로 다른 코드가 들어올 수 있으면 나머지를 검사한 뜻이 없어서다.
+- `partial.txt` 는 실패한다. 한 줄에라도 `--hash` 가 있으면 pip 은 기본으로 해시 검사를 켜고 **모든 줄**에 해시를 요구한다(26.2 부터 `--no-require-hashes` 로 끌 수 있다). 해시 없는 줄 하나로 다른 코드가 들어올 수 있으면 나머지를 검사한 뜻이 없어서다.
 - 해시 한 글자가 틀린 파일에서는 해시가 맞는 `python-dateutil` 도 깔리지 않았다(뒤의 `pip freeze` 가 비었다). 하나라도 틀리면 아무것도 깔지 않는다.
-- 해시 검사가 막는 것은 저장소나 HTTPS 인증서 쪽이 뚫려 다른 파일이 오는 경우와, 같은 판 번호로 내용이 바뀌는 경우다.
+- 해시 검사가 막는 것은 저장소나 HTTPS 인증서 쪽이 뚫려 다른 파일이 오는 경우와, 그것을 허락하는 저장소에서 같은 판 번호로 내용이 바뀌는 경우다.
 - `pylock.toml` 은 도구마다 다른 꼴로 적던 "정확한 판 + 해시의 목록"을 하나의 TOML 꼴로 정한 표준이다(PEP 751). pip 26.3.1 에서 만드는 명령 `pip lock` 과 읽는 기능 `-r pylock.toml` 은 둘 다 실험 표시가 붙어 있다.
 
 ### 8. 새 개념은 없다 — 환경 만들기 · 잠그기 · 맞추기 · 환경의 파이썬으로 돌리기를 묶었다
@@ -288,14 +288,14 @@ Installed 2 packages in 6ms
 - `uv sync` 는 프로젝트 자신과 `dependencies`(`idna`), 그리고 `dev` 그룹(`iniconfig`)을 깐다. `dev` 그룹은 기본으로 함께 깔리고 extra 는 부를 때만 깔린다.
 - `uv sync --no-dev --extra dates` 는 `iniconfig` 를 지우고 `dates` 의 `python-dateutil` 과 전이 의존성 `six` 를 깐다.
 - 배포 환경에는 `--no-dev` 쪽을 쓴다(잠금 파일이 어긋나면 실패하게 `--locked` 와 함께). 테스트 도구는 돌리는 데 필요 없다.
-- `[build-system]` 이 없으면 uv 는 프로젝트 자신을 환경에 깔지 않고 의존성만 깐다. (5)절의 프로젝트가 그랬다 — `uv sync` 가 `python-dateutil` 과 `six` 둘만 깔았다.
+- `[build-system]` 이 없으면 uv 는 기본으로 프로젝트 자신을 환경에 깔지 않고 의존성만 깐다. (5)절의 프로젝트가 그랬다 — `uv sync` 가 `python-dateutil` 과 `six` 둘만 깔았다.
 
 ### 9. ① · ③ 은 표준, ② 는 도구, ④ · ⑤ 는 이 PC의 관찰이다
 
 - ① **표준** — `site` 모듈 문서와 `venv` 문서가 정한 동작이다. 파이썬의 판이 같으면 어느 PC에서나 같다.
 - ② **도구(uv)** — uv 문서가 `uv sync` 의 기본을 그렇게 적고 실행으로 확인했다. pip 에는 이 동작이 없고, uv 의 판이 오르면 바뀔 수 있다.
 - ③ **표준** — 의존성 그룹 명세(PEP 735)가 빌드 도구에게 요구하는 규칙이다.
-- ④ **이 PC의 관찰** — Debian · Ubuntu 가 `ensurepip` 를 따로 떼어 둔 데서 오는 일이다. `python3-venv` 를 깐 PC나 다른 배포판에서는 pip 이 든 환경이 만들어진다.
+- ④ **이 PC의 관찰** — Ubuntu 24.04 가 `ensurepip` 를 `python3.12-venv` 로 따로 떼어 둔 데서 오는 일이다. `python3-venv` 를 깐 PC나 다른 배포판에서는 pip 이 든 환경이 만들어진다.
 - ⑤ **이 PC의 관찰** — 2026-12-31 의 PyPI 에서 본 결과다. 범위로 적은 선언이 어느 판으로 풀리는가는 저장소에 무엇이 올라와 있는가에 달렸고, 다른 날에는 다른 판이 된다. 이것이 잠금 파일이 필요한 까닭이다.
 
 ## 실행 검증

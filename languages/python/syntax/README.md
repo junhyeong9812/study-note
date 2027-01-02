@@ -65,7 +65,7 @@ JS 와 대비가 값을 내는 자리(동적 타입·컴프리헨션·이터레�
 | 51 | `asyncio` 코루틴 기초 | 표준 API | `async def`/`await` 가 만드는 코루틴과 이벤트 루프·`asyncio.run` 을 설명하고, `await` 없이 호출했을 때 아무 일도 안 일어나는 것을 예측할 수 있다 | 17 | `history/python/06-핵심-개념-진화.md` (도입 역사) | A |
 | 52 | `asyncio` 동시성 구조 | 표준 API | `Task`·`gather`·`TaskGroup`(3.11+)·타임아웃·취소 전파를 조합하고 블로킹 호출이 루프를 멈추는 이유를 설명할 수 있다 | 51 | — | B |
 | 53 | GIL 과 병행 수단 선택 | 표준 API | `threading`·`multiprocessing`·`concurrent.futures`·`asyncio` 중 작업 성격에 맞는 것을 고르고 GIL 이 무엇을 막는지 설명할 수 있다. 3.13 free-threaded 는 실험적 | 52 | `cs/foundations/process-thread/` | A |
-| 54 | [가상 환경 · `pyproject.toml` · 잠금](54-venv-pyproject-and-dependency-locking/) | 도구 | 가상 환경이 `pyvenv.cfg` 와 `sys.prefix` 로 정해지고 활성화는 `PATH` 만 바꾼다는 것을 설명하고, 선언(범위)과 잠금 파일(확정된 판 + 해시)이 왜 따로 있는지, `uv sync --locked` 와 해시 검사가 무엇을 막는지 판단할 수 있다. uv 0.14 · pip 26.3 기준 | 42 | `history/python/04-패키징-생태계/` (도입 역사) | B |
+| 54 | [가상 환경 · `pyproject.toml` · 잠금](54-venv-pyproject-and-dependency-locking/) | 도구 | 가상 환경이 `pyvenv.cfg` 와 `sys.prefix` 로 정해지고 활성화는 `PATH` 같은 셸의 변수만 바꾼다는 것을 설명하고, 선언(범위)과 잠금 파일(확정된 판 + 해시)이 왜 따로 있는지, `uv sync --locked` 와 해시 검사가 무엇을 막는지 판단할 수 있다. uv 0.14 · pip 26.3 기준 | 42 | `history/python/04-패키징-생태계/` (도입 역사) | B |
 
 ## 기존 주제와 겹치는 것
 
