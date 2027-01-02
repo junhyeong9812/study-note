@@ -113,10 +113,10 @@ all four        : {"a":{"b":{"c":1},"d":2,"e":{"f":3}}}
 (exit 0)
 ```
 
-- **같은 키를 두 번 적으면 문서가 틀린 것이다.** "Defining a key multiple times is invalid." 네 파서가 모두 거절했다. JSON 의 흔한 파서와 YAML 의 몇몇 파서는 마지막 값을 말없이 골랐다([`01`](../01-json-grammar-numbers-and-duplicates/2-summary.md)) — TOML 은 명세가 막는다.
+- **같은 키를 두 번 적으면 문서가 틀린 것이다.** "Defining a key multiple times is invalid." 네 파서가 모두 거절했다. JSON 의 흔한 파서와 YAML 의 몇몇 파서는 마지막 값을 말없이 골랐다([`01`](../01-json-grammar-numbers-and-duplicates/2-summary.md) · [`03`](../03-yaml-anchors-merge-and-multi-document/2-summary.md)) — TOML 은 명세가 막는다.
 - 따옴표로 적은 키와 맨 키는 같은 키다("bare keys and quoted keys are equivalent"). `name` 과 `"name"` 도 중복으로 거절됐다(`v-more.sh`).
 - ★ **표도 한 번만.** "Like keys, you cannot define a table more than once. Doing so is invalid." 사이에 다른 표가 끼어 있어도 `[a]` 를 다시 열 수 없다. 같은 머리가 든 설정 파일 둘을 이어 붙이면 통째로 거절된다.
-- 값이 이미 있는 이름으로 표를 만들 수도 없다(`b = 1` 뒤의 `[a.b]` — `v-more.sh`).
+- 값이 이미 있는 이름으로 표를 만들 수도 없다(`b = 1` 뒤의 `[a.b]` — `v-more.sh`). 거꾸로 이미 표인 이름에 값을 줄 수도 없는데, 이것은 한 파서가 놓치는 꼴이 있다((3)절).
 - **허락되는 것**: 머리 없이 생긴 윗 표를 **나중에 한 번** 정의하기(`[a.b]` 뒤의 `[a]` — "defining a super-table afterward is ok"), 그리고 이미 있는 표 아래에 새 아랫 표를 만들기(`[a.e]`).
 
 ### (3) ★ 점 찍은 키 — 표를 만들되, 그 자리에서만 채운다
@@ -150,13 +150,14 @@ go-toml/v2      : ERR toml: key b is already defined
 (exit 0)
 ```
 
-- 키에 점을 찍으면 앞 조각들이 표가 된다. "Dotted keys create and define a table for each key part before the last one." `db.pool.max = 5` 는 `db` 와 `db.pool` 을 만든다.
+- 키에 점을 찍으면 앞 조각들이 표가 된다. 1.1.0: "Dotted keys create and define a table for each key part before the last one." `db.pool.max = 5` 는 `db` 와 `db.pool` 을 만든다.
 - 점 찍은 키는 **지금 머리의 표에서 시작한다.** `[b]` 아래의 `a.y` 는 `b.a.y` 다. 뿌리의 `a` 가 아니다.
 - 맨 키는 숫자로만 지을 수 있고 늘 문자열이다("are always interpreted as strings"). 그래서 `3.14 = "pi"` 는 키 `3` 아래의 키 `14` 다. 점이 든 이름은 따옴표로 적는다(`site."a.example"`).
 - ★ **점 찍은 키로 만든 표를 머리로 다시 열 수 없다.** 1.1.0: "Any such table must have all its key/value pairs defined under the current `[table]` header, or in the root table if defined before all headers, or in one inline table." `apple.color` 를 적은 뒤의 `[fruit.apple]` 은 같은 표를 두 번 정의한 것이다.
 - **그 아래에 새 표를 다는 것은 된다**(`[fruit.apple.texture]`). "The `[table]` form can, however, be used to define sub-tables within tables defined via dotted keys."
 - 거꾸로도 막힌다 — 머리로 정의한 표에 다른 머리 아래에서 점 찍은 키로 보태기(`[a.b]` 뒤의 `[a]` 아래 `b.d`).
-- ★ **`BurntSushi/toml` 은 이 규칙을 다 검사하지 않는다.** 점 찍은 키가 **하나**일 때는 `[fruit.apple]` 을 받아 두 자리의 키를 합쳤고, 둘이면 거절했다. 머리로 정의한 표에 점 찍은 키로 보탠 글도 받았다. 이 파서는 점 찍은 키의 앞 조각을 (2)절의 "머리 없이 생긴 윗 표"와 같은 것으로 적어 둔다(`parse.go` — `addImplicitContext`). 키가 하나일 때와 둘일 때가 갈리는 까닭은 소스에서 확인하지 못했다(이 PC의 관찰).
+- ★ **`BurntSushi/toml` 은 이 규칙을 다 검사하지 않는다.** 점 찍은 키가 **하나**일 때는 `[fruit.apple]` 을 받아 두 자리의 키를 합쳤고, 둘이면 거절했다. 머리로 정의한 표에 점 찍은 키로 보탠 글도 받았다. 까닭은 `parse.go` 에 있다. 점 찍은 키를 읽을 때마다 앞 조각을 (2)절의 "머리 없이 생긴 윗 표"와 같은 목록에 적고(`addImplicitContext`), 목록에 있는 이름이 다시 정의되면 **한 번 받아 주고 목록에서 지운다**(`setValue`). 키가 하나면 그 한 번을 뒤의 머리가 쓰고, 둘이면 둘째 키가 먼저 써 버려 머리가 거절된다.
+- ★ **같은 틈에서 값이 말없이 사라지기도 한다.** `a.b = 1` 다음 줄에 `a = 2` 를 적은 글을 세 파서는 거절했고 `BurntSushi/toml` 은 `{"a":{"b":1}}` 로 읽었다 — `2` 는 오류 없이 버려졌다(이 PC 에서 따로 돌렸다). `setValue` 가 받아 주기만 하고 새 값을 넣지 않는다.
 - 그러니 **한 표는 한 군데에서만 채운다** — 점 찍은 키로 시작했으면 끝까지 점 찍은 키로, 머리로 시작했으면 그 머리 아래에서.
 
 ### (4) ★ 인라인 표 — 닫힌 표, 그리고 1.0 과 1.1 의 차이
@@ -190,7 +191,7 @@ go-toml/v2      : ERR toml: key p is already defined
 - **1.1.0 이 둘을 풀었다.** 변경 기록: "Allow newlines and trailing commas in inline tables". 1.1.0 의 본문: "A terminating comma (also called trailing comma) is permitted after the last key/value pair."
 - 그래서 **같은 글이 파서가 따르는 판에 따라 갈린다.** 1.0.0 을 읽는 `tomllib` 3.12 는 끝 쉼표와 여러 줄을 거절했고 나머지 셋은 받았다. 1.1.0 꼴로 쓴 파일은 옛 파서에서 통째로 읽히지 않는다.
 - ★ **인라인 표는 닫힌 표다.** "Inline tables are fully self-contained and define all keys and sub-tables within them. Keys and sub-tables cannot be added outside the braces." 바깥에서 `p.y` 를 보태는 글을 세 파서가 거절했다. 머리 `[p.q]` 를 다는 글도 같았다(`v-more.sh`).
-- **`BurntSushi/toml` 은 둘 다 받았다** — 중괄호 밖에서 적은 키가 표에 들어갔다(이 PC의 관찰. (3)절과 같은 갈래의 틈이다). 점 찍은 키로 만든 표를 인라인 표로 다시 적는 것은 네 파서가 모두 거절했다(`v-more.sh`).
+- **`BurntSushi/toml` 은 둘 다 받았다** — 중괄호 밖에서 적은 키가 표에 들어갔다. (3)절과 같은 틈이다 — `p.y` 의 앞 조각 `p` 를 목록에 적고 한 번 받아 주며, 머리 `[p.q]` 에서는 윗 이름 `p` 가 표이기만 하면 지나간다(`parse.go` — `addContext`). 점 찍은 키로 만든 표를 인라인 표로 다시 적는 것은 네 파서가 모두 거절했다(`v-more.sh`).
 
 ### (5) ★ 표의 배열 `[[이름]]` — 머리가 나올 때마다 요소 하나
 
@@ -269,7 +270,7 @@ go-toml/v2      : {"a":"<time.Time 2026-03-01T09:00:00.123456789Z loc=UTC>"}
 - **네 타입을 담는 그릇은 파서마다 다르다.** `tomllib` 은 `datetime`(오프셋이 있으면 `tzinfo` 가 있고 없으면 `None`) · `date` · `time` 으로 나눈다. `go-toml/v2` 는 오프셋이 있으면 `time.Time`, 없으면 `LocalDateTime` · `LocalDate` · `LocalTime` 이라는 따로의 타입을 준다. `BurntSushi/toml` 은 넷을 모두 `time.Time` 에 담고 위치의 이름(`datetime-local` 따위)으로만 구분한다. `smol-toml` 은 `Date` 를 이어받은 `TomlDate` 하나다.
 - `T` 자리에 빈칸 하나를 써도 되고(RFC 3339 5.6절이 허락한 꼴) 소문자 `t` · `z` 도 네 파서가 받았다(`v-more.sh`).
 - ★ **초를 빼는 꼴은 1.1.0 에서 생겼다.** "seconds may be omitted, in which case `:00` will be assumed." `tomllib` 3.12 는 거절했다 — 시각의 정규식이 초를 꼭 요구한다(`_re.py`). 나머지 셋은 받았다.
-- **소수점 아래 자릿수**: "Implementations are required to support at least millisecond precision." 넘치는 자리는 "must be truncated, not rounded". `smol-toml` 은 밀리초(3자리), `tomllib` 은 마이크로초(6자리), Go 쪽 둘은 나노초(9자리)까지 남겼다. 같은 글에서 읽은 값이 파서마다 다르다.
+- **소수점 아래 자릿수**: 1.0.0 은 "Millisecond precision is required.", 1.1.0 은 "Implementations are required to support at least millisecond precision." 이라 적는다. 넘치는 자리는 두 판 모두 "must be truncated, not rounded". `smol-toml` 은 밀리초(3자리), `tomllib` 은 마이크로초(6자리), Go 쪽 둘은 나노초(9자리)까지 남겼다. 같은 글에서 읽은 값이 파서마다 다르다.
 
 ### (7) ★ 날짜 시각의 가장자리 — 오프셋 없는 시각이 순간이 되는 자리
 
@@ -306,7 +307,7 @@ go-toml/v2      : ERR toml: seconds cannot be greater than 59
 - ★ **`BurntSushi/toml` 은 읽는 그 자리에서 컴퓨터의 시간대를 붙인다.** `decode.go`: "Local datetimes are parsed in the local timezone." 같은 파일의 `local` 이 UTC 인 컴퓨터에서는 `offset` 보다 뒤였고 서울 시간대의 컴퓨터에서는 **앞**이었다. 비교의 참 · 거짓이 돌린 곳에 따라 뒤집혔고 오류는 없다.
 - 붙이는 것은 **프로그램이 뜬 때의 오프셋**이다(`internal/tz.go` — "These defaults to current local timezone offset of the computer"). 뉴욕 시간대에서 1월에 돌리니 7월의 시각에도 `-05:00` 이 붙었다(`v-more.sh`) — 서머타임을 따지지 않는다.
 - `go-toml/v2` 는 받는 칸의 타입으로 가른다. `LocalDateTime` 칸이면 순간으로 바꾸지 않고, `time.Time` 칸이면 컴퓨터의 시간대를 붙인다("its value is represented in time.Local timezone" — 돌린 것은 `v-more.sh`).
-- `tomllib` 의 값은 `tzinfo` 가 없는 `datetime` 이다. 오프셋 있는 값과 **견주면 `TypeError`** 이고, `timestamp()` 를 부르면 파이썬이 컴퓨터의 시간대로 셈한다. `smol-toml` 의 `TomlDate` 는 컴퓨터의 시간대와 상관없이 **UTC 로 본 것과 같은 수**를 냈다(이 PC의 관찰).
+- `tomllib` 의 값은 `tzinfo` 가 없는 `datetime` 이다. 오프셋 있는 값과 **견주면 `TypeError`** 이고, `timestamp()` 를 부르면 파이썬이 컴퓨터의 시간대로 셈한다. `smol-toml` 의 `TomlDate` 는 컴퓨터의 시간대와 상관없이 **UTC 로 본 것과 같은 수**를 냈다 — 오프셋이 없으면 글자 뒤에 `Z` 를 붙여 `Date` 를 만든다(`date.ts`).
 - ★ **없는 날짜.** `2026-02-30` 을 세 파서는 거절했고 `smol-toml` 은 **3월 2일로 읽었다.** README 가 적어 둔 동작이다: "It gracefully accepts certain invalid inputs, such as "the 30th of February", converting it to the 2nd (or 1st) of March."
 - 윤초 `23:59:60` 은 명세의 문법(ABNF 의 `time-second` 주석 "00-58, 00-59, 00-60 based on leap second rules")에 들지만 네 파서가 모두 거절했다(이 PC의 관찰). 쌍점 없는 오프셋 `+0900` 도 넷이 거절했다(`v-more.sh`).
 - 그러니 **순간을 뜻하는 값에는 오프셋을 적는다.** 오프셋 없는 꼴은 "매일 이 시각" · "이 날"처럼 순간이 아닌 것에만 쓴다.
@@ -356,7 +357,7 @@ TZ=Asia/Seoul : started = 2026-03-01T00:00:00
 | `[[a]]` | 배열 `a` 에 표 하나를 더한다. `[a.b]` 는 가장 최근 요소의 아랫 표다 | 표준(Array of Tables 절) |
 | `2026-03-01T09:00:00+09:00` · `…Z` | 오프셋 날짜 시각 — 순간 | 표준(RFC 3339 의 꼴) |
 | `2026-03-01T09:00:00` · `2026-03-01` · `09:00:00` | 오프셋 없는 날짜 시각 · 날짜 · 시각 — 순간이 아니다 | 표준. 순간으로 바꾸는 법은 구현 |
-| `2026-03-01 09:00` · `"2026-03-01"` | `T` 자리의 빈칸은 1.0.0 부터, 초 없는 꼴은 1.1.0 부터 · 따옴표를 치면 문자열 | 표준 |
+| `2026-03-01 09:00` · `"2026-03-01"` | `T` 자리의 빈칸은 1.0.0 에도 있고(0.5.0 에서 들어왔다), 초 없는 꼴은 1.1.0 부터 · 따옴표를 치면 문자열 | 표준 |
 
 ## 어디서 틀리나
 
@@ -372,7 +373,7 @@ TZ=Asia/Seoul : started = 2026-03-01T00:00:00
 
 ### 3. 한 표를 두 군데서 채운다 · 새 판의 꼴을 옛 파서에 준다
 
-- 점 찍은 키로 만든 표를 머리로 다시 열거나 인라인 표에 바깥에서 보태면 명세로는 오류인데 `BurntSushi/toml` 은 받는다((3) · (4)절). 그 파서로만 돌려 본 파일은 다른 파서에서 거절된다.
+- 점 찍은 키로 만든 표를 머리로 다시 열거나 인라인 표에 바깥에서 보태면 명세로는 오류인데 `BurntSushi/toml` 은 받는 꼴이 있고, 값 하나를 말없이 버리는 꼴도 있다((3) · (4)절). 그 파서로만 돌려 본 파일은 다른 파서에서 거절된다.
 - 여러 줄 인라인 표 · 끝 쉼표 · 초 없는 시각은 1.1.0 의 꼴이다. `tomllib` 3.12 처럼 1.0.0 을 읽는 파서는 거절한다((4) · (6)절).
 
 ## 구현 세부사항 대 언어 보장
@@ -385,10 +386,10 @@ TZ=Asia/Seoul : started = 2026-03-01T00:00:00
 | 인라인 표의 여러 줄과 끝 쉼표 · 초 없는 시각 | **표준 보장(1.1.0 부터)** | 1.1.0 의 본문과 변경 기록 |
 | 오프셋 없는 날짜 시각을 순간으로 바꾸는 법은 구현이 정한다 · 밀리초까지는 지켜야 하고 넘치면 버린다 | **표준 보장** | Local Date-Time · Offset Date-Time 절 |
 | 1.0.0 을 읽는다 · 초를 꼭 요구한다 · 마이크로초까지 남긴다 · 쓰지 않는다 | **구현(`tomllib` 3.12.3)** | 파이썬 문서 · `_re.py` |
-| 오프셋 없는 값에 뜬 때의 컴퓨터 오프셋을 붙인다 · 쓸 때 UTC 로 바꿔 찍는다 · 점 찍은 키의 앞 조각을 머리 없는 윗 표처럼 다룬다 | **구현(`BurntSushi/toml` 1.6.0)** | `decode.go` 의 주석 · `internal/tz.go` · `encode.go` · `parse.go` |
+| 오프셋 없는 값에 뜬 때의 컴퓨터 오프셋을 붙인다 · 쓸 때 UTC 로 바꿔 찍는다 · 점 찍은 키의 앞 조각을 머리 없는 윗 표처럼 다뤄 다시 정의하는 것을 한 번 받아 준다(점 찍은 키 하나 뒤의 머리 · 인라인 표 바깥의 키) | **구현(`BurntSushi/toml` 1.6.0)** | `decode.go` 의 주석 · `internal/tz.go` · `encode.go` · `parse.go` |
 | 오프셋 없는 값을 따로의 타입으로 준다 · `time.Time` 칸에는 컴퓨터의 시간대를 붙인다 | **구현(`go-toml/v2` 2.4.3)** | README · `unmarshaler.go` 의 주석 |
-| 없는 날짜를 다음 달로 넘겨 받는다 · 밀리초까지 남긴다 | **구현(`smol-toml` 1.9.1)** | README |
-| `BurntSushi/toml` 이 점 찍은 키 하나로 만든 표의 머리와, 인라인 표 바깥의 키를 받는다 · 네 파서가 윤초를 거절한다 · `TomlDate` 가 오프셋 없는 값을 UTC 처럼 센다 | **이 PC의 관찰** | (3) · (4) · (7)절 |
+| 없는 날짜를 다음 달로 넘겨 받는다 · 밀리초까지 남긴다 · 오프셋 없는 값을 UTC 처럼 센다 | **구현(`smol-toml` 1.9.1)** | README · `date.ts` |
+| 네 파서가 윤초를 거절한다 | **이 PC의 관찰** | (7)절 |
 
 ## 언제 쓰고 언제 안 쓰나
 
@@ -405,8 +406,8 @@ TZ=Asia/Seoul : started = 2026-03-01T00:00:00
 ## 핵심 문장
 
 - 머리 뒤의 키는 다음 머리까지 그 표의 것이고, 들여쓰기는 뜻이 없다.
-- 키도 표도 한 번만 정의한다. 중복은 오류이고 네 파서가 모두 거절한다.
-- 점 찍은 키로 만든 표와 인라인 표는 그 자리에서만 채운다. `BurntSushi/toml` 은 이것을 다 검사하지 않는다.
+- 키도 표도 한 번만 정의한다. 중복은 명세가 정한 오류이고, 같은 키 · 같은 머리를 되풀이한 글은 네 파서가 모두 거절했다.
+- 점 찍은 키로 만든 표와 인라인 표는 그 자리에서만 채운다. `BurntSushi/toml` 은 이것을 다 검사하지 않고, 값을 말없이 버리는 꼴도 있다.
 - `[[이름]]` 은 요소를 더하고, 그 이름을 지나는 머리는 가장 최근 요소를 가리킨다.
 - 여러 줄 인라인 표 · 끝 쉼표 · 초 없는 시각은 1.1.0 의 꼴이라 1.0.0 파서가 거절한다.
 - 날짜 시각은 따옴표 없이 적는 타입이고 글자의 꼴이 넷 가운데 하나를 정한다. 따옴표를 치면 문자열이다.
@@ -420,10 +421,11 @@ TZ=Asia/Seoul : started = 2026-03-01T00:00:00
 - [`02-yaml-scalars-and-implicit-typing`](../02-yaml-scalars-and-implicit-typing/2-summary.md) — 따옴표 없는 날짜를 YAML 의 파서가 짐작하는 자리
 - [`03-yaml-anchors-merge-and-multi-document`](../03-yaml-anchors-merge-and-multi-document/2-summary.md) — 읽었다가 다시 쓰면 구조가 사라지는 같은 꼴
 - [`rust/syntax/46-crates-cargo-toml-features-and-workspaces`](../../rust/syntax/46-crates-cargo-toml-features-and-workspaces/2-summary.md) — `Cargo.toml` 의 표에 무엇을 적는가(여기는 그 글자의 문법)
-- [TOML 1.0.0](https://toml.io/en/v1.0.0) · [TOML 1.1.0](https://toml.io/en/v1.1.0) · [변경 기록](https://github.com/toml-lang/toml/blob/main/CHANGELOG.md) · [1.1.0 의 ABNF](https://github.com/toml-lang/toml/blob/1.1.0/toml.abnf) · [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339)(4.3 · 5.6절)
+- [`domain-modeling/13-instant-vs-local-time-and-tz-rules`](../../../cs/domain-modeling/13-instant-vs-local-time-and-tz-rules/2-summary.md) — 순간과 현지 시각(local date-time — 여기서 「오프셋 없는 날짜 시각」) 가운데 무엇을 원본으로 둘지. 미래의 현지 일정은 오프셋만으로 모자라 시간대 ID 가 더 든다
+- [TOML 1.0.0](https://toml.io/en/v1.0.0) · [TOML 1.1.0](https://toml.io/en/v1.1.0) · [변경 기록](https://github.com/toml-lang/toml/blob/main/CHANGELOG.md) · [1.1.0 의 ABNF](https://github.com/toml-lang/toml/blob/1.1.0/toml.abnf) · [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339)(4.3 · 5.6절) · [RFC 9557](https://www.rfc-editor.org/rfc/rfc9557)(2절 — RFC 3339 4.3절을 고쳤다)
 - 파이썬 [`tomllib` 문서(3.12)](https://docs.python.org/3.12/library/tomllib.html) · [개발 갈래의 문서](https://docs.python.org/3.15/library/tomllib.html) · 소스 [`_re.py`](https://github.com/python/cpython/blob/v3.12.3/Lib/tomllib/_re.py) · [`_parser.py`](https://github.com/python/cpython/blob/v3.12.3/Lib/tomllib/_parser.py) · [PEP 680](https://peps.python.org/pep-0680/)
 - `BurntSushi/toml` 1.6.0 [README](https://github.com/BurntSushi/toml/blob/v1.6.0/README.md) · [`decode.go`](https://github.com/BurntSushi/toml/blob/v1.6.0/decode.go) · [`parse.go`](https://github.com/BurntSushi/toml/blob/v1.6.0/parse.go) · [`encode.go`](https://github.com/BurntSushi/toml/blob/v1.6.0/encode.go) · [`internal/tz.go`](https://github.com/BurntSushi/toml/blob/v1.6.0/internal/tz.go)
-- `go-toml/v2` 2.4.3 [README](https://github.com/pelletier/go-toml/blob/v2.4.3/README.md) · [`unmarshaler.go`](https://github.com/pelletier/go-toml/blob/v2.4.3/unmarshaler.go) · `smol-toml` 1.9.1 [README](https://github.com/squirrelchat/smol-toml/blob/v1.9.1/README.md)
+- `go-toml/v2` 2.4.3 [README](https://github.com/pelletier/go-toml/blob/v2.4.3/README.md) · [`unmarshaler.go`](https://github.com/pelletier/go-toml/blob/v2.4.3/unmarshaler.go) · `smol-toml` 1.9.1 [README](https://github.com/squirrelchat/smol-toml/blob/v1.9.1/README.md) · [`date.ts`](https://github.com/squirrelchat/smol-toml/blob/v1.9.1/src/date.ts)
 
 ## 용어 풀이
 
@@ -435,12 +437,12 @@ TZ=Asia/Seoul : started = 2026-03-01T00:00:00
 
 ## 더 들어가면
 
-- **RFC 3339 의 `-00:00`.** RFC 는 이것을 "UTC 로는 알지만 현지 오프셋을 모른다"는 뜻으로 `Z` · `+00:00` 과 가른다(4.3절). `smol-toml` 은 `-00:00` 을 글자 그대로 지녔고 나머지 셋은 UTC 로 읽었다(`v-more.sh`). TOML 의 명세에는 이 구분에 대한 말이 없다.
+- **RFC 3339 의 `-00:00`.** RFC 3339(2002)는 이것을 "UTC 로는 알지만 현지 오프셋을 모른다"는 뜻으로 두고 `Z` · `+00:00` 과 갈랐다(4.3절). RFC 9557(2024)이 그 절을 고쳐 지금은 `Z` 가 그 뜻이고, `+00:00` 만 다른 뜻으로 남았다(2.2절). `smol-toml` 은 `-00:00` 을 글자 그대로 지녔고 나머지 셋은 UTC 로 읽었다(`v-more.sh`). TOML 의 명세에는 이 구분에 대한 말이 없다.
 - **null 이 없다.** TOML 의 값 타입 목록에 null 이 없다. `smol-toml` 의 `stringify` 는 값이 null 인 키를 빼고 썼고 배열 안의 null 은 거절했다(`v-more.sh`).
 - **표의 배열은 붙어 있지 않아도 된다.** `[[srv]]` 사이에 다른 머리가 끼어도 네 파서가 한 배열로 읽었다(`v-more.sh`). 명세의 다음 판을 위한 변경 기록에 이것을 밝히는 줄이 들어가 있다("arrays of tables do not need to be grouped together").
 
 ## 실행 환경
 
-**기준 소스** — TOML 1.0.0 · 1.1.0 의 명세와 ABNF · 변경 기록, RFC 3339. 구현은 파이썬 3.12.3 의 `tomllib` 문서와 `_re.py` · `_parser.py`(개발 갈래의 문서와 PEP 680 도 보았다), `BurntSushi/toml` 1.6.0 의 README · `decode.go` · `parse.go` · `encode.go` · `internal/tz.go`, `go-toml/v2` 2.4.3 의 README · `unmarshaler.go` · `localtime.go`, `smol-toml` 1.9.1 의 README.\
+**기준 소스** — TOML 1.0.0 · 1.1.0 의 명세와 ABNF · 변경 기록, RFC 3339 · 9557. 구현은 파이썬 3.12.3 의 `tomllib` 문서와 `_re.py` · `_parser.py`(개발 갈래의 문서와 PEP 680 도 보았다), `BurntSushi/toml` 1.6.0 의 README · `decode.go` · `parse.go` · `encode.go` · `internal/tz.go`, `go-toml/v2` 2.4.3 의 README · `unmarshaler.go` · `localtime.go`, `smol-toml` 1.9.1 의 README · `date.ts`.\
 **실행 검증** — 출력은 전부 「이 판」의 도구로 2027-01-02 에 실제로 돌려 받은 것이고 고친 글자가 없다(e8 의 다시 쓴 글에서는 빈 줄만 뺐다). 출력을 싣지 않은 확인(`v-more.sh`)도 같은 날 돌렸다. 환경 변수를 비우고(`env -i`) `PATH` · `HOME` · `LC_ALL=C.UTF-8` · `TZ` 만 주었다. `TZ` 는 (7) · (8)절에 적은 자리만 `Asia/Seoul` 이고 나머지는 `UTC` 다.\
 **판** — Rust 의 `toml` 크레이트(Cargo 가 쓴다), 파이썬의 `tomli` · `tomlkit` · 3.15 의 `tomllib`, npm 의 `@iarna/toml`, 자바 · 루비의 파서, `smol-toml` 의 Temporal 모드는 돌리지 않았다. "받는다 · 거절한다"는 여기 적은 판과 기본 옵션의 것이다.

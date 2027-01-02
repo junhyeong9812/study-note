@@ -59,7 +59,7 @@ all four        : {"db":{"pool":{"idle":{"max":1}}}}
 - ④ 거절. `db.pool` 이라는 이름에 이미 값 `5` 가 있다. 값을 표로 바꿀 수 없다.
 - ⑤ 읽힌다 — `{"db": {"pool": {"idle": {"max": 1}}}}`. 머리 셋이 서로 다른 표를 하나씩 정의한다. 빈 표도 된다.
 - ③ 과 ④ 의 차이: ③ 의 `db` 는 **아직 정의되지 않은** 윗 표였고, ④ 의 `db.pool` 은 **이미 값으로 정의된** 이름이다.
-- 네 파서가 갈린 글은 없다. JSON 의 흔한 파서와 YAML 의 몇몇 파서는 같은 키의 마지막 값을 말없이 골랐다(01번). TOML 은 **명세가** 중복을 틀린 문서로 정했고(표준 보장) 네 구현이 그대로 거절했다 — 구현의 너그러움에 기대는 자리가 아니다.
+- 네 파서가 갈린 글은 없다. JSON 의 흔한 파서와 YAML 의 몇몇 파서는 같은 키의 마지막 값을 말없이 골랐다(01번). TOML 은 **명세가** 중복을 틀린 문서로 정했고(표준 보장) 이 글들에서는 네 구현이 그대로 거절했다 — 구현의 너그러움에 기대는 자리가 아니다. 점 찍은 키가 끼면 검사에 빈틈이 있는 구현이 있다(정리 글 (3)절).
 
 ### 3. 점 찍은 키가 만든 표는 그 자리에서만 채운다 — 머리로 다시 열 수 없고, 아랫 표는 달 수 있다
 
@@ -84,7 +84,7 @@ all four        : {"1":{"5":"x"}}
 **왜 그런가**
 
 - (가)는 `tomllib` 이 거절한다 — `Cannot declare ('tool', 'lint') twice`. 나머지 셋도 거절했다.
-- `lint.select` 는 지금 표 `tool` 아래에 표 `tool.lint` 를 **만들고 정의한다**: "Dotted keys create and define a table for each key part before the last one." 그런 표의 쌍은 한 자리에서 다 적어야 한다(1.1.0): "Any such table must have all its key/value pairs defined under the current `[table]` header, or in the root table if defined before all headers, or in one inline table." 뒤의 `[tool.lint]` 는 이미 정의된 표를 또 정의한다.
+- `lint.select` 는 지금 표 `tool` 아래에 표 `tool.lint` 를 **만들고 정의한다**(1.1.0): "Dotted keys create and define a table for each key part before the last one." 그런 표의 쌍은 한 자리에서 다 적어야 한다(1.1.0): "Any such table must have all its key/value pairs defined under the current `[table]` header, or in the root table if defined before all headers, or in one inline table." 뒤의 `[tool.lint]` 는 이미 정의된 표를 또 정의한다.
 - 넣는 길: `[tool]` 아래에 `lint.line = 100` 을 점 찍은 키로 이어 적는다(출력의 둘째 글 — 넷이 같은 값). 또는 점 찍은 키 둘을 지우고 `[tool.lint]` 아래에 셋을 다 적는다.
 - (나)는 읽힌다 — `{"tool": {"lint": {"select": ["E"], "extra": {"line": 100}}}}`. `[tool.lint.extra]` 는 `tool.lint` 를 다시 정의하는 것이 아니라 그 아래에 **새 표**를 만든다. "The `[table]` form can, however, be used to define sub-tables within tables defined via dotted keys."
 - 점 찍은 키가 하나만 남으면 `BurntSushi/toml` 은 `[tool.lint]` 를 **받아** 두 자리의 키를 합친다(정리 글 (3)절의 `fruit.apple`). 명세대로가 아니다 — 다른 세 파서는 거절한다. 이 파서로만 돌려 본 파일은 다른 파서에서 읽히지 않는다.
@@ -186,8 +186,8 @@ go-toml/v2      : {"g":"<time.Time 2026-06-01T12:00:00.987654321+09:00 loc=>"}
 - 순간을 가리키는 것은 `a` 뿐이다("To unambiguously represent a specific instant in time"). `b` 는 어느 곳의 12시인지 모르고, `c` 는 하루 전체, `d` 는 날이 없는 시각이다.
 - `tomllib`: `a` 는 `tzinfo` 가 있는 `datetime`, `b` 는 `tzinfo` 가 `None` 인 `datetime`, `c` 는 `date`, `d` 는 `time`, `e` 는 `str`.
 - `b` 를 `go-toml/v2` 는 `LocalDateTime` 이라는 따로의 타입에, `BurntSushi/toml` 은 `time.Time` 에 담는다(위치의 이름이 `datetime-local`).
-- `f` 는 `tomllib` 3.12 가 거절하고 나머지 셋이 `12:00:00` 으로 읽는다. 초를 빼는 꼴은 1.1.0 에서 생겼다: "seconds may be omitted, in which case `:00` will be assumed." `tomllib` 3.12 의 정규식은 초를 꼭 요구한다. `T` 자리의 빈칸은 1.0.0 부터 되므로 까닭이 아니다.
-- `g`: `tomllib` 은 6자리(`.987654`), `smol-toml` 은 3자리(`.987`), Go 쪽 둘은 9자리를 남겼다. 명세는 밀리초까지를 요구하고("Implementations are required to support at least millisecond precision.") 넘치는 자리는 반올림이 아니라 버리라고 한다("must be truncated, not rounded"). 셋 다 명세 안이다 — `.9876…` 이 `.988` 이 아니라 `.987` 이 됐다.
+- `f` 는 `tomllib` 3.12 가 거절하고 나머지 셋이 `12:00:00` 으로 읽는다. 초를 빼는 꼴은 1.1.0 에서 생겼다: "seconds may be omitted, in which case `:00` will be assumed." `tomllib` 3.12 의 정규식은 초를 꼭 요구한다. `T` 자리의 빈칸은 1.0.0 에도 있는 꼴이라 까닭이 아니다.
+- `g`: `tomllib` 은 6자리(`.987654`), `smol-toml` 은 3자리(`.987`), Go 쪽 둘은 9자리를 남겼다. 명세는 밀리초까지를 요구하고(1.1.0: "Implementations are required to support at least millisecond precision.") 넘치는 자리는 반올림이 아니라 버리라고 한다("must be truncated, not rounded"). 셋 다 명세 안이다 — `.9876…` 이 `.988` 이 아니라 `.987` 이 됐다.
 
 ### 7. 오프셋 없는 시각에 컴퓨터의 시간대가 끼어든다 — 같은 파일의 비교가 뒤집힌다
 
