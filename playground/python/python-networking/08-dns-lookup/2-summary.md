@@ -122,7 +122,7 @@ family == socket.AF_INET6  → IPv6
 - 결과 하나하나가 다섯 칸 튜플이고, 다섯째 칸 `sockaddr` 에 IP 와 포트가 들어 있다.
 - 포트를 함께 넘기므로 결과가 「이 주소의 이 포트로 접속하라」는 꼴로 바로 쓸 수 있다.
 - `proto=socket.IPPROTO_TCP` 를 주면 TCP 용 결과만 받는다 — 주석 말대로 「중복 결과를 줄인다」.
-  프로토콜을 지정하지 않으면 같은 IP 가 소켓 종류별로 여러 번 나올 수 있다는 뜻이다.
+  프로토콜을 지정하지 않으면 같은 IP 가 소켓 종류별로 여러 번 나올 수 있다는 뜻이다 — 리눅스에서 `getaddrinfo('localhost', 80)` 은 `127.0.0.1` 한 주소를 `SOCK_STREAM` · `SOCK_DGRAM` · `SOCK_RAW` 세 줄로 돌려주고, `proto=socket.IPPROTO_TCP` 를 주면 `SOCK_STREAM` 한 줄만 남는다(Python 3.12.3).
 - 정답 코드의 `resolve_host` 는 결과를 `{'family', 'ip', 'port'}` 딕셔너리 리스트로 바꾸고, 실패하면 메시지를 찍고 빈 리스트를 돌려준다.
 - 출력 쪽은 `results[:4]` 로 최대 4개만 보여 준다.
 - 가족 이름은 `'IPv4' if family == socket.AF_INET else 'IPv6'` 로 정한다 — `AF_INET` 이 아니면 전부 `IPv6` 로 적힌다.
@@ -254,13 +254,14 @@ with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
 
 이 함수는 IPv4 하나만 돌려준다(원본 팁).
 IPv6 주소가 필요하거나, 여러 주소 중 골라 써야 하면 `getaddrinfo` 를 쓴다.
-`gethostbyname_ex` 도 IP 목록이 IPv4 목록이라는 점은 같다(확인 필요).
+`gethostbyname_ex` 도 IP 목록이 IPv4 목록이라는 점은 같다(Python 문서: 셋째 칸은 「IPv4 주소의 리스트」이고, 이 함수는 「IPv6 이름 풀이를 지원하지 않는다」).
+두 함수에 IPv6 주소 글자 `'::1'` 을 넘기면 `gaierror` 가 난다(리눅스 · Python 3.12.3).
 
 ### 2. 예외 종류를 엉뚱하게 잡는다
 
 정방향은 `gaierror`, 역방향은 `herror` 로 잡는 것이 정답 코드의 짝이다.
 역방향 블록은 `herror` 만 잡으므로, 거기서 다른 종류의 예외가 나면 잡히지 않고 프로그램이 멈춘다.
-`gethostbyaddr` 가 상황에 따라 `gaierror` 를 낼 수도 있는지는 원본에 없다(확인 필요).
+`gethostbyaddr` 는 상황에 따라 `gaierror` 도 낸다 — PTR 레코드가 없는 IP(`'192.0.2.1'`)를 넘기면 `herror` 지만, IP 자리에 풀리지 않는 이름(`'no-such-host.invalid'`)을 넘기면 `gaierror` 다(리눅스 · Python 3.12.3). 두 예외 모두 `OSError` 의 하위 클래스라, 둘을 함께 잡으려면 `except OSError` 로 쓴다.
 
 ### 3. `AF_INET` 이 아니면 모두 `IPv6` 로 적힌다
 
@@ -271,15 +272,16 @@ IPv6 주소가 필요하거나, 여러 주소 중 골라 써야 하면 `getaddri
 
 `check_port` 는 `connect_ex` 가 `0` 이 아니어도, 시간 초과여도, 예외가 나도 모두 `False` 다.
 그래서 「닫힘」은 「접속에 성공하지 못했다」까지만 뜻한다.
-방화벽이 막은 경우 · 응답이 늦은 경우 · 주소가 IPv6 라 `AF_INET` 소켓으로 못 붙은 경우도 같은 「닫힘」이 된다(원본에 근거 없음 — 추론).
-시간 초과일 때 `connect_ex` 가 값을 돌려주는지 예외를 내는지는 원본에 없다 — 어느 쪽이든 이 함수에서는 `False` 다(확인 필요).
+방화벽이 막은 경우 · 응답이 늦은 경우 · 주소가 IPv6 라 `AF_INET` 소켓으로 못 붙은 경우도 같은 「닫힘」이 된다.
+리눅스 · Python 3.12.3 에서 돌려 보면 길이 셋으로 갈린다 — 듣는 프로그램이 없는 포트는 `connect_ex` 가 곧바로 `111`(`ECONNREFUSED`)을 돌려주고, 응답이 없는 주소는 타임아웃(0.5초)을 다 채운 뒤 예외 없이 `11`(`EAGAIN`)을 돌려주며, IPv6 주소 `'::1'` 이나 풀리지 않는 이름은 `connect_ex` 가 `gaierror` 예외를 던져 `except` 로 간다.
+셋 다 이 함수에서는 `False` 다.
 
 ### 5. 「TTL 기반 DNS 캐시」라는 말을 문자 그대로 믿는다
 
 **원본의 주장** — `DNSCache` 를 「TTL 기반 DNS 캐시」라 부른다.
 **왜 의심스러운가** — 여기서 쓰는 TTL 은 생성자에 넘긴 **고정값**(`ttl=60` · 기본 300)이다.
 실제 DNS 레코드에는 레코드마다 자기 TTL 이 붙는데, `gethostbyname` 은 그 값을 돌려주지 않으므로 이 캐시는 레코드의 TTL 을 모른다.
-그래서 레코드가 실제로 바뀐 뒤에도 고정 TTL 이 끝날 때까지 옛 IP 를 줄 수 있다(원본에 근거 없음 — 추론).
+그래서 레코드가 실제로 바뀐 뒤에도 고정 TTL 이 끝날 때까지 옛 IP 를 준다 — 조회 함수가 두 번째부터 다른 IP 를 돌려주게 바꿔 놓고 `ttl=60` 으로 돌리면, 59초 뒤의 `resolve` 는 캐시의 옛 IP 를, 60초 뒤의 `resolve` 는 새 IP 를 돌려준다(Python 3.12.3).
 
 ### 6. `resolve` 의 반환 표기와 실제 반환이 다르다
 
@@ -303,8 +305,8 @@ IP 주소 · 별칭 · 결과 개수 · 차례는 네트워크 · 지역 · 시�
 | `socket` 모듈 함수들이 위 표의 꼴로 값을 돌려준다 | 파이썬 표준 라이브러리 문서 |
 | 실제 이름 조회(어느 DNS 서버, hosts 파일을 먼저 보는지 등) | 운영체제의 리졸버 설정 — 파이썬이 아니다 |
 | `getaddrinfo` 결과의 차례 · 개수 | 운영체제 리졸버와 네트워크 환경 — 고정되지 않는다 |
-| UDP 소켓의 `connect` 가 패킷을 보내지 않고 출발 주소만 정한다 | 운영체제 커널의 소켓 동작(확인 필요) |
-| `connect_ex` 가 돌려주는 0 이 아닌 오류 번호의 구체적인 값 | 운영체제마다 다르다(확인 필요) |
+| UDP 소켓의 `connect` 가 패킷을 보내지 않고 출발 주소만 정한다 | 운영체제 커널의 소켓 동작(리눅스 `connect(2)`: `SOCK_DGRAM` 소켓이면 넘긴 주소는 「데이터그램을 기본으로 보낼 주소이자 데이터그램을 받을 단 하나의 주소」가 된다 — 연결을 맺으려 드는 것은 `SOCK_STREAM` 쪽이다) |
+| `connect_ex` 가 돌려주는 0 이 아닌 오류 번호의 구체적인 값 | 운영체제마다 다르다 — 「연결 거절」(`ECONNREFUSED`)이 리눅스에서는 111, macOS 의 커널(XNU)에서는 61 이다. 수 대신 `errno.ECONNREFUSED` 같은 이름으로 견준다 |
 | `gethostname` · `getfqdn` 의 값 | 그 컴퓨터의 시스템 설정 |
 | `DNSCache` 의 만료 판단 | 이 코드 자신 — 실제 DNS TTL 과 무관 |
 
@@ -316,7 +318,7 @@ IP 주소 · 별칭 · 결과 개수 · 차례는 네트워크 · 지역 · 시�
 | IPv4 하나만 빨리 보기 | `gethostbyname` | 결과를 IPv6 환경에 그대로 쓰기 |
 | 별칭 · IPv4 목록 보기 | `gethostbyname_ex` | — |
 | IP 로 이름 찾기 | `gethostbyaddr` (+ `herror` 처리) | 정방향 함수에 IP 넣기 |
-| 바깥으로 나가는 내 IP | UDP `connect` + `getsockname` | `gethostbyname(gethostname())` 류 추측(원본에 근거 없음 — 추론) |
+| 바깥으로 나가는 내 IP | UDP `connect` + `getsockname` | `gethostbyname(gethostname())` 류 추측(이 글을 확인한 우분투 기계에서는 루프백 `127.0.1.1` 이 나왔다 — 호스트명이 hosts 파일에서 풀리면 바깥쪽 IP 가 아니다) |
 | 포트 열림 확인 | `connect_ex` + `settimeout` | 타임아웃 없는 `connect` 를 여러 포트에 |
 | 같은 이름을 짧은 시간에 반복 조회 | TTL 캐시 | 레코드가 자주 바뀌는 이름에 긴 고정 TTL |
 
@@ -357,11 +359,11 @@ IP 주소 · 별칭 · 결과 개수 · 차례는 네트워크 · 지역 · 시�
 
 ## 더 들어가면
 
-- IPv6 의 `sockaddr` 는 `(IP, 포트, flowinfo, scope_id)` 네 칸이라 길이가 IPv4 와 다르다 — 앞 두 칸만 쓰면 양쪽에 다 통한다(확인 필요).
-- `getaddrinfo` 에 `family=socket.AF_INET6` 처럼 주소 체계를 지정하면 한쪽만 받을 수 있다(확인 필요).
-- 파이썬 문서는 IPv4/IPv6 를 모두 다루려면 `gethostbyname` 계열 대신 `getaddrinfo` 를 쓰라고 권한다(확인 필요).
-- 만료 판단에는 시스템 시계 조정의 영향을 받는 `time.time()` 보다 `time.monotonic()` 이 안전하다(확인 필요).
-- 레코드의 실제 TTL 을 존중하려면 `dnspython` 같은 서드파티 라이브러리로 DNS 응답을 직접 받아야 한다(확인 필요).
-- `socket.create_connection((host, port), timeout)` 은 `getaddrinfo` 결과를 차례로 시도해 접속하는 편의 함수다(확인 필요).
+- IPv6 의 `sockaddr` 는 `(IP, 포트, flowinfo, scope_id)` 네 칸이라 길이가 IPv4 와 다르다(Python 문서: `AF_INET` 은 두 칸, `AF_INET6` 은 네 칸) — 앞 두 칸만 쓰면 양쪽에 다 통한다. `getaddrinfo('localhost', 80, family=socket.AF_INET6, proto=socket.IPPROTO_TCP)` 의 다섯째 칸은 `('::1', 80, 0, 0)` 이다(Python 3.12.3).
+- `getaddrinfo` 에 `family=socket.AF_INET6` 처럼 주소 체계를 지정하면 한쪽만 받을 수 있다 — 위 호출의 결과는 모두 `AF_INET6` 이다.
+- 파이썬 문서는 IPv4/IPv6 를 모두 다루려면 `gethostbyname` 계열 대신 `getaddrinfo` 를 쓰라고 권한다(`gethostbyname` 설명: 「IPv6 이름 풀이를 지원하지 않는다 — IPv4/v6 를 함께 다루려면 `getaddrinfo` 를 써야 한다」).
+- 만료 판단에는 시스템 시계 조정의 영향을 받는 `time.time()` 보다 `time.monotonic()` 이 안전하다(Python 문서: 「뒤로 갈 수 없는 시계 — 시스템 시계가 바뀌어도 영향을 받지 않는다」). 기준점이 정해져 있지 않아 두 번 잰 값의 차이만 뜻이 있다.
+- 레코드의 실제 TTL 을 존중하려면 `dnspython` 같은 서드파티 라이브러리로 DNS 응답을 직접 받아야 한다 — `dns.resolver.resolve('www.python.org', 'A')` 가 돌려준 응답의 `rrset.ttl` 이 그 레코드의 TTL(초, 정수)이고, `expiration` 은 만료 시각이다(dnspython 2.9.2). 별칭(CNAME)을 거쳐 온 답이면 `expiration` 은 거쳐 온 별칭 레코드들의 TTL 까지 통틀어 가장 짧은 것으로 셈한다.
+- `socket.create_connection((host, port), timeout)` 은 `getaddrinfo` 결과를 차례로 시도해 접속하는 편의 함수다(Python 문서: 이름을 `AF_INET` · `AF_INET6` 양쪽으로 풀고 「접속이 될 때까지 가능한 모든 주소에 차례로 접속해 본다」).
 - 포트 확인은 자기가 관리하는 호스트에만 하는 것이 원칙이다 — 남의 시스템을 훑는 것은 문제가 될 수 있다(확인 필요).
 - 여러 포트를 빠르게 확인하려면 스레드나 `asyncio` 로 동시에 시도한다(확인 필요).

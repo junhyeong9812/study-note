@@ -67,7 +67,7 @@ column-count: 3
 - ③ 내용은 가로가 아니라 세로 방향으로 먼저 채워진다.
 - ④ HTML 은 문단 하나 그대로이고, 나뉘는 것은 화면 배치뿐이다.
 
-예를 들어 안쪽 너비가 700px, 간격이 20px, 열이 3개면 간격이 2개라서 열 하나는 `(700 − 2×20) ÷ 3 = 220px` 이다.
+예를 들어 안쪽 너비가 700px, 간격이 20px, 열이 3개면 간격이 2개라서 열 하나는 `(700 − 2×20) ÷ 3 = 220px` 이다(Chrome 159 에서 잰 값도 220px 이고, 세 열의 왼쪽 끝이 0 · 240 · 480px 이다).
 
 ```html demo
 <div style="column-count: 3; column-gap: 20px; background: #f1f5f9; padding: 16px;">
@@ -84,7 +84,7 @@ column-count: 3
 
 ```text
 column-count: auto + column-width: auto   → 다단이 아님(보통 한 덩어리)
-column-count: auto + column-width: 200px  → 200px 이상 열이 들어가는 만큼
+column-count: auto + column-width: 200px  → 200px 열이 들어가는 만큼(컨테이너가 더 좁으면 좁은 한 열)
 ```
 
 - `auto` 는 「열 수를 내가 정하지 않는다」는 뜻이다.
@@ -118,7 +118,7 @@ column-count: auto + column-width: 200px  → 200px 이상 열이 들어가는 �
   margin: 0;            /* 단락 기본 바깥 여백 제거 */
 }
 .responsive {
-  column-width: 200px;  /* 열은 200px 이상 */
+  column-width: 200px;  /* 바라는 열 너비 200px */
   column-count: 4;      /* 최대 4열 */
 }
 ```
@@ -152,7 +152,7 @@ column-count: auto + column-width: 200px  → 200px 이상 열이 들어가는 �
 ### 3. `0` · 음수 · 소수를 넣는다
 
 값은 양의 정수만 된다.
-허용되지 않는 값을 쓴 선언은 무시되고, 다른 규칙이 없으면 기본값 `auto` 가 남는다 (원본에 근거 없음 — 추론).
+허용되지 않는 값을 쓴 선언은 무시되고, 다른 규칙이 없으면 기본값 `auto` 가 남는다 (명세의 값 문법이 「1 이상의 정수」다 — Chrome 159 도 `0` · `2.5` · `-1` 을 받지 않는다).
 
 ### 4. 자식에도 다단이 적용되리라 기대한다
 
@@ -171,7 +171,7 @@ column-count: auto + column-width: 200px  → 200px 이상 열이 들어가는 �
 | `column-count` 의 값은 `auto` 또는 양의 정수다 | CSS 명세(Multi-column Layout) |
 | `column-width` 와 함께 쓰면 최대 열 수가 된다 | CSS 명세 (원본 팁) |
 | 상속되지 않는다 · 기본값 `auto` | CSS 명세 |
-| 열 높이를 고르게 맞추는 방식, 글이 열 사이에서 끊기는 정확한 자리 | 브라우저 렌더링 엔진마다 다를 수 있다 (확인 필요) |
+| 열 높이를 고르게 맞추는 방식, 글이 열 사이에서 끊기는 정확한 자리 | 브라우저 렌더링 엔진마다 다를 수 있다 — 명세는 「열 높이의 차이를 되도록 줄인다」고만 적는다 |
 
 ## 언제 쓰고 언제 안 쓰나
 
@@ -208,9 +208,9 @@ column-count: auto + column-width: 200px  → 200px 이상 열이 들어가는 �
 
 ## 더 들어가면
 
-- 열 높이는 기본적으로 고르게 맞춰진다 — `column-fill` 의 기본값이 `balance` 라서다 (확인 필요).
-- `column-gap` 을 주지 않으면 다단 컨테이너에서 `normal` 이 쓰이고, 보통 `1em` 정도가 된다 (확인 필요).
-- `column-width` 와 함께일 때 열 수는 대략 `min(column-count, floor((너비 + 간격) ÷ (column-width + 간격)))` 로 정해진다 (확인 필요).
-- 정수 값을 애니메이션하면 중간값도 정수로 반올림되어 열 수가 계단처럼 바뀐다 (확인 필요).
-- 두 속성을 한 번에 쓰는 줄임 속성 `columns` 가 있다 (예: `columns: 200px 3`) (확인 필요).
-- 열 사이 세로 구분선은 `column-rule`, 모든 열을 가로지르는 제목은 `column-span: all` 로 만든다 (확인 필요).
+- 열 높이는 기본적으로 고르게 맞춰진다 — `column-fill` 의 기본값이 `balance` 라서다.
+- `column-gap` 을 주지 않으면 다단 컨테이너에서 `normal` 이 쓰이고, 그 값은 `1em` 이다(글자 크기가 16px 이면 16px).
+- `column-width` 와 함께일 때 열 수는 `min(column-count, max(1, floor((너비 + 간격) ÷ (column-width + 간격))))` 로 정해진다 — 안쪽의 `max(1, …)` 때문에 아무리 좁아도 한 열은 남는다.
+- 정수 값을 애니메이션하면 중간값도 정수로 반올림되어 열 수가 계단처럼 바뀐다.
+- 두 속성을 한 번에 쓰는 줄임 속성 `columns` 가 있다 (예: `columns: 200px 3`).
+- 열 사이 세로 구분선은 `column-rule`, 모든 열을 가로지르는 제목은 `column-span: all` 로 만든다.

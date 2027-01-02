@@ -98,7 +98,7 @@ ISO/IEC 25010은 이 말들을 **9개 특성(characteristics)과 하위 특성(s
 #### 4. Interaction Capability (상호작용 능력, 구 Usability)
 
 사용자가 시스템을 **알아보고, 배우고, 조작하고, 실수로부터 보호받으며** 목적을 이루게 하는가.
-2023판이 Usability에서 개명하며 하위 어휘도 재편했다 — 2011의 accessibility는 **inclusivity**로 이어지고, user interface aesthetics는 **user engagement**로 바뀌었으며, **user assistance·self-descriptiveness**가 신규 추가. "쓰기 편함"을 넘어 **누구나, 별도 설명 없이도** 쓸 수 있는가까지 어휘가 넓어졌다.
+2023판이 Usability에서 개명하며 하위 어휘도 재편했다 — 2011의 accessibility는 **inclusivity**와 **user assistance** 둘로 나뉘고, user interface aesthetics는 **user engagement**로 바뀌었으며, **self-descriptiveness**가 새로 들어왔다. "쓰기 편함"을 넘어 **누구나, 별도 설명 없이도** 쓸 수 있는가까지 어휘가 넓어졌다.
 → 폼 검증 메시지, 실수 되돌리기, 접근성으로 코드에 드러난다.
 
 - **appropriateness recognizability** — 내 요구에 맞는 제품인지 알아볼 수 있는가
@@ -116,7 +116,7 @@ ISO/IEC 25010은 이 말들을 **9개 특성(characteristics)과 하위 특성(s
 - **inclusivity** (2023, 구 accessibility에서 분리) — 다양한 배경·능력의 사용자가 쓸 수 있는가
   - 스크린리더·키보드만으로도 핵심 과업이 가능한가?
   - 색각·언어·연령 차이가 사용을 막지 않는가?
-- **user assistance** (2023 신규) — 도움이 필요한 순간 제품이 도움을 주는가
+- **user assistance** (2023, 구 accessibility에서 분리) — 도움이 필요한 순간 제품이 도움을 주는가
   - 막히는 지점에 문맥에 맞는 안내가 나오는가?
 - **self-descriptiveness** (2023 추가) — 제품 스스로 상태·사용법을 설명하는가
   - 지금 무슨 상태인지(로딩·실패·완료) 화면만 보고 알 수 있는가?
@@ -248,7 +248,7 @@ Security와 다른 축이다 — Security는 악의적 접근으로부터 **정�
 특성 수      8 → 9 (Safety 신설)
 이름 변경    Usability → Interaction Capability / Portability → Flexibility
 하위 추가    Security에 resistance · Flexibility에 scalability · Interaction Capability에 self-descriptiveness
-하위 재편    accessibility → inclusivity · user interface aesthetics → user engagement · user assistance는 신규
+하위 재편    accessibility → inclusivity · user assistance 둘로 나뉨 · user interface aesthetics → user engagement
 하위 개명    Reliability의 maturity → faultlessness
 문서 분리    Quality in use → 25019:2023
 ```

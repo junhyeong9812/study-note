@@ -254,17 +254,18 @@ property 테스트는 특정 값이 아니라 「속성」을 검증한다.
 
 원본의 주장: `assume(b != 0)` 을 두면 `a / b * b ≈ a` 가 오차 `1e-10` 안에서 성립한다.
 의심스러운 까닭:
-- `a / b` 는 부동소수점 실수다. `a` 가 큰 정수면 실수로 바꾸는 순간 아래 자리가 잘리고, `result * b - a` 의 오차가 `1e-10` 을 쉽게 넘는다.
-- `st.integers()` 는 범위가 없으므로 아주 큰 정수도 만든다. 몫이 실수로 나타낼 수 없을 만큼 크면 나눗셈 자체가 예외(`OverflowError`)를 낼 수 있다 (확인 필요).
-- 결국 이 테스트는 hypothesis 가 반례를 찾아낼 가능성이 높다 — 「property 테스트가 엣지 케이스를 찾는다」는 이 항목의 주제를 보여 주는 예이기도 하다.
+- `a / b` 는 부동소수점 실수라 몫이 반올림되고, 거기에 `b` 를 곱할 때 한 번 더 반올림된다. 반올림 오차는 값의 크기에 비례하므로(배정밀도에서 한 번에 상대 오차 약 `1.1e-16`), 크기와 무관하게 고정한 절대 오차 `1e-10` 은 `a` 가 커지면 깨진다 — `a` 가 실수로 정확히 옮겨지는 크기여도 그렇다.
+- 얼마나 커야 하나 — 두 번의 반올림을 더하면 오차는 `a` 의 크기 × 약 `2.2e-16` 을 넘지 못하므로 `a` 가 약 45만보다 작으면 `1e-10` 을 넘을 수 없다(그 범위에서 무작위로 300만 쌍을 돌려 넘는 쌍이 없는 것도 보았다). 그 위에서는 곧 반례가 나온다 — `a = 548875, b = 67` 에서 이미 어긋난다(`b` 를 1~129 로 두고 `a` 를 45만부터 올려 가며 처음 만난 쌍이다).
+- `st.integers()` 는 범위가 없으므로 이보다 큰 정수를 얼마든지 만든다. 몫이 실수로 나타낼 수 없을 만큼 크면 나눗셈 자체가 예외를 낸다 — `10**400 / 3` 은 `OverflowError: integer division result too large for a float` 다(Python 3.12.3). 다만 hypothesis 가 그만큼 큰 수를 만드는 것은 보지 못했다 — `st.integers()` 로 2000개를 뽑아 본 가운데 가장 큰 값이 127비트였고, 이 예외가 나려면 1000비트를 넘어야 한다.
+- 그래서 이 테스트는 원본 그대로 돌리면 대개 실패한다 — hypothesis 6.179.0 으로 저장된 반례 없이 100번 돌리니 88번은 실패하고, 12번은 입력 100개 안에서 반례를 만나지 못해 통과했다. 보고되는 반례는 `a=705991, b=85`(오차 약 `1.16e-10`)처럼 여섯 자리가 넘는 `a` 이고 돌릴 때마다 다르다. 통과했다고 속성이 맞는 것은 아니다 — 입력을 무작위로 뽑으므로 그때 못 찾았을 뿐이다. 「property 테스트가 엣지 케이스를 찾는다」는 이 항목의 주제를 보여 주는 예이기도 하다.
 고치려면 오차를 상대 오차로 바꾸거나 `a`, `b` 의 범위를 좁힌다.
 
 ### 5. `@example` 로 넣은 값을 `assume` 이 버린다 — 피보나치 테스트
 
 `@example(2**31 - 1)` 을 넣었지만 `assume(n <= 30)` 이 이 값을 버리므로, 이 경계값은 실제로 검사되지 않는다.
-explicit example 에서 `assume` 이 거짓일 때 hypothesis 가 조용히 넘기는지 오류로 다루는지는 버전에 따라 다를 수 있다 (확인 필요).
+`@example` 로 넣은 값에서 `assume` 이 거짓이면 hypothesis 는 오류 없이 조용히 넘긴다 — hypothesis 6.179.0 의 소스 주석이 「`assume()` 에 버려지는 명시적 예를 일부러 받아 준다」고 적고, 상한을 둔 strategy 로 바꿔 돌리면 이 예가 있어도 테스트가 통과한다.
 또 `st.integers(min_value=0)` 은 상한이 없어 30 을 넘는 값이 자주 나오고, 그만큼 버려지는 입력이 많다.
-버리는 비율이 지나치면 hypothesis 가 건강 검사(`HealthCheck`)로 경고하거나 실패로 다룰 수 있다 (확인 필요).
+버리는 비율이 지나치면 hypothesis 가 건강 검사(`HealthCheck.filter_too_much`)로 테스트를 실패시킨다 — 원본 그대로 돌리면 이 테스트는 `FailedHealthCheck: It looks like this test is filtering out a lot of inputs. 0 inputs were generated successfully, while 50 inputs were filtered out.` 로 끝난다(hypothesis 6.179.0 — 통과한 입력의 수는 돌릴 때마다 0~2 로 달랐다). `st.integers(min_value=0)` 으로 2000개를 뽑아 보면 30 이하는 1% 쯤이다.
 범위는 `assume` 보다 strategy 에서 좁히는 편이 낫다 — `st.integers(min_value=0, max_value=30)`.
 
 원본 주석 「항상 양수」도 정확하지 않다.
@@ -299,7 +300,7 @@ explicit example 에서 `assume` 이 거짓일 때 hypothesis 가 조용히 넘�
 | 이 문서의 서술 | 누가 보장하나 |
 |---|---|
 | `@given` 이 입력을 만들어 여러 번 실행한다 · shrinking · `assume` · `@example` · `@settings` | hypothesis 라이브러리 (Python 언어가 아니다) |
-| 기본 실행 횟수 100 | hypothesis 의 기본 설정 — 원본 주석의 값, 버전에 따라 다를 수 있음 (확인 필요) |
+| 기본 실행 횟수 100 | hypothesis 의 기본 설정 — 6.179.0 에서 `settings().max_examples` 가 100 이다(`deadline` 의 기본값은 200밀리초) |
 | 어떤 반례가 보고되나 (`[0, -1]` 같은 구체적 모양) | hypothesis 의 축소 알고리즘 — 같은 입력이라도 버전마다 다를 수 있음 |
 | `s[::-1]` 이 글자 순서를 뒤집는다 · `sorted` 가 새 리스트를 돌려준다 | Python 언어 · 표준 라이브러리 |
 | 정수는 크기 제한이 없다 | Python 언어 |
@@ -358,9 +359,10 @@ explicit example 에서 `assume` 이 거짓일 때 hypothesis 가 조용히 넘�
 
 ## 더 들어가면
 
-- hypothesis 는 찾아낸 반례를 로컬 데이터베이스(보통 `.hypothesis/` 디렉터리)에 저장해 두고, 다음 실행 때 먼저 다시 시도한다 (확인 필요).
-- `st.text()` 는 기본적으로 짝 없는 서로게이트 문자를 만들지 않는다고 알려져 있다 — 만든다면 `encode('utf-8')` 가 예외를 내 왕복 테스트가 깨진다 (확인 필요).
-- 나눗셈 속성은 `math.isclose(result * b, a, rel_tol=...)` 처럼 상대 오차로 적거나, `fractions.Fraction` 으로 정확한 유리수 계산을 써서 다시 쓸 수 있다 (확인 필요).
-- 상태가 있는 객체(큐 · 캐시)를 검사하는 상태 기반 테스트(`hypothesis.stateful`)도 있다 (확인 필요).
-- `@given` 안에서 그때그때 값을 뽑는 `st.data()` strategy 가 있다 (확인 필요).
-- `st.builds(클래스, ...)` 로 객체를 직접 만드는 strategy 를 쓸 수 있다 (확인 필요).
+- hypothesis 는 찾아낸 반례를 로컬 데이터베이스에 저장해 두고, 다음 실행 때 먼저 다시 시도한다 — 기본 자리는 테스트를 돌린 폴더의 `.hypothesis/examples` 다(6.179.0 에서 실패한 테스트를 돌린 뒤 그 폴더가 생기는 것을 확인했다).
+- `st.text()` 는 기본으로 서로게이트 문자를 만들지 않는다 — 함수의 설명글이 「기본 알파벳은 유니코드 전체를 만들 수 있지만 서로게이트는 UTF-8 에서 유효하지 않아 뺀다」고 적는다. 만든다면 `encode('utf-8')` 가 예외를 내 왕복 테스트가 깨진다(원본의 왕복 테스트는 통과한다).
+- 나눗셈 속성은 `math.isclose(result * b, a, rel_tol=...)` 처럼 상대 오차로 적거나, `fractions.Fraction` 으로 정확한 유리수 계산을 써서 다시 쓸 수 있다 — `math.isclose(a / b * b, a, rel_tol=1e-9)` 와 `Fraction(a, b) * b == a` 둘 다 입력 2000개에서 통과했다(hypothesis 6.179.0).
+- 상태가 있는 객체(큐 · 캐시)를 검사하는 상태 기반 테스트(`hypothesis.stateful`)도 있다 — 규칙(`@rule`)을 단 상태 기계 클래스를 쓰면 hypothesis 가 규칙을 부르는 차례를 만들어 낸다.
+- `@given` 안에서 그때그때 값을 뽑는 `st.data()` strategy 가 있다 — 테스트 본문에서 `data.draw(strategy)` 를 불러, 앞서 뽑은 값에 따라 다음 strategy 를 정할 수 있다(돌려 확인했다).
+- `st.builds(클래스, ...)` 로 객체를 직접 만드는 strategy 를 쓸 수 있다 — 넘긴 strategy 들에서 뽑은 값을 인자로 그 클래스를 부른다(돌려 확인했다).
+- 원본이 쓴 `st.characters(whitelist_categories=...)` 의 인자 이름은 옛 이름이다 — 6.179.0 의 소스는 `whitelist_categories` 를 `categories` 의 「폐기 예정인 옛 이름」으로 적는다. 이 판에서는 옛 이름도 경고 없이 돌지만 새로 쓸 때는 `categories=('L',)` 로 쓴다.

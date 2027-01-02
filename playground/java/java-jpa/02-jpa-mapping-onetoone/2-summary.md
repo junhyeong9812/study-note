@@ -330,7 +330,7 @@ PK 값은 `User` 에게서 받는 것이라 스스로 만들 값이 아니다.
 ### 7. 원본 주석과 코드가 맞지 않는 곳
 
 - 원본의 주장: 「users 테이블에 user_profile_id FK 컬럼 생성」 → 왜 의심스러운가: `User` 에는 `@Table(name = "users")` 가 없다. 테이블 이름은 엔티티 이름과 명명 전략으로 정해지므로 `users` 가 된다는 근거가 코드에 없다 (확인 필요).
-- 원본의 주장: `new EntityNotFoundException("Member", memberId)` → 왜 의심스러운가: 표준 `jakarta.persistence.EntityNotFoundException` 은 메시지 문자열 하나를 받는 꼴로 알려져 있어, 두 인자 생성자는 직접 만든 예외 클래스를 전제한 것으로 보인다 (확인 필요).
+- 원본의 주장: `new EntityNotFoundException("Member", memberId)` → 왜 의심스러운가: 표준 `jakarta.persistence.EntityNotFoundException` 의 생성자는 인자 없음 · `(Exception)` · `(String)` · `(String, Exception)` 넷이라 문자열과 `Long` 을 받는 꼴이 없다 — 직접 만든 예외 클래스를 전제한 것으로 보인다.
 - `MemberService` 의 `memberRepository` 는 선언 · 주입 코드가 없다.
 - 한 파일에 `public class` 가 여럿이다 — 자바는 파일 하나에 `public` 최상위 클래스를 하나만 허용하므로 실제로는 파일을 나눠야 한다.
 
