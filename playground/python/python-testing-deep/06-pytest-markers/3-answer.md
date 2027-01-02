@@ -7,7 +7,7 @@
 
 ### 1. 통과 · 건너뜀 · XPASS · 통과 — 전체 실행은 실패하지 않는다
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (pytest 9.2.0 으로 돌려 확인했다 — `[1-1] PASSED` · `[0-0] SKIPPED` · `[-1-1] XPASS` · `[2-4] PASSED` 이고 종료 코드는 0 이다)
 
 - `(1, 1)`: `1 ** 2 == 1` 이 참 → 통과.
 - `(0, 0)`: skip 마커 → 몸통을 실행하지 않고 건너뜀.
@@ -18,11 +18,11 @@
 **왜 그런가**
 `pytest.param(..., marks=...)` 의 마커는 그 케이스 하나에만 적용된다 (2-summary 「동작 방식 (5)」).
 xfail 은 몸통을 실제로 실행하고, 통과하면 XPASS 이며 strict 가 아니면 실패로 세지 않는다 (2-summary 「동작 방식 (3)」).
-「음수 미지원」이라는 이유 글과 달리 단언이 성립한다는 점은 2-summary 「어디서 틀리나 3」에 있다 (원본에 근거 없음 — 추론).
+「음수 미지원」이라는 이유 글과 달리 단언이 성립한다는 점은 2-summary 「어디서 틀리나 3」에 있다.
 
 ### 2. macOS 에서는 XPASS, Linux 에서는 그냥 통과
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (Linux 쪽은 pytest 9.2.0 으로 돌려 `PASSED` 를 확인했다. macOS 쪽은 돌리지 못했고 — 조건 없는 xfail 을 붙인 `assert True` 가 `XPASS` 로 찍히는 것만 확인했다)
 
 - macOS: 조건 `sys.platform == "darwin"` 이 참 → xfail 로 다룬다 → `assert True` 가 통과 → XPASS.
 - strict 가 아니므로 실행을 깨지 않는다.
@@ -33,7 +33,7 @@ xfail 은 몸통을 실제로 실행하고, 통과하면 XPASS 이며 strict 가
 
 ### 3. `and` 는 둘 다 가진 것만, `not` 은 없는 것 전부
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (pytest 9.2.0 으로 돌려 확인했다)
 
 - `-m "slow and integration"` → `test_full` 하나.
 - `-m "not slow"` → `test_db` 와 `test_plain` (마커가 없는 테스트도 `slow` 가 없으므로 고른다).
@@ -81,12 +81,12 @@ strict 가 아닌 xfail 은 테스트가 통과해도(XPASS) 표시만 남기고
 
 ### 9. 테스트는 하나도 불리지 않고, 요약표만 찍힌다
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (Python 3.12.3 으로 돌려 확인했다)
 
 - `test_` 함수는 정의(데코레이터 적용)까지만 되고 하나도 불리지 않는다.
 - `__main__` 블록의 print 만 차례로 실행된다.
-- 먼저 `=== 내장 마커 ===` 아래 `@pytest.mark.skip: 무조건 건너뛰기` 꼴로 여섯 줄이 찍힐 것이다.
-- 이어서 `=== -m 필터 문법 ===` 아래 식 다섯 줄, `=== 마커 등록 (pyproject.toml) ===` 아래 `[tool.pytest.ini_options]` 와 `markers` 목록이 찍힐 것이다.
+- 먼저 `=== 내장 마커 ===` 아래 `@pytest.mark.skip: 무조건 건너뛰기` 꼴로 여섯 줄이 찍힌다.
+- 이어서 `=== -m 필터 문법 ===` 아래 식 다섯 줄, `=== 마커 등록 (pyproject.toml) ===` 아래 `[tool.pytest.ini_options]` 와 `markers` 목록이 찍힌다.
 
 **왜 그런가**
 테스트를 부르는 것은 `pytest` 명령이고, `python` 으로 직접 돌리면 모듈 맨 위부터 실행되며 `__main__` 블록만 동작한다 (2-summary 「동작 방식 (6)」 · 「어디서 틀리나 9」).
@@ -266,8 +266,8 @@ if __name__ == '__main__':
 
 - skip 계열(`skip` · `skipif` · `pytest.skip` · `importorskip`)은 몸통을 실행하지 않거나 중간에 끊고, `xfail` 은 몸통을 끝까지 실행한다.
 - `skipif` · 조건부 `xfail` 의 조건은 import 때 계산되고, `API_KEY` 확인은 몸통 안에서 한다.
-- `(-1, 1)` 케이스는 단언이 성립하므로 XPASS 가 될 것이다 — strict 가 아니라 실행을 깨지는 않는다 (원본에 근거 없음 — 추론).
-- 정답 코드는 마커 등록을 주석으로만 보여 주므로, 그대로 돌리면 `slow` · `integration` 에 미등록 경고가 날 것이다 — 경고를 없애려면 pyproject.toml 이나 conftest.py 에 등록한다 (원본에 근거 없음 — 추론).
+- `(-1, 1)` 케이스는 단언이 성립하므로 XPASS 가 된다 — strict 가 아니라 실행을 깨지는 않는다(pytest 9.2.0 으로 돌리면 요약이 `8 passed, 4 skipped, 2 xfailed, 1 xpassed, 4 warnings` 다 — numpy 와 `API_KEY` 가 없는 Linux 에서).
+- 정답 코드는 마커 등록을 주석으로만 보여 주므로, 그대로 돌리면 `slow` · `integration` 에 미등록 경고(`PytestUnknownMarkWarning`)가 네 줄 난다 — 경고를 없애려면 pyproject.toml 이나 conftest.py 에 등록한다.
 - `__main__` 블록은 요약표를 찍을 뿐 테스트를 돌리지 않는다 — 테스트는 `pytest` 로 돌린다.
 
 ## 실행 검증

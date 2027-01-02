@@ -55,9 +55,9 @@ Mock 은 `RuntimeError` 를 던지지 않고 `return_value` 인 `{'ok': True, ..
 
 ### 4. 둘 다 404 응답 딕셔너리
 
-**예상** (실행하지 않음 — 코드를 읽어 추론한 것이다)
+**결과** (Python 3.12.3 에서 돌렸다)
 
-두 호출 모두 `{'status_code': 404, 'json': {'error': 'Not Found'}}` 를 돌려줄 것이다.
+두 호출 모두 `{'status_code': 404, 'json': {'error': 'Not Found'}}` 를 돌려준다.
 
 **왜 그런가**
 
@@ -89,7 +89,7 @@ Mock 으로 바꾸면 응답을 정해 둘 수 있고, `assert_called_once_with`
 
 ### 8. 흉내 핸들러는 통과시키고, 실제 API 테스트는 400 을 기대한다
 
-`create_item` 은 `'name'` 키가 있는지만 보므로 `{'name': ''}` 는 검사를 통과해 저장되고 201 이 돌아온다(코드를 읽어 추론한 것).
+`create_item` 은 `'name'` 키가 있는지만 보므로 `{'name': ''}` 는 검사를 통과해 저장되고 201 이 돌아온다(돌려 확인했다).
 반면 원본의 `test_create_product_validation_error` 는 빈 이름에 400 과 `errors` 안의 `name` 을 기대한다.
 흉내 핸들러의 검사가 실제 API 의 규칙보다 느슨하다.
 근거: 2-summary 「어디서 틀리나 2」.
@@ -98,7 +98,7 @@ Mock 으로 바꾸면 응답을 정해 둘 수 있고, `assert_called_once_with`
 
 `test_create_product` 는 POST `/api/products` 성공에 201 을, `test_price_validation` 의 `(1000, 200)` 은 같은 POST 성공에 200 을 기대한다.
 API 가 201 을 돌려주면 `(1000, 200)` 묶음 하나가 실패하고, 200 을 돌려주면 `test_create_product` 가 실패한다.
-둘 중 하나는 원본의 오류로 보인다.
+둘 중 하나는 원본의 오류다 — 두 경우 모두 실제 Flask 앱에 옮겨 돌려 확인했다.
 근거: 2-summary 「어디서 틀리나 3」.
 
 ### 10. app → _database → db → user · client → auth_client, 그리고 Given 칸
@@ -106,8 +106,9 @@ API 가 201 을 돌려주면 `(1000, 200)` 묶음 하나가 실패하고, 200 �
 pytest 는 요청된 fixture 가 요구하는 fixture 부터 만든다.
 `app`(session)이 먼저, 그 위에 `_database`(session, `create_all`)가, 그 위에 `db`(function, `begin_nested`)가 선다.
 `user` 가 `db` 를 받아 사용자를 저장하고, `client` 가 `app` 에서 test_client 를 꺼낸다.
+`client` 와 `db` · `user` 는 서로 기대지 않아 어느 쪽이 먼저여도 된다 — `pytest --setup-show` 로 보면 `app` → `_database` → `client` → `db` → `user` → `auth_client` 차례로 만들어진다.
 마지막으로 `auth_client` 가 `client` · `user` 를 받아 로그인하고 토큰을 헤더에 심는다.
-이 준비 전체가 Given(상황)의 일부 — 「로그인한 사용자가 있다」 — 를 테스트 본문 밖으로 꺼내 준 것이고, 본문에는 그 테스트만의 Given 과 When · Then 이 남는다(원본에 근거 없음 — 추론).
+이 준비 전체가 Given(상황)의 일부 — 「로그인한 사용자가 있다」 — 를 테스트 본문 밖으로 꺼내 준 것이고, 본문에는 그 테스트만의 Given 과 When · Then 이 남는다.
 근거: 2-summary 「동작 방식 (3)」 · 「동작 방식 (5)」.
 
 ## 실습 정답

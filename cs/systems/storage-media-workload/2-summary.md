@@ -96,7 +96,7 @@
 
 - **헬륨 충전**: 공기보다 저항이 작아 플래터를 더 얇고 많이 넣는다. 대용량 드라이브의 기본이 됐다.
 - **SMR(Shingled Magnetic Recording)**: 트랙을 기와처럼 겹쳐 써서 밀도를 올린다. 겹친 트랙 하나를 고치려면 뒤쪽 트랙까지 다시 써야 하므로 **랜덤 덮어쓰기가 매우 느리다**. 순차로 쓰고 통째로 읽는 아카이브용이며, 일반 용도로 잘못 사면 지속 랜덤 쓰기에서 성능이 무너진다. 기존 방식은 CMR(PMR)이라 부른다.
-- **HAMR / MAMR**: 레이저 열 또는 마이크로파로 기록 지점만 잠시 약하게 만들어 더 작은 비트를 쓴다. 에너지 보조 기록(WD의 EAMR)은 이미 24TB급 드라이브에 들어가 있고, HAMR(Seagate Mozaic)은 28\~32TB 드라이브로 나와 있다.
+- **HAMR / MAMR**: 레이저 열 또는 마이크로파로 기록 지점만 잠시 약하게 만들어 더 작은 비트를 쓴다. 에너지 보조 기록(WD의 EAMR)은 이미 24TB급 드라이브에 들어가 있고, HAMR(Seagate Mozaic)은 24\~32TB 드라이브로 나와 있다.
 - **듀얼 액추에이터**: 암을 두 벌로 나눠 독립 동작시켜 IOPS를 약 2배로 올린다(데이터시트 4K QD16 랜덤 읽기: 단일 액추에이터 168\~170 -> 듀얼 304). 그래도 수백 IOPS 수준이다.
 - **달라지지 않은 것**: 회전수. 용량은 수십 TB로 갔는데 IOPS는 그대로다 - 한 데이터시트 안에서 24TB 드라이브와 32TB 드라이브의 랜덤 읽기 IOPS가 똑같이 170으로 적혀 있다. 그래서 **용량당 IOPS(TB당 초당 몇 번 읽을 수 있나)는 세대마다 나빠진다.** 큰 HDD 하나에 랜덤 워크로드를 몰아넣는 것은 갈수록 더 나쁜 선택이 된다.
 
@@ -180,7 +180,7 @@
 - "SSD로 바꿨는데 랜덤이 안 빨라진다" - DRAM-less에 큰 용량, 얕은 큐(동시 요청 1\~2개), 또는 hot set이 원래 RAM에 있었던 경우를 의심한다.
 - "HDD에 랜덤 쓰기 배치를 돌리면 밤새 안 끝난다" - 순차로 정렬해 쓰거나(키 순 정렬 후 적재), 쓰기를 append-only로 바꾸거나, 그 부분만 SSD로 옮긴다.
 - "아카이브용 HDD를 샀는데 랜덤 쓰기에서 죽는다" - SMR인지 확인한다.
-- "SSD가 꽉 차니 느려진다" - OP 소진과 SLC 캐시 고갈이 겹친 것이다(nand-flash 8절).
+- "SSD가 꽉 차니 느려진다" - OP 소진과 SLC 캐시 고갈이 겹친 것이다(nand-flash 3절·8절).
 
 ## 핵심 문장
 
@@ -225,7 +225,7 @@
 
 ### 실행 환경
 
-**수치 근거(2026-09-20 접지)** — 전부 제조사 데이터시트다. HDD: Seagate Exos X24 / Exos M / Exos 2X18 / Exos 10E2400 / Exos 15E900 / BarraCuda, WD Ultrastar DC HC580 / He10, Toshiba MG 시리즈. SSD: Samsung PM893(SATA) / PM9A3, WD·SanDisk Ultrastar DC SN655, Kioxia CM7. PCIe 레인 대역폭은 PCI-SIG 표. 링크는 맨 아래 "수치 출처"에.
+**수치 근거(2026-09-20 접지)** — 전부 제조사 데이터시트다. HDD: Seagate Exos X24 / Exos M / Exos 2X18 / Exos 10E2400 / Exos 15E900 / BarraCuda, WD Ultrastar DC HC580 / He10, Toshiba MG 시리즈. SSD: Samsung PM893(SATA) / PM9A3, WD·SanDisk Ultrastar DC SN655, Kioxia CM7. PCIe 레인 대역폭은 PCI-SIG 표. 링크는 바로 위 「수치 출처」에.
 **계산으로 확정한 값**: 회전 대기 = 60,000ms / rpm, 랜덤 접근 시간 = 탐색 + 회전 대기 + 전송, 그리고 거기서 나오는 IOPS 상한. 본문에 식을 같이 적어 둔다 — 외울 값이 아니라 유도할 값이다.
 **자릿수로만 적는 값**: 용량당 가격비(데이터시트에 없다), NAND 내부 시간과 적층 수(-> nand-flash 정본).
 SSD 내부(FTL, GC, Write Amplification)는 [nand-flash](../nand-flash/)가 정본이라 여기서는 접근 특성 수준으로만 다룬다.

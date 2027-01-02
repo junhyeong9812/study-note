@@ -188,7 +188,7 @@ getProduct(99L)
 {success=false, status=404, message='상품을(를) 찾을 수 없습니다: id=99', data=null}
 ```
 
-- `createProduct` · `getProduct` · `deleteProduct` 세 핸들러는 같은 꼴의 try-catch 를 되풀이한다.
+- `createProduct` · `getProduct` · `deleteProduct` 세 핸들러(엔드포인트 하나를 맡은 Controller 메서드)는 같은 꼴의 try-catch 를 되풀이한다.
 - `getAllProducts` 에는 try-catch 가 없다. `findAll` 은 `BusinessException` 을 던지지 않기 때문이다.
 - `deleteProduct` 는 성공하면 `ApiResponse.ok("삭제 완료")` 를 돌려준다. `ok` 가 `message` 를 "성공" 으로 정하므로, 「삭제 완료」라는 글은 `message` 가 아니라 `data` 칸에 들어간다.
 - 반환형 `ApiResponse<?>` 는 「어떤 `T` 든 상관없다」는 뜻이다. 그래서 `ProductDto` · `List<ProductDto>` · `String` 을 담은 응답을 모두 돌려줄 수 있다.
